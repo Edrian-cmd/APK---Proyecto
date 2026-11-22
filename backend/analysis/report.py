@@ -1,0 +1,155 @@
+"""Ensambla el AnalysisResult (SPEC 8.1) a partir de los hechos base y una categoría.
+
+Aquí se juntan los módulos: conjuntos (excesivos), lógica (inferencias),
+probabilidad (predicciones), similitud (vecinos y categoría sugerida) y puntaje.
+"""
+from __future__ import annotations
+
+from . import knowledge as kb
+from .inference import deduction_chain, forward_chain
+from .permissions import describe_excessive, excessive, typical
+from .prediction import predict
+from .score import risk_level, risk_score
+from .category_hint import suggest as suggest_category_for
+from .similarity import features, knn, place_new_app
+
+
+def enough_data(stats_cat: dict) -> bool:
+    """¿Hay suficientes apps de la categoría en la base para hablar de "lo normal"?"""
+    return stats_cat.get("n", 0) >= kb.config()["min_category_apps"]
+
+
+def summary_counts(base: dict, stats_cat: dict) -> dict:
+    T = typical(stats_cat.get("freq", {})) if enough_data(stats_cat) else []
+    exc = excessive(base["perms"], T) if enough_data(stats_cat) else []
+    n = {"excessive": len(exc), "trackers": len(base["trackers"]), "secrets": len(base["secrets"]),
+         "leaks": len(base["leaks"]), "config": len(base["config"])}
+    n["score"] = risk_score(n["excessive"], n["trackers"], n["secrets"], n["leaks"], n["config"])
+    return n
+
+
+def build_graph(P: list[str], stats_cat: dict, latent: list[str]) -> tuple[dict, list[dict]]:
+    nodes_kb = kb.nodes()
+    K0, just0 = forward_chain(P)
+    conf = set(K0)
+    preds = predict(P, stats_cat, latent)
+    q1 = next((x for x in preds if x["step"] == 1), None)
+    q2 = next((x for x in preds if x["step"] == 2), None)
+    K1, just1 = forward_chain(list(P) + ([q1["perm"]] if q1 else []))
+    K2, just2 = forward_chain(list(P) + [x["perm"] for x in preds])
+    S1, S2 = set(K1), set(K2)
+
+    out_nodes = []
+    for nid, n in nodes_kb.items():
+        if nid not in S2:
+            continue
+        node = {"id": nid, "layer": n["layer"], "label": n["label"]}
+        if nid in conf:
+            node["status"] = "confirmed" if n["layer"] == 0 else "deducible"
+            if n["layer"] > 0:
+                node["because"] = just0.get(nid, [])
+                node["chain"] = deduction_chain(nid, just0, prefer=conf)
+        else:
+            step = 1 if nid in S1 else 2
+            node["status"] = "predicted"
+            node["step"] = step
+            j = just1 if step == 1 else just2
+            if n["layer"] == 0:
+                pr = q1 if q1 and q1["perm"] == nid else q2
+                node["prob"] = pr["prob"]
+                if pr.get("given"):
+                    node["given"] = pr["given"]
+                node["latent"] = bool(pr.get("latent"))
+            else:
+                node["because"] = j.get(nid, [])
+                node["chain"] = deduction_chain(nid, j, prefer=conf)
+        out_nodes.append(node)
+
+    edges = []
+    present = {n["id"] for n in out_nodes}
+    for n in out_nodes:
+        if n["layer"] == 0:
+            if n.get("given"):
+                edges.append([n["given"], n["id"]])
+            else:
+                edges.append(["APP", n["id"]])
+        else:
+            for f in nodes_kb[n["id"]]["from"]:
+                if f in present:
+                    edges.append([f, n["id"]])
+
+    predictions = []
+    for x in preds:
+        if x["step"] == 1:
+            unl = [i for i in K1 if i not in conf and nodes_kb[i]["layer"] > 0]
+        else:
+            unl = [i for i in K2 if i not in S1 and nodes_kb[i]["layer"] > 0]
+        predictions.append({**x, "label": nodes_kb[x["perm"]]["label"], "unlocks": unl})
+    return {"nodes": out_nodes, "edges": edges}, predictions
+
+
+def assemble(base: dict, store, category_id: str | None = None, suggested: bool = False,
+             suggest_from=None, in_mine: bool = False) -> dict:
+    """base: hechos estáticos del APK. store: base de comparación activa (demostración o Mi base).
+
+    category_id: categoría guardada; si falta, se sugiere por k-vecinos en `suggest_from` (o en store).
+    """
+    cfg = kb.config()
+    F = features(base["perms"], [t["name"] for t in base["trackers"]])
+    if not category_id or not kb.category_by_id(category_id):
+        category_id, _ = suggest_category_for(base, (suggest_from or store).apps)
+        suggested = True
+    cat = kb.category_by_id(category_id)
+    stats_cat = store.stats.get(category_id, {"n": 0, "count": {}, "pair": {}, "freq": {}})
+    freq = stats_cat.get("freq", {})
+    enough = enough_data(stats_cat)
+
+    # Con pocas apps de la categoría no se puede decir qué es "normal": sin excesivos ni
+    # predicciones estadísticas (los permisos latentes sí se muestran: son evidencia del código).
+    T = typical(freq) if enough else []
+    exc = excessive(base["perms"], T) if enough else []
+    n_exc = len(exc)
+    value = risk_score(n_exc, len(base["trackers"]), len(base["secrets"]), len(base["leaks"]), len(base["config"]))
+    graph, predictions = build_graph(base["perms"], stats_cat if enough else {"n": 0}, base.get("latent", []))
+
+    nb = knn(F, store.apps, cfg["neighbors_k"], exclude_id=base["id"])
+    if base["id"] in store.by_id and "x" in store.by_id[base["id"]]:
+        me = store.by_id[base["id"]]
+        pos = {"x": me["x"], "y": me["y"], "in_dataset": True}
+    else:
+        # se ubica junto a las apps más parecidas DE SU CATEGORÍA (si hay), para que quede dentro de su grupo
+        same = [a for a in store.apps if a["cat"] == category_id and "x" in a]
+        anchor = [a for a, _ in knn(F, same, cfg["neighbors_k"], exclude_id=base["id"])] if same else [a for a, _ in nb]
+        x, y = place_new_app(anchor, base["id"])
+        pos = {"x": x, "y": y, "in_dataset": False}
+
+    return {
+        "id": base["id"],
+        "name": base["name"],
+        "package": base.get("package", ""),
+        "version": base.get("version", ""),
+        "category": {"id": cat["id"], "name": cat["name"], "color": cat["color"], "suggested": suggested},
+        "score": risk_level(value),
+        "permissions": {
+            "all": base["perms"],
+            "raw": base.get("raw_permissions", []),
+            "typical": T,
+            "excessive": describe_excessive(exc, freq),
+            "latent": base.get("latent", []),
+        },
+        "trackers": base["trackers"],
+        "secrets": base["secrets"],
+        "leaks": base["leaks"],
+        "config": base["config"],
+        "graph": graph,
+        "predictions": predictions,
+        "neighbors": [{"id": a["id"], "name": a["name"], "cat": a["cat"], "similarity": round(s, 4)} for a, s in nb],
+        "position": pos,
+        "category_size": stats_cat.get("n", 0),
+        "insufficient": None if enough else {"n": stats_cat.get("n", 0), "min": cfg["min_category_apps"]},
+        "base": store.info(),
+        "in_mine": in_mine,
+        "synthetic": bool(base.get("synthetic")),
+        "dataset_synthetic": store.synthetic,
+        "stats": base.get("stats", {}),
+    }

@@ -1,0 +1,15 @@
+{
+  "categories": [
+    {"id": "linternas", "name": "Linternas y utilidades", "color": "#7CFF6B"},
+    {"id": "juegos", "name": "Juegos casuales", "color": "#FFD84D"},
+    {"id": "redes", "name": "Redes sociales", "color": "#4FD1FF"},
+    {"id": "mensajeria", "name": "Mensajería", "color": "#3D8BFF"},
+    {"id": "banca", "name": "Banca", "color": "#2EE6B8"},
+    {"id": "prestamos", "name": "Préstamos rápidos", "color": "#FF8A3D"},
+    {"id": "salud", "name": "Salud y fitness", "color": "#FF5CA8"},
+    {"id": "mapas", "name": "Mapas y transporte", "color": "#B6F24B"},
+    {"id": "fotos", "name": "Fotos y edición", "color": "#E58CFF"},
+    {"id": "citas", "name": "Citas", "color": "#FF5470"},
+    {"id": "compras", "name": "Compras", "color": "#9AA7FF"}
+  ]
+}

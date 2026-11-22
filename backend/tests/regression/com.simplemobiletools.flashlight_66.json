@@ -1,0 +1,19 @@
+{
+ "package": "com.simplemobiletools.flashlight",
+ "perms": [
+  "CAMERA"
+ ],
+ "trackers": [],
+ "config": [
+  "backup",
+  "exported"
+ ],
+ "secret_kinds": [],
+ "leaks": [],
+ "latent": [
+  "LOC",
+  "CONTACTS",
+  "MEDIA",
+  "ACCOUNTS"
+ ]
+}
