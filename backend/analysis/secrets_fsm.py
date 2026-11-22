@@ -1,0 +1,207 @@
+"""MÁQUINAS DE ESTADO FINITO — datos expuestos en el código (SPEC 5.5).
+
+Se implementan a mano dos AFD (autómatas finitos deterministas) como tablas de
+transiciones:
+
+1) AFD_GOOGLE_KEY reconoce exactamente  AIza[0-9A-Za-z_-]{35}
+   Estados: q0 -A→ q1 -I→ q2 -z→ q3 -a→ q4, luego q4..q38 avanzan con cualquier
+   carácter de la clave, y q39 es el único estado de aceptación. Cualquier otro
+   símbolo lleva al estado trampa (⊥).
+
+2) AFD_HTTP reconoce  http://[^\\s"']+
+   q0 -h→ q1 -t→ q2 -t→ q3 -p→ q4 -:→ q5 -/→ q6 -/→ q7 -c→ q8 (acepta) y q8 -c→ q8,
+   donde c es cualquier carácter que no sea espacio ni comillas.
+
+Los demás patrones (token de pagos, IP) usan el módulo re.
+Las pruebas comprueban que los AFD aceptan y rechazan lo mismo que la expresión regular.
+"""
+from __future__ import annotations
+
+import ipaddress
+import re
+from dataclasses import dataclass
+from typing import Callable, Iterable
+
+from . import knowledge as kb
+
+TRAP = -1
+
+
+@dataclass
+class DFA:
+    """M = (Q, Σ, δ, q0, F). Σ se agrupa en clases de símbolos con `classify`."""
+    states: int
+    start: int
+    accept: frozenset
+    delta: dict          # (estado, clase) -> estado
+    classify: Callable[[str], str]
+
+    def step(self, q: int, ch: str) -> int:
+        if q == TRAP:
+            return TRAP
+        return self.delta.get((q, self.classify(ch)), TRAP)
+
+    def accepts(self, s: str) -> bool:
+        q = self.start
+        for ch in s:
+            q = self.step(q, ch)
+            if q == TRAP:
+                return False
+        return q in self.accept
+
+    def longest_match(self, text: str, i: int) -> int:
+        """Longitud del prefijo más largo de text[i:] aceptado (0 si ninguno)."""
+        q, best, j = self.start, 0, i
+        while j < len(text):
+            q = self.step(q, text[j])
+            if q == TRAP:
+                break
+            j += 1
+            if q in self.accept:
+                best = j - i
+        return best
+
+    def scan(self, text: str, first_chars: str) -> list[tuple[int, str]]:
+        """Busca coincidencias no solapadas de izquierda a derecha (como re.finditer)."""
+        out, i, n = [], 0, len(text)
+        while i < n:
+            if text[i] in first_chars:
+                m = self.longest_match(text, i)
+                if m:
+                    out.append((i, text[i:i + m]))
+                    i += m
+                    continue
+            i += 1
+        return out
+
+
+# ---------- AFD 1: clave de API de Google ----------
+KEY_CHARS = set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-")
+
+
+def _classify_key(ch: str) -> str:
+    if ch in "AIza":
+        return ch          # símbolos del prefijo (también son caracteres de clave)
+    if ch in KEY_CHARS:
+        return "k"
+    return "otro"
+
+
+def build_google_key_dfa() -> DFA:
+    delta = {(0, "A"): 1, (1, "I"): 2, (2, "z"): 3, (3, "a"): 4}
+    for q in range(4, 39):           # q4 … q38: llevan 0 … 34 caracteres de clave
+        for c in ("A", "I", "z", "a", "k"):
+            delta[(q, c)] = q + 1
+    return DFA(states=40, start=0, accept=frozenset({39}), delta=delta, classify=_classify_key)
+
+
+# ---------- AFD 2: URL sin cifrar ----------
+def _classify_http(ch: str) -> str:
+    if ch in "htp:/":
+        return ch
+    if ch.isspace() or ch in "\"'":
+        return "fin"
+    return "c"
+
+
+def build_http_dfa() -> DFA:
+    delta = {(0, "h"): 1, (1, "t"): 2, (2, "t"): 3, (3, "p"): 4, (4, ":"): 5, (5, "/"): 6, (6, "/"): 7}
+    for c in ("h", "t", "p", ":", "/", "c"):
+        delta[(7, c)] = 8
+        delta[(8, c)] = 8
+    return DFA(states=9, start=0, accept=frozenset({8}), delta=delta, classify=_classify_http)
+
+
+AFD_GOOGLE_KEY = build_google_key_dfa()
+AFD_HTTP = build_http_dfa()
+
+RE_GOOGLE_KEY = re.compile(r"AIza[0-9A-Za-z_\-]{35}")
+RE_HTTP = re.compile(r"http://[^\s\"']+")
+RE_PAYMENT = re.compile(r"sk_live_[0-9A-Za-z]{10,}")
+RE_IP = re.compile(r"\b(\d{1,3}\.){3}\d{1,3}(:\d+)?\b")
+
+WELL_KNOWN_PUBLIC = {"8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9", "208.67.222.222", "208.67.220.220"}
+
+
+def mask(value: str) -> str:
+    """Primeros 7 caracteres + … + últimos 3. Nunca se muestra la clave completa."""
+    if len(value) <= 12:
+        return value[:4] + "…"
+    return value[:7] + "…" + value[-3:]
+
+
+def valid_public_ip(text: str) -> bool:
+    host = text.split(":")[0]
+    octs = host.split(".")
+    if len(octs) != 4 or any(int(o) > 255 for o in octs):
+        return False
+    if all(int(o) < 10 for o in octs):          # parece un número de versión (1.0.0.2)
+        return False
+    if host in WELL_KNOWN_PUBLIC:
+        return False
+    ip = ipaddress.ip_address(host)
+    return not (ip.is_private or ip.is_loopback or ip.is_reserved or ip.is_multicast
+                or ip.is_link_local or ip.is_unspecified or host.endswith(".255") or host.startswith("0."))
+
+
+def _http_allowed(url: str, exclude: list[str]) -> bool:
+    rest = url[len("http://"):]
+    host = rest.split("/")[0].split(":")[0].lower()
+    if not host or "." not in host and host != "localhost":
+        return False
+    if host in ("localhost",) or "%" in host or "{" in host or "$" in host:
+        return False
+    for e in exclude:
+        if host == e or host.endswith("." + e) or rest.lower().startswith(e):
+            return False
+    return True
+
+
+def find_secrets(strings: Iterable[tuple[str, str]]) -> list[dict]:
+    """strings: pares (texto, ubicación). Devuelve hallazgos enmascarados y sin duplicados."""
+    cfg = kb.secret_patterns()
+    meta = {p["kind"]: p for p in cfg["patterns"]}
+    exclude = cfg["http_exclude"]
+    limit = cfg.get("max_per_kind", 3)
+    found: dict[str, list[dict]] = {k: [] for k in meta}
+    seen: set[str] = set()
+
+    def add(kind, value, loc):
+        if value in seen or len(found[kind]) >= limit:
+            return
+        seen.add(value)
+        p = meta[kind]
+        found[kind].append({"kind": kind, "title": p["title"], "masked": mask(value) if kind != "cleartext_url" else _mask_url(value),
+                            "desc": p["desc"], "location": loc})
+
+    for text, loc in strings:
+        if not text or len(text) > 4000:
+            continue
+        if "AIza" in text:
+            for _, v in AFD_GOOGLE_KEY.scan(text, "A"):
+                add("google_api_key", v, loc)
+        if "http://" in text:
+            for _, v in AFD_HTTP.scan(text, "h"):
+                if _http_allowed(v, exclude):
+                    add("cleartext_url", v, loc)
+        if "sk_live_" in text:
+            for m in RE_PAYMENT.finditer(text):
+                add("payment_token", m.group(0), loc)
+        if text.count(".") >= 3 and len(text) <= 64:
+            for m in RE_IP.finditer(text):
+                v = m.group(0)
+                start = m.start()
+                whole = (start == 0 and m.end() == len(text)) or text[max(0, start - 3):start] == "://"
+                if whole and valid_public_ip(v):
+                    add("fixed_ip", v, loc)
+
+    out = []
+    for k in meta:
+        out.extend(found[k])
+    return out
+
+
+def _mask_url(url: str) -> str:
+    """Las URL http:// no son secretas: se muestran recortadas, sin parámetros."""
+    base = url.split("?")[0]
+    return base if len(base) <= 60 else base[:57] + "…"

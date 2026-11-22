@@ -1,0 +1,83 @@
+// Pestaña 1 · Informe (SPEC 9.3). Misma estructura y estilos que el prototipo.
+'use strict';
+
+function levelColor(v) { return v >= 60 ? 'var(--red)' : v >= 30 ? 'var(--amb)' : 'var(--gr)'; }
+
+function renderReport() {
+  const R = cur, sc = R.score.value, col = levelColor(sc);
+  const lvl = R.score.label;
+  const exc = R.permissions.excessive;
+  const sec = (id, c, t, sub, body) => `<section class="sec" id="${id}"><h2><i style="background:${c}"></i>${t}</h2><p>${sub}</p>${body}</section>`;
+  const catOpts = Object.values(CATS).map(c => `<option value="${c.id}"${c.id === R.category.id ? ' selected' : ''}>${esc(c.n)}</option>`).join('');
+  const sink = l => l.sink === 'internet' ? 'internet' : `${esc(l.sink)} → internet`;
+  const sinkCode = l => l.sink === 'internet' ? 'conexión de red' : `código de ${esc(l.sink)}`;
+  const leakPath = l => `<details class="path"><summary>Ver el camino en el grafo de llamadas (${l.path.length} pasos)</summary><ol>${l.path.map(p => `<li>${esc(p)}</li>`).join('')}</ol></details>`;
+  const analyzed = R.synthetic
+    ? 'App de demostración: sus hallazgos son sintéticos, generados para mostrar la interfaz.'
+    : 'Se analizaron el AndroidManifest.xml y el código descompilado (classes.dex).';
+  const rawOthers = (R.permissions.raw || []).filter(p => !Object.values(N).some(n => n.layer === 0 && n.android && n.android.includes(p)));
+
+  $('report').innerHTML = `<div class="wrap">
+  <div class="head"><div><div class="k">Informe de auditoría · <select class="catsel" id="catsel" aria-label="Categoría de la app (puedes corregirla)">${catOpts}</select>${R.category.suggested ? '<span class="sug" title="La categoría se dedujo comparando la app con las 7 más parecidas. Puedes corregirla.">sugerida</span>' : ''}${R.category.suggested && R.in_mine ? '<span class="cathint">revísala: así se guarda en tu base</span>' : ''}</div><h1>${esc(R.name)}.apk</h1>
+    <div class="k">${analyzed}</div>
+    ${R.base.id === 'demo' ? '<span class="demo-note">Comparación con datos de demostración</span>' : `<span class="mine-note">Comparado con tus apps (${R.base.size})</span>`}</div>
+    <div class="score" style="border-color:${col}"><div><strong style="color:${col}">${sc}</strong><span>${esc(lvl)}<br>de 100</span></div></div></div>
+  <div class="sumrow">
+    <a href="#s1"><strong style="color:var(--red)">${R.insufficient ? '—' : exc.length}</strong><span>Permisos excesivos</span></a>
+    <a href="#s2"><strong style="color:var(--amb)">${R.trackers.length}</strong><span>Rastreadores</span></a>
+    <a href="#s3"><strong style="color:var(--org)">${R.secrets.length}</strong><span>Datos expuestos en el código</span></a>
+    <a href="#s4"><strong style="color:var(--vi)">${R.leaks.length}</strong><span>Posibles fugas de datos</span></a>
+    <a href="#s5"><strong style="color:var(--cy)">${R.config.length}</strong><span>Configuración insegura</span></a></div>
+  ${expoBox(R)}
+  ${sec('s1', 'var(--red)', 'Permisos excesivos', `Permisos que pide esta app y que la mayoría de apps de su categoría (${esc(R.category.name.toLowerCase())}) no piden.`,
+    R.insufficient ? `<div class="warn">Aún hay ${R.insufficient.n} ${R.insufficient.n === 1 ? 'app' : 'apps'} de ${esc(R.category.name.toLowerCase())} en tu base; se necesitan al menos ${R.insufficient.min} para saber qué permisos son normales en esa categoría. Por ahora no se marcan permisos excesivos.</div>` : exc.map(p => `<div class="item" style="border-left-color:var(--red)"><b>${esc(p.label)}<span class="tag">${esc(p.api)}</span></b><div class="k">${esc(p.desc)} Solo ${pct(p.category_freq)} de las apps de su categoría lo pide.</div></div>`).join('') || '<div class="ok">Ningún permiso fuera de lo normal para su categoría.</div>')}
+  <details style="margin:-18px 0 30px"><summary class="note" style="cursor:pointer">Ver todos sus permisos (${R.permissions.all.length})</summary><p class="note">${R.permissions.all.map(p => esc(pl(p)) + (exc.some(e => e.id === p) ? ' (excesivo)' : '')).join(' · ') || 'Ninguno sensible'}</p>${rawOthers.length ? `<p class="note">Otros permisos normales: ${rawOthers.map(p => esc(p.replace('android.permission.', ''))).join(' · ')}</p>` : ''}</details>
+  ${sec('s2', 'var(--amb)', 'Rastreadores encontrados en el código', 'Librerías de otras empresas incluidas en la app. Se detectan buscando sus nombres de paquete dentro del código.',
+    R.trackers.map(t => `<div class="item" style="border-left-color:var(--amb)"><b>${esc(t.name)}<span class="tag">${esc(t.type)}</span></b><div class="k">${esc(t.desc)}</div></div>`).join('') || '<div class="ok">No se encontraron rastreadores conocidos.</div>')}
+  ${sec('s3', 'var(--org)', 'Datos expuestos en el código', 'Claves, contraseñas o direcciones que el desarrollador dejó dentro de la app. Se encuentran con patrones (autómatas finitos).',
+    R.secrets.map(s => `<div class="item" style="border-left-color:var(--org)"><b>${esc(s.title)}</b><div class="k"><code>${esc(s.masked)}</code> ${esc(s.desc)}</div></div>`).join('') || '<div class="ok">No se encontraron secretos expuestos.</div>')}
+  ${sec('s4', 'var(--vi)', 'Posibles fugas de datos', 'Existe un camino en el grafo de llamadas desde donde la app lee un dato tuyo hasta un rastreador que lo envía por internet. Es una posibilidad, no una prueba de que ocurra.',
+    R.leaks.map(l => `<div class="item" style="border-left-color:var(--vi)"><b>${esc(l.data_label)} → ${sink(l)}</b><div class="k"><code>${esc(l.source_api)}</code> → … → ${sinkCode(l)} → envío HTTP</div>${leakPath(l)}</div>`).join('') || '<div class="ok">No se encontraron caminos de datos sensibles hacia la red.</div>')}
+  ${sec('s5', 'var(--cy)', 'Configuración insegura', 'Ajustes del AndroidManifest.xml que dejan la app, y tus datos dentro de ella, más expuestos de lo necesario.',
+    R.config.map(c => `<div class="item" style="border-left-color:var(--cy)"><b>${esc(c.title)}</b><div class="k"><code>${esc(c.evidence)}</code> ${esc(c.desc)}</div></div>`).join('') || '<div class="ok">La configuración de la app no presenta problemas conocidos.</div>')}
+  <div class="cta"><button data-v="const">Ver qué puede saber de ti →</button><button data-v="gal">Compararla con otras apps →</button></div>
+  <div class="foot">Este análisis muestra lo que la app <b>puede</b> hacer según su código y sus permisos. No prueba que lo haga. Analiza solo apps propias, de código abierto o instaladas por ti, con fines educativos.
+  ${R.in_mine ? '<div class="row"><span>Esta app está guardada en «Mis apps».</span><button class="danger" id="rmMine">Quitar de mi base</button></div>' : ''}</div></div>`;
+
+  $('report').querySelector('.cta').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+  $('report').querySelectorAll('.sumrow a').forEach(x => x.onclick = e => { e.preventDefault(); $(x.getAttribute('href').slice(1)).scrollIntoView({behavior: RM ? 'auto' : 'smooth'}); });
+  wireRemove();
+  $('catsel').onchange = async e => {
+    const sel = e.target;
+    sel.disabled = true;
+    try {
+      const R2 = await API.setCategory(cur.id, sel.value);
+      if (R2.in_mine) await refreshBase();   // Mi base se recalculó (frecuencias y galaxia)
+      setCurrent(R2); renderReport();
+    }
+    catch (err) { console.error(err); sel.value = cur.category.id; sel.disabled = false; }
+  };
+}
+
+// Modo exposición (tecla M): las fórmulas que el usuario normal no ve (SPEC 9.3). Apagado por defecto.
+function wireRemove() {
+  const b = $('rmMine');
+  if (b) b.onclick = async () => {
+    if (!confirm(`¿Quitar ${cur.name} de «Mis apps»? Dejará de contar para las comparaciones de tu base.`)) return;
+    b.disabled = true;
+    try { await removeFromMine(cur.id); } catch (err) { console.error(err); b.disabled = false; }
+  };
+}
+
+function expoBox(R) {
+  const P = R.permissions.all, T = R.permissions.typical, E = R.permissions.excessive.map(e => e.id);
+  const set = a => '{' + a.join(', ') + '}';
+  const n = [E.length, R.trackers.length, R.secrets.length, R.leaks.length, R.config.length];
+  return `<div class="expo"><div class="math">
+   <div><b>Conjuntos</b> · P = ${set(P)}</div>
+   <div>T = { p : freq[cat][p] ≥ 0.5 } = ${set(T)}</div>
+   <div>Excesivos = P \\ T = ${set(E)}</div>
+   <div><b>Puntaje</b> = min(100, 15·${n[0]} + 8·${n[1]} + 10·${n[2]} + 10·${n[3]} + 8·${n[4]}) = ${R.score.value}</div>
+   <div><b>Categoría</b> ${R.category.suggested ? 'sugerida por k-vecinos (k = 7, Jaccard)' : 'elegida'} · ${R.category_size} apps en la categoría</div>
+   <div class="note">Modo exposición (tecla M para ocultarlo)</div></div></div>`;
+}

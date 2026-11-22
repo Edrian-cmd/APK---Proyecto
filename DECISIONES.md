@@ -1,0 +1,158 @@
+# Decisiones y puntos sin verificar
+
+Registro de lo que la especificación no fijaba (o que hubo que ajustar) y de lo que no se pudo comprobar.
+Se usó como fuente de verdad la versión de `SPEC.md` que venía en el zip (con la sección 15 "construir todo de una vez"
+y el modo demostración); es un superconjunto de la versión suelta.
+
+## Cambios pedidos por el equipo (captura de la conversación) — todos aplicados
+
+| Punto | Cómo quedó |
+|---|---|
+| Quinto punto del informe: "Configuración insegura" | Sección 5 del informe, sale del mismo recorrido del árbol del Manifest (`config_checks.py`) |
+| "Cómo se calculó" fuera del informe | No existe en la interfaz. Modo exposición oculto con la tecla **M** (fórmulas con los valores de la app) |
+| Regla lógica como botón pequeño al final del panel | "＋ Ver regla lógica" / "＋ Ver nombre técnico", cerrado por defecto, en los 4 estados de nodo, también en los predichos |
+| Predicciones encadenadas | Actualización 1 → tarjeta "Y después de esa actualización…" → actualización 2; arista q₁ → q₂ y resaltado conjunto |
+| Comparar con panel a la derecha + líneas a los 8 vecinos | Implementado así (clic en otro punto abre el panel sin salir de la vista) |
+
+## Dos bases de comparación (pedido del equipo, después de la primera versión)
+
+- **Demostración** (807 apps simuladas, fija) y **Mis apps** (APKs reales, empieza vacía y crece). Un selector en el
+  inicio y en Comparar elige la activa; se recuerda en el navegador (`localStorage`, con la demostración por defecto).
+- **Toda APK subida entra a Mis apps**, esté activa la base que esté, para no perderla. Las bases nunca se mezclan:
+  mezclar apps simuladas con reales contaminaría las frecuencias.
+- **Mis apps se recalcula en cada cambio** (agregar, quitar, cambiar categoría): `stats.json` y `galaxy.json` en
+  `backend/data/mine/`. El layout de la galaxia pasó a `analysis/galaxy_layout.py` para usarlo también aquí.
+  Con unos cientos de apps tarda unos segundos; si se vuelve lento, habría que recalcular solo al cambiar de base.
+- **Categoría de una app nueva**: se sugiere por k-vecinos con la demostración mientras Mis apps tenga menos de
+  30 apps (antes no hay vecinos suficientes); después, con Mis apps. Queda marcada "sugerida" hasta que alguien la
+  confirme o la corrija en el encabezado del informe. Así subir no se interrumpe con una pregunta.
+- **Pocos datos** (`min_category_apps` = 10 en `config.json`): si la categoría tiene menos apps en la base activa,
+  no se calculan T, excesivos ni predicciones estadísticas, y la interfaz lo explica. La app cuenta a sí misma
+  dentro de su categoría (igual que en la demostración).
+- Una app simulada no se compara contra Mis apps: si se cambia a Mis apps mientras se ve una, se vuelve al inicio.
+- `build_dataset.py` ahora agrega el lote a Mis apps (antes reemplazaba la demostración).
+- Las pruebas usan una Mis apps y una caché temporales (`QSTA_MINE_DIR`, `QSTA_CACHE_DIR` en `tests/conftest.py`).
+- Al terminar las pruebas en el navegador se quitó de Mis apps la linterna de F-Droid usada para probar: la base
+  queda vacía para el equipo.
+
+## Categoría de las apps subidas (corrección después de probar Briar y Tusky)
+
+- Problema: solo con k-vecinos de permisos y rastreadores, las apps limpias de F-Droid caían en la categoría
+  equivocada (Briar → Linternas, Tusky → Fotos), porque piden pocos permisos y se parecen a las apps simuladas.
+- Solución (`analysis/category_hint.py`): primero se intersecan las palabras del paquete, del nombre y de las
+  pantallas propias del Manifest con palabras clave por categoría (puntaje 3·nombre + componentes, +3 si
+  `android:appCategory` coincide). Si una categoría gana con puntaje ≥ 2, se usa; si no, k-vecinos.
+  Además, la categoría se puede **elegir al subir** la APK.
+- Para eso el cargador guarda también los componentes, `appCategory` e `isGame` (`FACTS_VERSION` = 2): los
+  resultados en caché de la versión anterior se recalculan la próxima vez que se sube esa APK.
+- Briar y Tusky, que ya estaban en Mis apps, se corrigieron a Mensajería y Redes sociales.
+- Una app nueva se ubica en la galaxia junto a sus apps más parecidas **de su misma categoría** (si hay); las líneas
+  blancas siguen yendo a sus 8 apps más parecidas de toda la base, aunque estén en otro grupo.
+- Galaxia con pocas categorías: los grupos se acercan (separación 0,22 con 2 categorías, 0,82 con 11) para que no
+  queden en esquinas opuestas. La etiqueta de una categoría se corre hacia arriba si tapa el anillo de tu app.
+
+## Arquitectura
+
+- Se agregaron módulos que la estructura de la sección 4.1 no listaba, para no repetir código:
+  `analysis/sets.py` (operaciones de conjuntos a mano), `analysis/relations.py` (Warshall, propiedades, clases de
+  equivalencia; lo usan `callgraph.py` y `similarity.py`), `analysis/knowledge.py` (carga de los JSON),
+  `analysis/report.py` (arma el `AnalysisResult`), `backend/store.py` (dataset y caché) y `data/config.json`,
+  `data/categories.json`.
+- **Hechos base vs. resultado**: el análisis del APK produce "hechos base" que no dependen de la categoría
+  (permisos, rastreadores, secretos, fugas, configuración, latentes). `report.assemble()` calcula todo lo que sí
+  depende de ella. Así el cambio de categoría (`POST /api/app/{id}/category`) no vuelve a abrir el APK.
+- **Progreso**: el cliente genera el `job_id` y lo manda en el mismo `POST /api/analyze`, mientras consulta
+  `GET /api/analyze/{job_id}/progress` cada 0,5 s. Así `POST` puede devolver el `AnalysisResult` como dice la SPEC.
+- Endpoints extra: `GET /api/knowledge` (base de conocimiento para el frontend: los textos no se inventan en JS),
+  `GET /api/demos` (las 4 apps de ejemplo) y `GET /api/compare` (Jaccard y P∩Q, P\Q, Q\P calculados en Python).
+- Los archivos estáticos se sirven con `Cache-Control: no-cache` para que el navegador no use versiones viejas.
+
+## androguard (versión instalada: 4.1.4)
+
+- Verificado: `androguard.core.apk.APK`, `androguard.core.dex.DEX`, `androguard.core.analysis.analysis.Analysis`
+  (`add`, `create_xref`, `get_methods`, `get_classes`, `get_strings`, `get_permissions(apilevel)`),
+  `APK.get_android_manifest_xml()` (lxml), `get_all_dex()`, `get_effective_target_sdk_version()`,
+  `get_app_name()`, `get_androidversion_name()`, `get_android_resources().get_string_resources()`.
+- androguard **no crea referencias a campos de clases externas** (p. ej. `ContactsContract.Contacts.CONTENT_URI`).
+  Para esas fuentes se buscan instrucciones `sget*` en los métodos, solo si el tipo aparece en la tabla de cadenas
+  del dex, y con un límite de 25 s.
+- Permisos latentes: unión de (a) la tabla propia `sources_sinks.json` y (b) el mapeo Axplorer que trae androguard
+  (`Analysis.get_permissions`). Si el mapeo no existe para el nivel de API, se ignora.
+- El registro de androguard (loguru) se silencia durante el análisis.
+
+## Análisis
+
+- **Permisos**: se agregaron nombres Android equivalentes al mismo id (`READ_MEDIA_VIDEO` y `READ_EXTERNAL_STORAGE`
+  → MEDIA, `RECEIVE_SMS` → SMS, el `ACTIVITY_RECOGNITION` de Google Play → SENS). `ACCESS_COARSE_LOCATION` **no**
+  se mapea (no está en los 14 de la SPEC 6.1).
+- **Rastreadores**: la regla "∃ c ∈ C que empieza con un prefijo" se implementa como intersección
+  Pref(C) ∩ Firma(r) ≠ ∅, que respeta los límites de paquete (`com.google.firebase.analyticsfoo` no cuenta).
+  Se agregaron 9 firmas más con el criterio de Exodus Privacy; **falta revisar su licencia y citarla** si se
+  importan sus firmas.
+- **Datos expuestos**: máximo 3 hallazgos por tipo. Las URL http:// excluyen espacios de nombres XML conocidos
+  (w3.org, apache.org, etc.). Las IP excluyen privadas/reservadas, DNS públicos conocidos y las que parecen versiones
+  (todos los octetos < 10); solo cuentan si la cadena es la IP completa o va tras `://`. Las URL http:// se muestran
+  sin parámetros (no son secretas); las claves siempre enmascaradas (7 + … + 3).
+- **Fugas**: el BFS parte del método que lee el dato **y de sus llamadores (hasta 2 niveles)**, porque el patrón
+  habitual es `onCreate → leer dato` y `onCreate → enviar`; solo desde el método lector casi nunca se encuentra camino.
+  Warshall se aplica al grafo **de clases** alcanzable desde esas clases (≤ 600 nodos) y sirve de filtro: si la clase
+  no alcanza ninguna clase sumidero en el cierre, no se hace el BFS. Solo se reporta la fuga si la app tiene el
+  permiso del dato. Una fuga por par (dato, sumidero).
+- **Configuración insegura**: los componentes exportados se agrupan en **un** hallazgo (con hasta 3 nombres) para no
+  inflar el puntaje. Los `provider` solo cuentan si `exported="true"` explícito. Se excluye la actividad MAIN/LAUNCHER.
+  Limitación conocida: las pantallas de configuración de widgets y los receptores de eventos del sistema suelen estar
+  exportados por necesidad y aparecen igual.
+- **Categoría sugerida**: k = 7 vecinos por Jaccard; empate de votos → mayor suma de similitudes.
+- **Predicción con latentes**: si hay varios latentes, q₁ es el más frecuente en la categoría. Se muestra
+  "El código para usarlo ya está dentro de la app" y, además, el % de la categoría.
+- **Puntaje**: pesos en `data/config.json`; la fórmula no se muestra (solo en modo exposición).
+
+## Dataset y galaxia
+
+- **Dataset sintético** (`build_demo_dataset.py`, semilla 20261121): 807 apps con las probabilidades por categoría
+  del prototipo. Guarda el mismo formato de "hechos base" que el dataset real, con `"synthetic": true`. Las fugas
+  sintéticas siguen la regla del prototipo (cada dato con fuente se asigna a un rastreador de la app).
+- **θ = 0,8 en lugar de 0,6**: con el dataset sintético, θ = 0,6 deja una sola clase con 792 de 807 apps. Es el
+  efecto de "encadenamiento" del cierre transitivo (si a~b y b~c, a y c quedan en la misma clase aunque J(a,c) sea
+  bajo): buen ejemplo para la exposición. Con 0,8 hay 450 clases (la mayor de 241). **Recalibrar con el dataset real.**
+  Los clústeres se guardan en `galaxy.json` (`cluster`) pero el color de cada punto es la categoría, como pide la SPEC.
+- **Layout en dos niveles**: un solo Fruchterman-Reingold sobre ~800 apps llena el cuadrado de forma uniforme y los
+  grupos no se leen. Se hace FR entre categorías (peso = Jaccard medio entre sus apps, punto inicial = el mapa del
+  prototipo) y FR dentro de cada categoría (10 vecinos, peso = J). Consecuencia: los vecinos de otra categoría pueden
+  quedar lejos (la línea blanca cruza la galaxia), lo cual es información real ("se parece a apps de compras").
+- Etiqueta de cada categoría: sobre el punto más alto del 80 % de puntos más cercanos a su mediana (evita que un
+  punto aislado la mande lejos).
+- Apps de ejemplo del inicio: linterna con más excesivos **y con predicciones** (para el guion de la demo), préstamos
+  con mayor puntaje, juegos de riesgo medio, fotos con menor puntaje.
+
+## Interfaz
+
+- Se copió el prototipo (estilos, geometría, animación y textos). Añadidos: zona de arrastrar y soltar real,
+  progreso por pasos, tarjeta de error con "Intentar de nuevo", selector de categoría (el propio nombre de la
+  categoría en el encabezado es un `<select>`, con la etiqueta "sugerida"), nota de datos de demostración, pie de
+  ética, camino completo de cada fuga en un desplegable, navegación por teclado en la constelación (Tab/flechas,
+  Enter, Escape).
+- Corrección respecto del prototipo: `[hidden]{display:none!important}` (en el prototipo `.drop{display:grid}` y
+  `nav{display:flex}` anulaban el atributo `hidden`).
+- Las etiquetas de la constelación se limitan al área visible (no se cortan en el borde ni quedan bajo el panel).
+- Errores del prototipo revisados: progreso de la animación limitado a [0, 1] (y radios ≥ 0,01); galaxia centrada en
+  el espacio libre (360 px izquierda si W > 1100, 380 px derecha si W > 760) y centrada en tu app con zoom 1,4 al
+  entrar; el panel derecho se llena antes de mostrarse y la petición de comparación descarta respuestas viejas.
+- Las bases de conocimiento de datos (capa 1) no tenían descripción en el prototipo; se escribió una frase simple
+  para cada una (aparece en "Qué significa").
+
+## Base de conocimiento
+
+- Sembrada exactamente con los 46 nodos de la SPEC 6. Cada regla tiene `source`; las de capa 2 y 3 citan estudios
+  (Krumm 2007, de Montjoye 2013, Seneviratne 2014, Kosinski 2013, Matz 2017, FTC 2014…). **El equipo debe verificar
+  cada cita** y ampliar la base a 50–100 reglas. Dos fuentes están marcadas "a verificar" (`precio`, `supl`).
+
+## No verificado
+
+- Solo se analizó **un** APK real (Simple Flashlight 5.10.1 de F-Droid, 9,5 MB: 14 s fuera del servidor, ~30 s
+  subiéndolo por la interfaz). Faltan: un APK comercial con rastreadores (para ver fugas y rastreadores reales),
+  APKs grandes (> 50 MB) y apps ofuscadas. La SPEC pide 3 APKs de F-Droid para la regresión: hay 1.
+- El tiempo de la búsqueda de instrucciones `sget` en APKs muy grandes (tiene un tope de 25 s).
+- La comparación visual se hizo a ojo contra `referencias/*.png` en 1440×900 y 390×844 con el navegador integrado;
+  no se probó en Safari ni en un celular físico.
+- La licencia de las firmas de Exodus Privacy.

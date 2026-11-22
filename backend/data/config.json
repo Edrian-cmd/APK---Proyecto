@@ -1,0 +1,17 @@
+{
+  "_comment": "Parámetros calibrables. La fórmula del puntaje NO se muestra al usuario (SPEC 5.8).",
+  "score_weights": {"excessive": 15, "trackers": 8, "secrets": 10, "leaks": 10, "config": 8},
+  "score_levels": [
+    {"min": 60, "level": "alto", "label": "Riesgo alto", "color": "#FF5C8A"},
+    {"min": 30, "level": "medio", "label": "Riesgo medio", "color": "#FFC857"},
+    {"min": 0, "level": "bajo", "label": "Riesgo bajo", "color": "#7CFF6B"}
+  ],
+  "typical_threshold": 0.5,
+  "min_category_apps": 10,
+  "knn_category_k": 7,
+  "neighbors_k": 8,
+  "theta": 0.8,
+  "prediction": {"q1_min_prob": 0.20, "q2_min_prob": 0.25, "q2_min_support": 10},
+  "max_upload_mb": 200,
+  "callgraph": {"max_bfs_depth": 12, "max_warshall_nodes": 600, "caller_levels": 2}
+}
