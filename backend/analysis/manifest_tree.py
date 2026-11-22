@@ -1,0 +1,122 @@
+"""ÁRBOLES — recorrido en preorden recursivo del AndroidManifest.xml.
+
+El Manifest es un árbol: manifest → application → activity/service/receiver/provider
+→ intent-filter → action/category …  androguard lo entrega ya decodificado como un
+árbol lxml; aquí se recorre con una función recursiva propia (no se usan XPath ni
+iter() de lxml):
+
+    preorden(v):
+        visitar(v)
+        para cada hijo h de v (de izquierda a derecha):
+            preorden(h)
+
+Funciona con cualquier objeto con .tag, .attrib e iteración sobre sus hijos
+(lxml o xml.etree), así se puede probar sin un APK.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable
+
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+COMPONENTS = ("activity", "activity-alias", "service", "receiver", "provider")
+
+
+def a(node, name: str):
+    """Atributo android:name (con o sin espacio de nombres)."""
+    v = node.attrib.get(ANDROID_NS + name)
+    if v is None:
+        v = node.attrib.get("android:" + name, node.attrib.get(name))
+    return v
+
+
+def as_bool(v) -> bool | None:
+    if v is None:
+        return None
+    return str(v).strip().lower() in ("true", "1", "0xffffffff", "-1")
+
+
+def preorder(node, visit: Callable, parent=None, depth: int = 0) -> None:
+    """Recorrido en preorden recursivo: primero el nodo, luego cada subárbol."""
+    tag = node.tag if isinstance(node.tag, str) else ""  # los comentarios XML no tienen tag de texto
+    visit(node, tag, parent, depth)
+    for child in node:
+        preorder(child, visit, node, depth + 1)
+
+
+@dataclass
+class Component:
+    kind: str
+    name: str
+    exported: bool | None
+    permission: str | None
+    has_intent_filter: bool = False
+    has_main: bool = False
+    has_launcher: bool = False
+
+    @property
+    def is_launcher(self) -> bool:
+        """Actividad MAIN/LAUNCHER: la pantalla de inicio, que debe ser pública."""
+        return self.has_main and self.has_launcher
+
+
+@dataclass
+class ManifestInfo:
+    package: str | None = None
+    permissions: list[str] = field(default_factory=list)       # nombres crudos, en orden de aparición
+    application: dict = field(default_factory=dict)            # debuggable, allowBackup, usesCleartextTraffic, networkSecurityConfig
+    components: list[Component] = field(default_factory=list)
+    min_sdk: int | None = None
+    target_sdk: int | None = None
+    visited: list[str] = field(default_factory=list)           # orden de visita (sirve para la prueba del preorden)
+
+
+def walk_manifest(root) -> ManifestInfo:
+    info = ManifestInfo()
+    current: list[Component] = []  # pila implícita: el componente cuyo subárbol se está recorriendo
+
+    def visit(node, tag, parent, depth):
+        info.visited.append(tag)
+        if tag == "manifest":
+            info.package = node.attrib.get("package")
+        elif tag in ("uses-permission", "uses-permission-sdk-23"):
+            name = a(node, "name")
+            if name and name not in info.permissions:
+                info.permissions.append(name)
+        elif tag == "uses-sdk":
+            info.min_sdk = _int(a(node, "minSdkVersion"))
+            info.target_sdk = _int(a(node, "targetSdkVersion"))
+        elif tag == "application":
+            info.application = {
+                "debuggable": as_bool(a(node, "debuggable")),
+                "appCategory": a(node, "appCategory"),
+                "isGame": as_bool(a(node, "isGame")),
+                "allowBackup": as_bool(a(node, "allowBackup")),
+                "usesCleartextTraffic": as_bool(a(node, "usesCleartextTraffic")),
+                "networkSecurityConfig": a(node, "networkSecurityConfig"),
+                "permission": a(node, "permission"),
+            }
+        elif tag in COMPONENTS:
+            c = Component(kind=tag, name=a(node, "name") or "", exported=as_bool(a(node, "exported")),
+                          permission=a(node, "permission"))
+            info.components.append(c)
+            del current[:]
+            current.append(c)
+        elif tag == "intent-filter" and current and parent is not None and parent.tag in COMPONENTS:
+            current[-1].has_intent_filter = True
+        elif tag in ("action", "category") and current:
+            v = a(node, "name") or ""
+            if v == "android.intent.action.MAIN":
+                current[-1].has_main = True
+            elif v == "android.intent.category.LAUNCHER":
+                current[-1].has_launcher = True
+
+    preorder(root, visit)
+    return info
+
+
+def _int(v):
+    try:
+        return int(str(v), 0)
+    except (TypeError, ValueError):
+        return None

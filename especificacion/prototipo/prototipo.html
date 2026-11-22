@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qué sabe tu APK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y directo para cualquier usuario; nocturno, como pidieron
+   IDEA: un informe de auditoría que se abre en un mapa estelar de deducciones
+   PICTURE: el informe con su puntaje grande; luego la constelación y la galaxia en lienzo
+   COLOUR and TYPE: negro profundo fijo (pedido explícito), un color por tipo de hallazgo, Inter
+   LAYOUT: barra superior con pestañas; informe en una columna; vistas de lienzo a pantalla completa */
+:root{color-scheme:dark;--bg:#05060a;--ink:#e9ecf5;--mute:#8f95ab;--line:#1c2030;--card:#0b0e18;--panel:#0c0e16;--red:#FF5C8A;--amb:#FFC857;--cy:#4FD1FF;--gr:#7CFF6B;--vi:#C792FF}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:500 14px Inter,sans-serif;color:var(--ink);background:#151a2a;border:1px solid #2a3150;border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+button:hover{background:#1d2438}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+header{position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(5,6,10,.9);z-index:5}
+header .brand{font-weight:800;font-size:17px;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav button{background:none;border-color:transparent;white-space:nowrap}
+nav button[aria-selected=true]{background:#151a2a;border-color:#2a3150}
+#again{white-space:nowrap}
+main{position:fixed;top:60px;left:0;right:0;bottom:0;overflow-y:auto}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+#home .wrap{display:grid;gap:22px;padding-top:6vh}
+#home h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0;text-wrap:balance}
+#home p{margin:0;color:var(--mute);max-width:62ch}
+.drop{border:2px dashed #2a3150;border-radius:16px;padding:26px;display:grid;gap:8px;background:var(--card)}
+.drop strong{font-size:18px}
+.drop small{color:var(--mute)}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.demo{display:grid;gap:4px;text-align:left;padding:14px;min-height:0;height:auto}
+.demo span{color:var(--mute);font-size:13px;font-weight:400}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.flow b{color:var(--ink);font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin-bottom:22px}
+.head h1{font-size:clamp(28px,4.5vw,42px);line-height:1.08;margin:0}
+.head .k{color:var(--mute)}
+.score{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;text-align:center;border:3px solid}
+.score strong{font-size:40px;line-height:1;display:block}
+.score span{font-size:12px;color:var(--mute)}
+.sumrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:26px}
+details.rule{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+details.rule summary{cursor:pointer;font-size:13px;color:var(--mute);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+details.rule summary::before{content:'+';display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid #2a3150;border-radius:5px;font-size:12px}
+details.rule[open] summary::before{content:'−'}
+details.rule .math{margin-top:8px}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px dashed var(--vi);color:#ddc4ff;margin-bottom:8px}
+.lnk{background:none;border:1px dashed var(--vi);color:#ddc4ff;min-height:32px;padding:2px 10px;font-size:13px;border-radius:99px}
+.cmp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:4px 8px;font-size:14px;align-items:center}
+.cmp .h{font-size:12px;color:var(--mute)}
+.cmp .v{text-align:right;font-variant-numeric:tabular-nums}
+.cmp .w{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid #2a3150;background:#111524}
+.sumrow a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);text-decoration:none}
+.sumrow strong{font-size:26px;display:block;line-height:1.1}
+.sumrow span{font-size:13px;color:var(--mute)}
+section.sec{margin:0 0 30px}
+section.sec h2{font-size:21px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+section.sec h2 i{width:12px;height:12px;border-radius:50%;flex:none}
+section.sec>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.item{background:var(--card);border:1px solid var(--line);border-left:4px solid;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.item b{display:block}
+.item .k{font-size:14px;color:var(--mute)}
+.item code{font-size:13px;color:#ffd7a8;background:#1a1410;padding:1px 6px;border-radius:5px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid #2a3150;color:var(--mute);margin-left:6px;vertical-align:middle;font-weight:400}
+.ok{color:var(--gr);font-size:14px}
+.math{font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;line-height:1.8}
+.math b{color:var(--cy);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:8px}
+#cv{position:fixed;top:60px;left:0;width:100%;height:calc(100% - 60px);display:none;cursor:grab;touch-action:none}
+.over{position:fixed;top:74px;left:16px;width:min(330px,calc(100% - 32px));display:none;gap:8px;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.over h2{font-size:18px;margin:0;line-height:1.25}
+.over p{margin:0;color:var(--mute);font-size:13px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.leg i.h{border:2px dashed var(--vi)}
+#panel{position:fixed;top:74px;right:14px;bottom:14px;width:340px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-y:auto;z-index:2;display:none}
+#panel h3{font-size:22px;line-height:1.15;margin:0 0 4px}
+#panel h4{font-size:13px;margin:16px 0 6px;color:var(--mute);font-weight:500}
+#panel .k{font-size:13px;color:var(--mute)}
+ol.chain{margin:0;padding-left:20px;font-size:14px}
+#tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid #2a3150;border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:6;max-width:250px}
+#tip b{display:block;font-size:14px}
+.note{font-size:12px;color:var(--mute)}
+@media(max-width:760px){
+ #panel{top:auto;left:8px;right:8px;width:auto;height:44%;bottom:8px}
+ header .brand{display:none}
+ .head{grid-template-columns:1fr}
+ .sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sumrow a:last-child{grid-column:span 2}
+ #again{padding:0 10px}
+ nav button{flex:none}
+ #overConst p,#overGal p{display:none}
+ .over{top:68px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Qué sabe tu APK</div>
+  <nav id="tabs" role="tablist" hidden>
+    <button role="tab" data-v="report">1 · Informe</button>
+    <button role="tab" data-v="const">2 · Qué sabe de ti</button>
+    <button role="tab" data-v="gal">3 · Comparar</button>
+  </nav>
+  <button id="again" hidden>Analizar otra</button>
+</header>
+
+<main id="home">
+  <div class="wrap">
+    <h1>Sube una app y descubre qué puede saber de ti</h1>
+    <p>La herramienta abre el APK por dentro (ingeniería inversa) y te explica en lenguaje simple qué permisos pide de más, qué empresas te rastrean desde la app, qué datos deja expuestos y qué podría deducir sobre tu vida.</p>
+    <div class="drop">
+      <strong>Arrastra aquí tu archivo .apk</strong>
+      <small>En el proyecto final, el archivo se analiza en Python con androguard. Este prototipo no analiza archivos reales: elige un ejemplo de abajo.</small>
+    </div>
+    <div class="flow"><b>APK</b>→<b>Manifest + código</b>→<b>Informe de hallazgos</b>→<b>Qué puede saber de ti</b>→<b>Comparación con otras apps</b></div>
+    <div class="demos" id="demos"></div>
+    <p class="note">Apps, rastreadores y hallazgos de ejemplo, generados para mostrar la interfaz.</p>
+  </div>
+</main>
+<main id="report" hidden></main>
+
+<canvas id="cv" aria-label="Vista gráfica"></canvas>
+<div class="over" id="overConst">
+  <h2>Qué puede saber de ti</h2>
+  <p>Cada flecha es una regla lógica: un permiso da un dato, el dato permite una inferencia, la inferencia trae una consecuencia. Pasa el cursor o haz clic en un nodo.</p>
+  <div class="leg"><span><i style="background:var(--cy)"></i>Permiso</span><span><i style="background:var(--gr)"></i>Dato</span><span><i style="background:var(--amb)"></i>Inferencia</span><span><i style="background:var(--red)"></i>Consecuencia</span><span><i class="h"></i>Predicho</span></div>
+</div>
+<div class="over" id="overGal">
+  <h2>¿Dónde está tu app frente a otras?</h2>
+  <button id="center">Centrar en mi app</button>
+  <p>Cada punto es un APK de la base de datos del proyecto. Las apps con permisos parecidos quedan juntas; los colores son categorías (linternas, juegos, bancos…). El anillo blanco es tu app y las líneas la unen con sus 8 apps más parecidas. Haz clic en cualquier punto para compararlo con la tuya.</p>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+<div id="tip"></div>
+
+<script>
+{
+// ================= Base de conocimiento =================
+const N={};
+const add=(id,l,layer,from,op,d)=>N[id]={id,l,layer,from:from||[],op:op||'or',d:d||''};
+const PERMS=[
+ ['LOC','Ubicación precisa','ACCESS_FINE_LOCATION','Sabe dónde estás con un margen de pocos metros.'],
+ ['LOC_BG','Ubicación en segundo plano','ACCESS_BACKGROUND_LOCATION','Sigue tu ubicación aunque no tengas la app abierta.'],
+ ['CONTACTS','Leer contactos','READ_CONTACTS','Ve los nombres y números de toda tu agenda.'],
+ ['CAMERA','Cámara','CAMERA','Puede tomar fotos y video.'],
+ ['MEDIA','Leer fotos y videos','READ_MEDIA_IMAGES','Accede a tu galería, incluida la ubicación guardada en cada foto.'],
+ ['MIC','Micrófono','RECORD_AUDIO','Puede grabar audio.'],
+ ['CALLLOG','Registro de llamadas','READ_CALL_LOG','Ve a quién llamas, cuándo y por cuánto tiempo.'],
+ ['SMS','Leer SMS','READ_SMS','Lee tus mensajes de texto, incluidos códigos de verificación.'],
+ ['PKGS','Ver apps instaladas','QUERY_ALL_PACKAGES','Conoce todas las demás apps de tu celular.'],
+ ['WIFI','Estado del Wi-Fi','ACCESS_WIFI_STATE','Ve las redes Wi-Fi a tu alrededor.'],
+ ['BT','Buscar Bluetooth','BLUETOOTH_SCAN','Detecta dispositivos Bluetooth cercanos.'],
+ ['SENS','Actividad física','ACTIVITY_RECOGNITION','Sabe si caminas, corres o vas en vehículo.'],
+ ['ACCOUNTS','Cuentas del equipo','GET_ACCOUNTS','Ve los correos de las cuentas configuradas.'],
+ ['CAL','Leer calendario','READ_CALENDAR','Lee tus eventos y citas.']
+];
+PERMS.forEach(([id,l,a,d])=>{add(id,l,0,[],'or',d);N[id].api=a});
+[['gps','Coordenadas actuales','LOC'],['gpsh','Historial de lugares','LOC_BG'],['cont','Agenda de contactos','CONTACTS'],['foto','Fotos que tomas','CAMERA'],
+ ['gal','Galería + ubicación de cada foto','MEDIA'],['aud','Audio del entorno','MIC'],['llam','Con quién hablas y cuánto','CALLLOG'],['sms','Mensajes y códigos SMS','SMS'],
+ ['apps','Lista de apps instaladas','PKGS'],['wifi','Redes Wi-Fi cercanas','WIFI'],['bt','Dispositivos Bluetooth cerca','BT'],['act','Pasos y movimiento','SENS'],
+ ['cue','Correos de tus cuentas','ACCOUNTS'],['age','Eventos de tu agenda','CAL']].forEach(([id,l,p])=>add(id,l,1,[p]));
+add('casa','Dónde vives',2,['gpsh','gal','wifi'],'or','Los lugares donde pasas la noche, la ubicación en tus fotos o la red Wi-Fi de casa delatan tu domicilio.');
+add('trab','Dónde trabajas o estudias',2,['gpsh','age'],'or','El lugar donde estás de lunes a viernes de día.');
+add('rut','Tu rutina diaria',2,['gpsh','act','age'],'or','A qué hora sales, cuándo vuelves, cuándo duermes.');
+add('circ','Tu círculo cercano',2,['llam','cont'],'or','Las personas con las que más hablas.');
+add('sal','Indicios de salud',2,['apps','act'],'or','Una app de diabetes o de embarazo instalada, o tu nivel de actividad.');
+add('fin','Situación financiera',2,['apps','sms'],'or','Apps de préstamos o SMS de tu banco revelan si tienes deudas.');
+add('cre','Religión o postura política',2,['gpsh','apps'],'or','Visitas frecuentes a un templo o a un local partidario, o las apps que usas.');
+add('amor','Vida sentimental',2,['apps','llam'],'or','Apps de citas o una llamada nocturna diaria al mismo número.');
+add('iden','Tu identidad real',2,['cue','sms'],'or','Tu correo y los códigos SMS vinculan el teléfono a tu nombre.');
+add('cara','Tu rostro y quienes te rodean',2,['foto','gal'],'or','Las fotos permiten reconocer tu cara y la de otras personas.');
+add('conv','Con quién convives',2,['bt','wifi'],'or','Los dispositivos que ves cada noche revelan con quién vives.');
+add('pub','Perfil publicitario detallado',3,['rut','sal','fin','amor','cre'],'or','Anuncios basados en rasgos que nunca declaraste.');
+add('broker','Venta a intermediarios de datos',3,['iden','casa'],'and','Con nombre y dirección, el perfil puede revenderse.');
+add('precio','Precios o créditos a tu medida',3,['fin'],'or','Ofertas o tasas ajustadas a lo que creen que puedes pagar.');
+add('track','Seguimiento fuera del celular',3,['casa','trab'],'and','Sabiendo dónde vives y trabajas, cualquiera puede encontrarte.');
+add('supl','Riesgo de suplantación',3,['iden','circ'],'and','Identidad más contactos cercanos: lo que necesita un estafador.');
+add('terc','Exposición de personas que no instalaron la app',3,['circ','cara'],'or','Tus contactos y las caras en tus fotos quedan expuestos sin haber aceptado nada (como en el caso Cambridge Analytica).');
+add('psico','Mensajes dirigidos a tu perfil psicológico',3,['pub','cre'],'and','Contenido pensado para convencer a alguien exactamente como tú.');
+const ORDER=Object.keys(N);
+function reach(perms){const k=new Set(perms);let ch=true;
+  while(ch){ch=false;for(const id of ORDER){const n=N[id];if(n.layer===0||k.has(id))continue;
+    if(n.op==='and'?n.from.every(f=>k.has(f)):n.from.some(f=>k.has(f))){k.add(id);ch=true}}}
+  return k}
+const TRK=[['Google AdMob','Publicidad','Muestra anuncios y comparte un identificador de tu equipo con anunciantes.'],
+ ['Meta Audience Network','Publicidad','Conecta lo que haces en esta app con tu perfil publicitario de Meta.'],
+ ['AppsFlyer','Atribución de anuncios','Registra de qué anuncio vienes y qué haces dentro de la app.'],
+ ['Firebase Analytics','Analítica','Registra cada pantalla y botón que usas.'],
+ ['Adjust','Atribución de anuncios','Mide tus compras y acciones para campañas de marketing.'],
+ ['Unity Ads','Publicidad','Anuncios en juegos con perfil de jugador.'],
+ ['OneSignal','Notificaciones y perfilado','Envía notificaciones y segmenta usuarios por comportamiento.']];
+const SEC=[['Clave de API de Google escrita en el código','AIzaSyD…x9Q','Cualquiera que abra el APK puede copiarla y usarla a nombre de la empresa.'],
+ ['Conexión sin cifrar (http://)','http://api.ejemplo-app.com/v1/user','Tus datos viajan sin cifrado y alguien en tu misma red Wi-Fi podría leerlos.'],
+ ['Token de un servicio de pagos','sk_live_51H…','Una credencial privada que nunca debería estar dentro de la app.'],
+ ['Dirección IP de servidor fija','203.0.113.42:8080','Revela la infraestructura interna y facilita ataques al servidor.']];
+const CFG=[['La app se puede depurar','android:debuggable="true"','Cualquiera con tu celular conectado a una computadora puede inspeccionar la app mientras funciona y ver sus datos.'],
+ ['Copias de seguridad sin restricción','android:allowBackup="true"','Los datos que guardas dentro de la app pueden copiarse a otro equipo con una copia de seguridad.'],
+ ['Acepta conexiones sin cifrar','android:usesCleartextTraffic="true"','La app permite enviar información por http:// sin protección.'],
+ ['Pantalla interna abierta a otras apps','<activity android:exported="true"> sin permiso','Cualquier otra app de tu celular puede abrir una pantalla interna de esta app y saltarse pasos de seguridad.']];
+const SRC={LOC:['Tu ubicación','LocationManager.getLastKnownLocation()'],CONTACTS:['Tus contactos','ContactsContract.query()'],SMS:['Tus SMS','Telephony.Sms.Inbox'],
+ CALLLOG:['Tu registro de llamadas','CallLog.Calls.query()'],PKGS:['Tus apps instaladas','PackageManager.getInstalledPackages()'],MEDIA:['Tus fotos','MediaStore.Images.query()'],LOC_BG:['Tu historial de ubicación','FusedLocationProvider (segundo plano)']};
+
+// ================= Datos de ejemplo =================
+const CATS=[
+ ['Linternas y utilidades','#7CFF6B',-.62,-.46,{CAMERA:.95,LOC:.3,PKGS:.35,WIFI:.5,CONTACTS:.15,ACCOUNTS:.15,MIC:.08},[.6,.4,.2,.3,0,0,.1],['Linterna','Brillo','Lumen','Faro']],
+ ['Juegos casuales','#FFD84D',-.12,-.72,{LOC:.25,PKGS:.3,WIFI:.6,ACCOUNTS:.4,MIC:.1,BT:.1,MEDIA:.2},[.7,.4,.3,.6,.2,.7,.3],['Candy','Bloques','Burbuja','Granja']],
+ ['Redes sociales','#4FD1FF',.04,-.08,{CAMERA:.9,MIC:.85,MEDIA:.9,CONTACTS:.8,LOC:.7,LOC_BG:.2,ACCOUNTS:.6,WIFI:.6,BT:.3,CAL:.2},[.2,.3,.5,.8,.4,0,.4],['Snap','Vibe','Loop','Clip']],
+ ['Mensajería','#3D8BFF',.33,-.36,{CONTACTS:.95,CAMERA:.85,MIC:.9,MEDIA:.85,SMS:.4,CALLLOG:.3,LOC:.4,ACCOUNTS:.5},[.1,.2,.2,.7,.2,0,.3],['Chat','Habla','Eco','Ping']],
+ ['Banca','#2EE6B8',.66,.12,{CAMERA:.8,LOC:.6,SMS:.5,CONTACTS:.3,PKGS:.5,WIFI:.5,ACCOUNTS:.3},[0,.1,.4,.8,.3,0,.2],['Banco','Billetera','Pago','Caja']],
+ ['Préstamos rápidos','#FF8A3D',.56,.54,{CONTACTS:.9,SMS:.8,CALLLOG:.7,LOC:.8,PKGS:.85,CAMERA:.7,MEDIA:.6,ACCOUNTS:.6,CAL:.3},[.3,.6,.8,.7,.6,0,.4],['Presta','Crédito','Plata','Fácil']],
+ ['Salud y fitness','#FF5CA8',-.56,.36,{SENS:.9,LOC:.8,LOC_BG:.5,BT:.6,CAL:.2,ACCOUNTS:.4,CAMERA:.3},[.2,.5,.4,.8,.3,0,.3],['Pasos','Pulso','Fit','Ciclo']],
+ ['Mapas y transporte','#B6F24B',-.22,.64,{LOC:.98,LOC_BG:.6,WIFI:.6,BT:.3,CONTACTS:.2,MIC:.3,CAL:.2},[.2,.3,.5,.7,.4,0,.3],['Ruta','Taxi','Mapa','Bus']],
+ ['Fotos y edición','#E58CFF',-.48,-.04,{CAMERA:.9,MEDIA:.98,LOC:.3,MIC:.2,PKGS:.15},[.5,.4,.2,.5,.1,0,.2],['Filtro','Foto','Collage','Selfie']],
+ ['Citas','#FF5470',.18,.4,{LOC:.9,CAMERA:.85,MEDIA:.85,CONTACTS:.3,MIC:.4,ACCOUNTS:.6},[.3,.5,.6,.8,.5,0,.5],['Match','Cita','Flecha','Chispa']],
+ ['Compras','#9AA7FF',.6,-.66,{LOC:.6,CAMERA:.6,MEDIA:.3,CONTACTS:.15,WIFI:.5,ACCOUNTS:.5,CAL:.1,MIC:.1},[.3,.6,.6,.8,.5,0,.5],['Tienda','Oferta','Carrito','Cupón']]
+].map(([n,c,x,y,p,t,w],i)=>({i,n,c,x,y,p,t,w}));
+let s=20261121;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gau=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const SUF=['Pro','Max','Plus','Lite','HD','Go','X','360','Express'];
+const APPS=[];
+CATS.forEach(c=>{const subs=[0,1,2,3].map(()=>[c.x+gau()*.06,c.y+gau()*.06]);const n=55+Math.floor(rnd()*40);
+  for(let j=0;j<n;j++){const perms=PERMS.map(p=>p[0]).filter(p=>rnd()<(c.p[p]||.03));const sb=subs[Math.floor(rnd()*4)],sp=.03+perms.length*.004;
+    const trk=TRK.map((t,i)=>i).filter(i=>rnd()<c.t[i]);const sec=SEC.map((x,i)=>i).filter(()=>rnd()<(c.n.startsWith('Préstamos')||c.n.startsWith('Linternas')?.3:.12));
+    const cfg=CFG.map((x,i)=>i).filter(()=>rnd()<(c.n.startsWith('Préstamos')||c.n.startsWith('Linternas')?.3:.12));
+    APPS.push({cat:c,name:c.w[Math.floor(rnd()*c.w.length)]+' '+SUF[Math.floor(rnd()*SUF.length)]+(rnd()<.3?' '+(2+Math.floor(rnd()*8)):''),perms,trk,sec,cfg,r:rnd(),x:sb[0]+gau()*sp,y:sb[1]+gau()*sp})}});
+CATS.forEach(c=>{const a=APPS.filter(x=>x.cat===c);c.freq={};PERMS.forEach(([p])=>c.freq[p]=a.filter(x=>x.perms.includes(p)).length/a.length)});
+// análisis de una app
+function analyze(a){if(a.R)return a.R;const T=PERMS.map(p=>p[0]).filter(p=>a.cat.freq[p]>=.5);
+  const exc=a.perms.filter(p=>!T.includes(p));const inter=a.perms.length-exc.length,uni=new Set([...a.perms,...T]).size;
+  const leaks=a.trk.length?a.perms.filter(p=>SRC[p]).map((p,i)=>({p,t:TRK[a.trk[i%a.trk.length]][0]})):[];
+  const score=Math.min(100,exc.length*15+a.trk.length*8+a.sec.length*10+leaks.length*10+a.cfg.length*8);
+  return a.R={T,exc,inter,uni,J:uni?inter/uni:1,leaks,score}}
+const pick=(c,f)=>APPS.filter(a=>a.cat.n.startsWith(c)).sort((x,y)=>f(y)-f(x))[0];
+const DEMOS=[pick('Linternas',a=>analyze(a).exc.length*10+a.trk.length),pick('Préstamos',a=>analyze(a).score+a.perms.length),pick('Juegos',a=>a.trk.length*10-a.perms.length),pick('Fotos',a=>-analyze(a).score)];
+
+// ================= Vistas =================
+const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pl=id=>N[id].l,pct=x=>Math.round(x*100)+'%';
+const cv=$('cv'),ctx=cv.getContext('2d'),tip=$('tip'),panel=$('panel');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=null,view='home',W=0,H=0,dpr=1,G=null,anim=1,selNode=null,hovNode=null,hover=null,cam={k:1,ox:0,oy:0},cmp=null,NB=[],needCenter=true;
+$('demos').innerHTML=DEMOS.map((a,i)=>`<button class="demo" data-i="${i}">${esc(a.name)}.apk<span>${esc(a.cat.n)}</span></button>`).join('');
+$('demos').onclick=e=>{const b=e.target.closest('.demo');if(b)openApp(DEMOS[+b.dataset.i])};
+$('again').onclick=()=>show('home');
+$('center').onclick=()=>{if(cur){centerOn(cur);draw()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+
+function openApp(a){cur=a;G=null;cmp=null;NB=neighbors(a,8);needCenter=true;cam={k:1,ox:0,oy:0};renderReport();show('report')}
+function show(v){view=v;
+  $('home').hidden=v!=='home';$('report').hidden=v!=='report';
+  $('tabs').hidden=v==='home';$('again').hidden=v==='home';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  const canvas=v==='const'||v==='gal';cv.style.display=canvas?'block':'none';
+  $('overConst').style.display=v==='const'?'grid':'none';$('overGal').style.display=v==='gal'?'grid':'none';
+  panel.style.display='none';panel.scrollTop=0;tip.style.display='none';
+  if(v==='report')$('report').scrollTop=0;
+  if(canvas&&cur){size();
+    if(v==='const'){build(cur);selNode=null;openPanel(appPanel);startAnim()}
+    else{if(needCenter){centerOn(cur);needCenter=false}if(cmp)openPanel(()=>cmpPanel(cmp));draw()}}}
+function openPanel(fn){try{fn();panel.scrollTop=0;panel.style.display=panel.innerHTML.trim()?'block':'none'}catch(err){console.error(err);panel.style.display='none'}}
+
+function renderReport(){const a=cur,R=analyze(a),col=R.score>=60?'var(--red)':R.score>=30?'var(--amb)':'var(--gr)';
+  const lvl=R.score>=60?'Riesgo alto':R.score>=30?'Riesgo medio':'Riesgo bajo';
+  const sec=(id,c,t,sub,body)=>`<section class="sec" id="${id}"><h2><i style="background:${c}"></i>${t}</h2><p>${sub}</p>${body}</section>`;
+  $('report').innerHTML=`<div class="wrap">
+  <div class="head"><div><div class="k">Informe de auditoría · ${esc(a.cat.n)}</div><h1>${esc(a.name)}.apk</h1>
+    <div class="k">Se analizaron el AndroidManifest.xml y el código descompilado (classes.dex).</div></div>
+    <div class="score" style="border-color:${col}"><div><strong style="color:${col}">${R.score}</strong><span>${lvl}<br>de 100</span></div></div></div>
+  <div class="sumrow">
+    <a href="#s1"><strong style="color:var(--red)">${R.exc.length}</strong><span>Permisos excesivos</span></a>
+    <a href="#s2"><strong style="color:var(--amb)">${a.trk.length}</strong><span>Rastreadores</span></a>
+    <a href="#s3"><strong style="color:#ffb36b">${a.sec.length}</strong><span>Datos expuestos en el código</span></a>
+    <a href="#s4"><strong style="color:var(--vi)">${R.leaks.length}</strong><span>Posibles fugas de datos</span></a>
+    <a href="#s5"><strong style="color:var(--cy)">${a.cfg.length}</strong><span>Configuración insegura</span></a></div>
+  ${sec('s1','var(--red)','Permisos excesivos',`Permisos que pide esta app y que la mayoría de apps de su categoría (${esc(a.cat.n.toLowerCase())}) no piden.`,
+    R.exc.map(p=>`<div class="item" style="border-left-color:var(--red)"><b>${esc(pl(p))}<span class="tag">${N[p].api}</span></b><div class="k">${esc(N[p].d)} Solo ${pct(a.cat.freq[p])} de las apps de su categoría lo pide.</div></div>`).join('')||'<div class="ok">Ningún permiso fuera de lo normal para su categoría.</div>')}
+  <details style="margin:-18px 0 30px"><summary class="note" style="cursor:pointer">Ver todos sus permisos (${a.perms.length})</summary><p class="note">${a.perms.map(p=>esc(pl(p))+(R.exc.includes(p)?' (excesivo)':'')).join(' · ')||'Ninguno sensible'}</p></details>
+  ${sec('s2','var(--amb)','Rastreadores encontrados en el código','Librerías de otras empresas incluidas en la app. Se detectan buscando sus nombres de paquete dentro del código.',
+    a.trk.map(i=>`<div class="item" style="border-left-color:var(--amb)"><b>${TRK[i][0]}<span class="tag">${TRK[i][1]}</span></b><div class="k">${TRK[i][2]}</div></div>`).join('')||'<div class="ok">No se encontraron rastreadores conocidos.</div>')}
+  ${sec('s3','#ffb36b','Datos expuestos en el código','Claves, contraseñas o direcciones que el desarrollador dejó dentro de la app. Se encuentran con patrones (autómatas finitos).',
+    a.sec.map(i=>`<div class="item" style="border-left-color:#ffb36b"><b>${SEC[i][0]}</b><div class="k"><code>${SEC[i][1]}</code> ${SEC[i][2]}</div></div>`).join('')||'<div class="ok">No se encontraron secretos expuestos.</div>')}
+  ${sec('s4','var(--vi)','Posibles fugas de datos','Existe un camino en el grafo de llamadas desde donde la app lee un dato tuyo hasta un rastreador que lo envía por internet. Es una posibilidad, no una prueba de que ocurra.',
+    R.leaks.map(l=>`<div class="item" style="border-left-color:var(--vi)"><b>${SRC[l.p][0]} → ${esc(l.t)} → internet</b><div class="k"><code>${SRC[l.p][1]}</code> → … → código de ${esc(l.t)} → envío HTTP</div></div>`).join('')||'<div class="ok">No se encontraron caminos de datos sensibles hacia la red.</div>')}
+  ${sec('s5','var(--cy)','Configuración insegura','Ajustes del AndroidManifest.xml que dejan la app, y tus datos dentro de ella, más expuestos de lo necesario.',
+    a.cfg.map(i=>`<div class="item" style="border-left-color:var(--cy)"><b>${CFG[i][0]}</b><div class="k"><code>${esc(CFG[i][1])}</code> ${CFG[i][2]}</div></div>`).join('')||'<div class="ok">La configuración de la app no presenta problemas conocidos.</div>')}
+  <div class="cta"><button data-v="const">Ver qué puede saber de ti →</button><button data-v="gal">Compararla con otras apps →</button></div></div>`;
+  $('report').querySelector('.cta').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+  $('report').querySelectorAll('.sumrow a').forEach(x=>x.onclick=e=>{e.preventDefault();$(x.getAttribute('href').slice(1)).scrollIntoView({behavior:RM?'auto':'smooth'})});
+}
+
+// ================= Lienzo =================
+function size(){dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;if(G)layout();draw()}
+const gx=()=>{const l=W>1100?360:0,r=W>760?380:0,fw=W-l-r;return{cx:l+fw/2,cy:H/2,b:Math.min(fw,H)*.46}};
+const toS=(x,y)=>{const g=gx();return[g.cx+cam.ox+x*g.b*cam.k,g.cy+cam.oy+y*g.b*cam.k]};
+function centerOn(a){const g=gx();cam.k=1.4;cam.ox=-a.x*g.b*cam.k;cam.oy=-a.y*g.b*cam.k}
+function drawGal(){ctx.globalCompositeOperation='lighter';const r=Math.max(1.6,2.2*Math.sqrt(cam.k));
+  if(cur){const [cx,cy]=toS(cur.x,cur.y);ctx.lineWidth=1.2;for(const b of NB){const [bx,by]=toS(b.x,b.y);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(bx,by);ctx.stroke()}
+    if(cmp){const [bx,by]=toS(cmp.x,cmp.y);ctx.strokeStyle=cmp.cat.c;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(bx,by);ctx.stroke()}}
+  for(const a of APPS){const [sx,sy]=toS(a.x,a.y);if(sx<-10||sy<-10||sx>W+10||sy>H+10)continue;ctx.globalAlpha=.85;ctx.fillStyle=a.cat.c;ctx.beginPath();ctx.arc(sx,sy,a===hover||a===cmp?r*2.6:NB.includes(a)?r*1.9:r,0,7);ctx.fill()}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.font='700 13px Inter,sans-serif';ctx.textAlign='center';
+  for(const c of CATS){const a=APPS.filter(x=>x.cat===c);const mx=a.reduce((s,x)=>s+x.x,0)/a.length,my=Math.min(...a.map(x=>x.y));const [sx,sy]=toS(mx,my);
+    ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillText(c.n,sx+1,sy-9);ctx.fillStyle='#fff';ctx.fillText(c.n,sx,sy-10)}
+  if(cur){const [sx,sy]=toS(cur.x,cur.y);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,11,0,7);ctx.stroke();
+    ctx.font='700 13px Inter,sans-serif';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText('Tu app: '+cur.name,sx+16,sy+4)}}
+const LCOL=['#4FD1FF','#7CFF6B','#FFC857','#FF5C8A'];
+// Predicción encadenada: actualización 1 = argmax P(q | categoría); actualización 2 = argmax P(r | categoría, ya pide q1)
+function predict(a){const peers=APPS.filter(x=>x.cat===a.cat),free=PERMS.map(p=>p[0]).filter(p=>!a.perms.includes(p));
+  const u1=free.map(p=>({p,prob:a.cat.freq[p]})).filter(x=>x.prob>=.2).sort((x,y)=>y.prob-x.prob)[0];if(!u1)return[];
+  const w=peers.filter(x=>x.perms.includes(u1.p));
+  const u2=w.length<3?null:free.filter(p=>p!==u1.p).map(p=>({p,prob:w.filter(x=>x.perms.includes(p)).length/w.length,given:u1.p})).filter(x=>x.prob>=.25).sort((x,y)=>y.prob-x.prob)[0];
+  return u2?[{...u1,step:1},{...u2,step:2}]:[{...u1,step:1}]}
+function build(a){const conf=reach(a.perms),pred=predict(a);
+  const r1=reach([...a.perms,...pred.filter(x=>x.step===1).map(x=>x.p)]),all=reach([...a.perms,...pred.map(x=>x.p)]);
+  const nodes=ORDER.filter(id=>all.has(id)).map(id=>{const pr=pred.find(x=>x.p===id);return{id,n:N[id],pred:!conf.has(id),step:conf.has(id)?0:r1.has(id)?1:2,pr}});
+  const idx={};nodes.forEach(n=>idx[n.id]=n);const edges=[];
+  nodes.forEach(n=>{if(n.n.layer===0){if(n.pr&&n.pr.given)edges.push([n.pr.given,n.id]);else edges.push(['APP',n.id])}
+    else n.n.from.forEach(f=>{if(idx[f])edges.push([f,n.id])})});
+  G={app:a,pred,nodes,idx,edges,conf};layout()}
+// nodos que un permiso predicho "desbloquea" (lo nuevo que la app podría saber)
+function unlocks(id){const n=G.idx[id];const before=n.step===1?G.conf:reach([...G.app.perms,...G.pred.filter(x=>x.step===1).map(x=>x.p)]);
+  const after=reach([...before].filter(x=>N[x].layer===0).concat(id));return ORDER.filter(x=>after.has(x)&&!before.has(x)&&x!==id&&N[x].layer>0)}
+function layout(){const wide=W>760;let cx,cy,R;
+  if(wide){const pw=370,lw=W>1100?340:0,av=W-pw-lw;cx=lw+av/2;cy=lw?H/2:H/2+90;R=Math.max(60,Math.min(av-280,H-(lw?90:260))*.5)}
+  else{const top=96,bot=H*.44+16;R=Math.max(50,Math.min(W/2-24,(H-top-bot)/2-10));cx=W/2;cy=top+(H-top-bot)/2}
+  G.cx=cx;G.cy=cy;G.R=R;
+  for(let L=0;L<4;L++){const ls=G.nodes.filter(n=>n.n.layer===L);
+    ls.forEach(n=>{if(L===0)n.a=ORDER.indexOf(n.id);else{const ps=n.n.from.map(f=>G.idx[f]).filter(Boolean);n.a=Math.atan2(ps.reduce((s,p)=>s+Math.sin(p.ang),0),ps.reduce((s,p)=>s+Math.cos(p.ang),0))}});
+    ls.sort((x,y)=>x.a-y.a);ls.forEach((n,i)=>{n.ang=-Math.PI/2+L*.35+i/ls.length*Math.PI*2;const r=R*[.3,.55,.78,1][L];n.x=cx+Math.cos(n.ang)*r;n.y=cy+Math.sin(n.ang)*r})}}
+function lineage(id){const up=new Set([id]),dn=new Set([id]);let ch=true;
+  while(ch){ch=false;for(const [a,b] of G.edges){if(up.has(b)&&!up.has(a)){up.add(a);ch=true}if(dn.has(a)&&!dn.has(b)){dn.add(b);ch=true}}}return new Set([...up,...dn])}
+function drawConst(){const e=Math.max(0,Math.min(1,RM?1:1-Math.pow(1-anim,3)));
+  const P=n=>n==='APP'?[G.cx,G.cy]:[G.cx+(G.idx[n].x-G.cx)*e,G.cy+(G.idx[n].y-G.cy)*e];
+  const foc=hovNode||selNode,lin=foc?lineage(foc):null;
+  ctx.strokeStyle='#161a28';ctx.lineWidth=1;[.3,.55,.78,1].forEach(f=>{ctx.beginPath();ctx.arc(G.cx,G.cy,G.R*f*e+.01,0,7);ctx.stroke()});
+  for(const [a,b] of G.edges){const [x1,y1]=P(a),[x2,y2]=P(b),on=!lin||(lin.has(b)&&(a==='APP'||lin.has(a))),pr=G.idx[b].pred;
+    ctx.globalAlpha=on?(lin?.9:.35):.05;ctx.strokeStyle=pr?'#C792FF':LCOL[G.idx[b].n.layer];ctx.lineWidth=lin&&on?1.8:1;ctx.setLineDash(pr?[4,4]:[]);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2+(G.cy-(y1+y2)/2)*.12,(y1+y2)/2-(G.cx-(x1+x2)/2)*.12,x2,y2);ctx.stroke()}
+  ctx.setLineDash([]);ctx.globalAlpha=1;ctx.fillStyle=G.app.cat.c;ctx.shadowColor=G.app.cat.c;ctx.shadowBlur=24;ctx.beginPath();ctx.arc(G.cx,G.cy,14,0,7);ctx.fill();ctx.shadowBlur=0;
+  ctx.font='700 12px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(G.app.name,G.cx,G.cy+30);
+  for(const n of G.nodes){const [x,y]=P(n.id),on=!lin||lin.has(n.id),c=n.pred?'#C792FF':LCOL[n.n.layer],r=n.n.layer===3?8:6.5;ctx.globalAlpha=on?1:.15;
+    if(n.pred){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.setLineDash([])}
+    else{ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=n.id===foc?20:8;ctx.beginPath();ctx.arc(x,y,n.id===foc?r+3:r,0,7);ctx.fill();ctx.shadowBlur=0}
+    if(e>.9&&(W>760||(lin?lin.has(n.id):n.n.layer===3))){const ca=Math.cos(n.ang);ctx.textAlign=ca>.2?'left':ca<-.2?'right':'center';
+      ctx.font=(n.pred?'italic ':'')+(n.n.layer===3?'700 ':'500 ')+'12px Inter,sans-serif';ctx.fillStyle=n.pred?'#ddc4ff':'#e9ecf5';
+      ctx.fillText(n.n.l,x+Math.cos(n.ang)*14,y+Math.sin(n.ang)*14+(Math.abs(ca)<=.2?(Math.sin(n.ang)>0?8:-2):4))}}
+  ctx.globalAlpha=1}
+function draw(){if(!W)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  try{if(view==='gal')drawGal();else if(view==='const'&&G)drawConst()}catch(err){console.error(err)}}
+function startAnim(){if(RM){anim=1;draw();return}anim=0;const t0=performance.now();
+  const step=()=>{anim=Math.min(1,(performance.now()-t0)/700);draw();if(anim<1&&view==='const')requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// ================= Panel de la constelación =================
+function appPanel(){const a=G.app,cnt=L=>G.nodes.filter(n=>n.n.layer===L&&!n.pred).length;
+  panel.innerHTML=`<h3>${esc(a.name)}</h3><div class="k">Haz clic en cualquier círculo para ver por qué la app podría saberlo.</div>
+  <h4>Con los permisos que ya tiene</h4><div class="math">${cnt(0)} permisos → ${cnt(1)} datos → ${cnt(2)} inferencias → ${cnt(3)} consecuencias</div>
+  <h4>Lo que podría pedirte en próximas actualizaciones</h4>
+  ${G.pred.length?G.pred.map(x=>`<div class="item" style="border-left-color:var(--vi)"><b>Actualización ${x.step}: ${esc(pl(x.p))}</b><div class="k">${x.step===1?`El ${pct(x.prob)} de las apps de su categoría ya lo pide.`:`El ${pct(x.prob)} de las apps de su categoría que piden ${esc(pl(x.given))} también piden este.`} ${(n=>n?`Le permitiría saber ${n} ${n===1?'cosa nueva':'cosas nuevas'} sobre ti.`:'')(unlocks(x.p).length)}</div><button class="lnk" data-go="${x.p}">Ver en el mapa</button></div>`).join(''):'<span class="k">No se esperan nuevos permisos para esta app.</span>'}`;
+  wire()}
+function wire(){panel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{selNode=b.dataset.go;nodePanel(selNode);draw()})}
+function ancestors(id){const up=new Set([id]);let ch=true;while(ch){ch=false;for(const [a,b] of G.edges)if(up.has(b)&&!up.has(a)){up.add(a);ch=true}}return up}
+function chain(id){const out=[];let c=id,g=0;while(c&&g++<6){out.unshift(c);const n=N[c];if(n.layer===0)break;const src=n.from.filter(f=>G.idx[f]);c=src.find(f=>!G.idx[f].pred)||src[0]}return out}
+function nodePanel(id){const n=G.idx[id],k=N[id],L=k.layer,tipo=['Permiso','Dato que obtiene','Inferencia','Consecuencia'][L];
+  const regla=L===0?esc(k.api):`${esc(k.l)} ⇐ ${k.from.map(f=>esc(pl(f))).join(k.op==='and'?' <b>∧</b> ':' <b>∨</b> ')}<div class="k" style="margin-top:6px">${k.op==='and'?'Se necesitan todas las condiciones a la vez (∧ = "y").':'Basta con una de las condiciones (∨ = "o").'}</div>`;
+  const chainH=L?`<h4>${n.pred?'Cómo lo deduciría':'Cómo lo deduce'}</h4><ol class="chain">${chain(id).map(c=>`<li>${esc(pl(c))}</li>`).join('')}</ol>`:'';
+  const lnk=arr=>arr.map(u=>`<button class="lnk" data-go="${u}">${esc(pl(u))}</button>`).join('');
+  let head,body;
+  if(n.pred&&L===0){const x=n.pr,un=unlocks(id),nxt=G.pred.find(y=>y.given===id);
+    head=`<span class="badge">Predicho · posible actualización ${x.step}</span>`;
+    body=`<div>Esta app <b>todavía no</b> te pide este permiso. ${x.step===1?`Es lo que podría pedirte en su próxima actualización: el ${pct(x.prob)} de las apps de su categoría ya lo pide.`:`Podría llegar en una actualización posterior, después de conseguir <b>${esc(pl(x.given))}</b>: el ${pct(x.prob)} de las apps de su categoría que piden ese permiso también piden este.`}</div>
+    <h4>Qué significa</h4><div>${esc(k.d)}</div>
+    <h4>Qué podría saber de ti con él</h4><div class="chips">${lnk(un)||'<span class="k">Nada nuevo por sí solo.</span>'}</div>
+    ${nxt?`<h4>Y después de esa actualización…</h4><div class="item" style="border-left-color:var(--vi)"><b>Actualización 2: ${esc(pl(nxt.p))}</b><div class="k">Si consigue este permiso, la siguiente actualización podría pedir ${esc(pl(nxt.p))}: el ${pct(nxt.prob)} de las apps de su categoría que ya lo tienen también lo piden.</div><button class="lnk" data-go="${nxt.p}">Ver actualización 2</button></div>`:''}
+    ${x.step===2?`<h4>Antes tendría que llegar</h4><div class="chips">${lnk([x.given])}</div>`:''}`}
+  else if(n.pred){const need=G.pred.filter(x=>ancestors(id).has(x.p)).map(x=>x.p);
+    head=`<span class="badge">Predicho · llegaría con la actualización ${n.step}</span>`;
+    body=`<div>Hoy la app <b>no puede</b> saber esto. Podría saberlo si en una próxima actualización consigue:</div><div class="chips" style="margin-top:8px">${lnk(need)}</div>
+    <h4>Qué significa</h4><div>${esc(k.d)}</div>${chainH}`}
+  else{head=`<div class="k">${tipo} · ${L===0?'confirmado en el AndroidManifest.xml':'la app ya podría saberlo con los permisos que tiene'}</div>`;
+    body=`<h4>Qué significa</h4><div>${esc(k.d)}</div>${chainH}`}
+  panel.innerHTML=`<button id="pa">← Resumen</button><h3 style="margin-top:14px">${esc(k.l)}</h3>${head}${body}
+  <details class="rule"><summary>${L?'Ver regla lógica':'Ver nombre técnico'}</summary><div class="math">${regla}</div></details>`;
+  $('pa').onclick=()=>{selNode=null;appPanel();draw()};wire()}
+
+// ================= Comparar =================
+const tok=a=>new Set([...a.perms,...a.trk.map(i=>'t'+i)]);
+function sim(a,b){const A=tok(a),B=tok(b);let i=0;A.forEach(x=>{if(B.has(x))i++});const u=A.size+B.size-i;return u?i/u:1}
+function neighbors(a,k){return APPS.filter(x=>x!==a).map(x=>[x,sim(a,x)]).sort((p,q)=>q[1]-p[1]||Math.hypot(p[0].x-a.x,p[0].y-a.y)-Math.hypot(q[0].x-a.x,q[0].y-a.y)).slice(0,k).map(p=>p[0])}
+function cmpPanel(b){const a=cur,A=analyze(a),B=analyze(b),chips=arr=>arr.map(p=>`<span class="chip">${esc(pl(p))}</span>`).join('')||'<span class="k">Ninguno</span>';
+  const row=(t,x,y)=>`<div>${t}</div><div class="v${x>y?' w':''}">${x}</div><div class="v${y>x?' w':''}">${y}</div>`;
+  panel.innerHTML=`<h3>Comparación</h3><div class="k">${esc(a.name)} frente a ${esc(b.name)} · ${esc(b.cat.n)}</div>
+  <h4>Se parecen en un ${pct(sim(a,b))}</h4>
+  <div class="cmp"><div class="h"></div><div class="h v">Tu app</div><div class="h v">Esta app</div>${row('Puntaje de riesgo',A.score,B.score)}${row('Permisos excesivos',A.exc.length,B.exc.length)}${row('Rastreadores',a.trk.length,b.trk.length)}${row('Datos expuestos',a.sec.length,b.sec.length)}${row('Posibles fugas',A.leaks.length,B.leaks.length)}${row('Config. insegura',a.cfg.length,b.cfg.length)}</div>
+  <h4>Permisos que comparten</h4><div class="chips">${chips(a.perms.filter(p=>b.perms.includes(p)))}</div>
+  <h4>Solo los pide tu app</h4><div class="chips">${chips(a.perms.filter(p=>!b.perms.includes(p)))}</div>
+  <h4>Solo los pide esta app</h4><div class="chips">${chips(b.perms.filter(p=>!a.perms.includes(p)))}</div>
+  <div style="display:grid;gap:8px;margin-top:18px"><button id="full">Ver informe completo de ${esc(b.name)}</button><button id="cls">Cerrar comparación</button></div>`;
+  $('full').onclick=()=>openApp(b);$('cls').onclick=()=>{cmp=null;panel.style.display='none';draw()}}
+
+// ================= Interacción =================
+function hit(mx,my){if(view==='gal'){let b=null,bd=100;for(const a of APPS){const [sx,sy]=toS(a.x,a.y),d=(sx-mx)**2+(sy-my)**2;if(d<bd){bd=d;b=a}}return b}
+  if(!G)return null;let b=null,bd=196;for(const n of G.nodes){const d=(n.x-mx)**2+(n.y-my)**2;if(d<bd){bd=d;b=n.id}}return b}
+const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+let down=null,moved=false;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,ox:cam.ox,oy:cam.oy};moved=false;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const [mx,my]=loc(e);
+  if(down&&view==='gal'){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;cam.ox=down.ox+dx;cam.oy=down.oy+dy;tip.style.display='none';draw();return}}
+  const h=hit(mx,my);
+  if(view==='gal'){if(h!==hover){hover=h;draw()}
+    if(h){tip.style.display='block';tip.innerHTML=`<b>${esc(h.name)}</b>${esc(h.cat.n)} · ${h.perms.length} permisos · ${h.trk.length} rastreadores`;tip.style.left=Math.min(e.clientX+14,innerWidth-260)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.display='none'}
+  else{if(h!==hovNode){hovNode=h;draw()}cv.style.cursor=h?'pointer':'default'}});
+cv.addEventListener('pointerup',e=>{const [mx,my]=loc(e);
+  if(down&&!moved){const h=hit(mx,my);if(view==='gal'){if(h&&h!==cur){cmp=h;openPanel(()=>cmpPanel(h))}else if(!h){cmp=null;panel.style.display='none'}draw()}else if(view==='const'){if(h){selNode=h;nodePanel(h)}else{selNode=null;appPanel()}draw()}}down=null});
+cv.addEventListener('pointerleave',()=>{hovNode=null;hover=null;tip.style.display='none';draw()});
+cv.addEventListener('wheel',e=>{if(view!=='gal')return;e.preventDefault();const [mx,my]=loc(e),f=Math.exp(-e.deltaY*.0015),nk=Math.min(12,Math.max(.6,cam.k*f)),r=nk/cam.k;
+  const g=gx();cam.ox=mx-g.cx-(mx-g.cx-cam.ox)*r;cam.oy=my-g.cy-(my-g.cy-cam.oy)*r;cam.k=nk;draw()},{passive:false});
+const ro=new ResizeObserver(()=>{if(view==='const'||view==='gal')size()});ro.observe(document.body);
+}
+</script>
+</body>
+</html>
