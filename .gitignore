@@ -1,0 +1,20 @@
+# APKs: nunca se suben al repositorio (algunos son comerciales y no se pueden redistribuir)
+apks/
+*.apk
+*.apks
+*.xapk
+
+# resultados de APKs subidos por usuarios y resultados intermedios del lote
+backend/data/cache/
+backend/data/results/
+backend/data/failed.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# configuración local de herramientas
+.claude/
+*.tmp
