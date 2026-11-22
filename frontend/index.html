@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qué sabe tu APK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">Qué sabe tu APK</div>
+  <nav id="tabs" role="tablist" hidden>
+    <button role="tab" data-v="report">1 · Informe</button>
+    <button role="tab" data-v="const">2 · Qué sabe de ti</button>
+    <button role="tab" data-v="gal">3 · Comparar</button>
+  </nav>
+  <button id="again" hidden>Analizar otra</button>
+</header>
+
+<main id="home">
+  <div class="wrap">
+    <h1>Sube una app y descubre qué puede saber de ti</h1>
+    <p>La herramienta abre el APK por dentro (ingeniería inversa) y te explica en lenguaje simple qué permisos pide de más, qué empresas te rastrean desde la app, qué datos deja expuestos y qué podría deducir sobre tu vida.</p>
+
+    <div class="drop" id="drop">
+      <strong>Arrastra aquí tu archivo .apk</strong>
+      <small>La app se abre por dentro sin ejecutarla (análisis estático). El archivo se borra al terminar: solo se guarda el resultado.</small>
+      <div class="row"><button id="pick">Elegir archivo</button><small>Hasta 200 MB · solo archivos .apk</small></div>
+      <div class="row"><label class="k" for="upCat">Categoría de la app</label><select id="upCat" class="upcat"><option value="">Detectar automáticamente</option></select></div>
+      <input type="file" id="file" accept=".apk,application/vnd.android.package-archive" hidden>
+    </div>
+
+    <div class="drop prog" id="prog" hidden aria-live="polite">
+      <strong id="progLabel">Descomprimiendo el APK…</strong>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progBar"><i></i></div>
+      <ol id="progSteps"></ol>
+      <small>Puede tardar entre 10 segundos y un minuto, según el tamaño de la app.</small>
+    </div>
+
+    <div class="drop err" id="err" hidden role="alert">
+      <strong id="errMsg">Ese archivo no es un APK válido</strong>
+      <small id="errSub">Revisa que sea el archivo .apk de una app de Android.</small>
+      <button id="retry">Intentar de nuevo</button>
+    </div>
+
+    <div class="flow"><b>APK</b>→<b>Manifest + código</b>→<b>Informe de hallazgos</b>→<b>Qué puede saber de ti</b>→<b>Comparación con otras apps</b></div>
+    <div class="baserow"><span class="k">Comparar contra</span><div class="basesw" data-sw role="radiogroup" aria-label="Base de comparación"></div></div>
+    <p class="note" id="baseNote"></p>
+    <h2 class="sub" id="listTitle">Apps de ejemplo</h2>
+    <div class="demos" id="demos"></div>
+    <p class="note" id="demoNote"></p>
+  </div>
+</main>
+<main id="report" hidden></main>
+
+<canvas id="cv" aria-label="Vista gráfica" tabindex="0"></canvas>
+<div class="over" id="overConst">
+  <h2>Qué puede saber de ti</h2>
+  <p>Cada flecha es una regla lógica: un permiso da un dato, el dato permite una inferencia, la inferencia trae una consecuencia. Pasa el cursor o haz clic en un nodo.</p>
+  <div class="leg"><span><i style="background:var(--cy)"></i>Permiso</span><span><i style="background:var(--gr)"></i>Dato</span><span><i style="background:var(--amb)"></i>Inferencia</span><span><i style="background:var(--red)"></i>Consecuencia</span><span><i class="h"></i>Predicho</span></div>
+</div>
+<div class="over" id="overGal">
+  <h2>¿Dónde está tu app frente a otras?</h2>
+  <button id="center">Centrar en mi app</button>
+  <p>Cada punto es un APK de la base de datos del proyecto. Las apps con permisos parecidos quedan juntas; los colores son categorías (linternas, juegos, bancos…). El anillo blanco es tu app y las líneas la unen con sus 8 apps más parecidas. Haz clic en cualquier punto para compararlo con la tuya.</p>
+  <div class="basesw" data-sw role="radiogroup" aria-label="Base de comparación"></div>
+  <p class="note" id="galInfo" style="display:block"></p>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+<div id="tip"></div>
+
+<script src="js/api.js"></script>
+<script src="js/report.js"></script>
+<script src="js/constellation.js"></script>
+<script src="js/galaxy.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

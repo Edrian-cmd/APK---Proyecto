@@ -1,0 +1,203 @@
+# Qué sabe tu APK
+
+Aplicación web que abre un archivo `.apk` **sin ejecutarlo** (análisis estático) y responde en lenguaje simple:
+
+1. **Informe**: ¿qué tiene de malo esta app? (permisos excesivos, rastreadores, datos expuestos, posibles fugas, configuración insegura)
+2. **Qué sabe de ti**: ¿qué puede saber de mí y qué podría saber después? (constelación de deducciones + predicciones)
+3. **Comparar**: ¿es normal o rara frente a apps parecidas? (galaxia de apps)
+
+Proyecto del curso Matemática Discreta (202SW0404), UNMSM, 2026-I. La especificación completa está en
+[`especificacion/SPEC.md`](especificacion/SPEC.md); las decisiones tomadas al construirlo, en [`DECISIONES.md`](DECISIONES.md).
+
+## Inicio rápido (Windows, PowerShell)
+
+Necesitas **Python 3.11 o superior** (probado con 3.13: <https://www.python.org/downloads/>, marca "Add python.exe to
+PATH" al instalar) y **Git** (<https://git-scm.com/download/win>).
+
+**1. Descargar el proyecto**
+
+```powershell
+git clone https://github.com/Edrian-cmd/APK---Proyecto.git
+cd APK---Proyecto
+```
+
+(Sin Git: en GitHub, botón verde **Code → Download ZIP**, y descomprimir.)
+
+**2. Instalar las dependencias** (solo la primera vez)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Si PowerShell no deja ejecutar `Activate.ps1`, corre antes
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y vuelve a intentarlo.
+
+**3. Arrancar la aplicación** (cada vez que la uses, con el entorno activado)
+
+```powershell
+uvicorn backend.main:app --reload --reload-dir backend
+```
+
+Abre <http://localhost:8000> en el navegador. Para detenerla: `Ctrl + C` en la consola.
+
+**4. Probarla**
+
+1. En el inicio, haz clic en una de las **apps de ejemplo** (simuladas): verás el informe, la constelación
+   "Qué sabe de ti" y la galaxia "Comparar".
+2. **Sube una APK real**: arrástrala a la zona punteada o usa "Elegir archivo". En "Categoría de la app" puedes
+   elegir su categoría o dejar "Detectar automáticamente". El análisis tarda entre 10 s y 1 min.
+3. Con el selector **Comparar contra: Demostración | Mis apps** eliges contra qué grupo se compara.
+   Toda APK que subas queda guardada en "Mis apps".
+
+### ¿De dónde saco APKs para probar?
+
+- **F-Droid** (apps de código abierto, legales): en la página de cada app, sección "Paquetes", enlace
+  **"Descargar APK"** (no el botón grande "Descargar F-Droid"). Por ejemplo:
+  [Simple Flashlight](https://f-droid.org/packages/com.simplemobiletools.flashlight/),
+  [Open Camera](https://f-droid.org/packages/net.sourceforge.opencamera/),
+  [Briar](https://f-droid.org/packages/org.briarproject.briar.android/),
+  [Tusky](https://f-droid.org/packages/com.keylesspalace.tusky/),
+  [OpenTracks](https://f-droid.org/packages/de.dennisguse.opentracks/),
+  [Frozen Bubble](https://f-droid.org/packages/org.jfedor.frozenbubble/).
+  Casi no tienen rastreadores.
+- **Tu propio celular**, con `adb` (las apps comerciales sí tienen rastreadores). Activa "Depuración USB" en
+  Opciones de desarrollador, instala las [platform-tools](https://developer.android.com/tools/releases/platform-tools) y:
+
+  ```powershell
+  adb shell pm list packages -3
+  adb shell pm path com.ejemplo.app
+  adb pull /data/app/.../base.apk ejemplo.apk
+  ```
+- Solo se aceptan archivos `.apk` (no `.apks`, `.xapk` ni `.apkm`). Analiza solo apps propias, de código abierto o
+  instaladas por ti, con fines educativos, y **no subas APKs comerciales al repositorio** (`apks/` está en `.gitignore`).
+
+### Usarla desde el celular (misma red Wi-Fi)
+
+```powershell
+uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+
+En el celular abre `http://<IP-de-tu-PC>:8000` (la IP sale con `ipconfig`, "Dirección IPv4").
+
+## Pruebas
+
+```powershell
+pytest backend/tests
+```
+
+- Una prueba por módulo matemático (sección 12 de la especificación), más pruebas de la API y de "Mis apps".
+- **Regresión con APKs reales**: coloca APKs de F-Droid en `apks/fdroid/`. La primera ejecución guarda el resultado
+  esperado en `backend/tests/regression/`; las siguientes lo comparan. Para regenerarlo:
+
+```powershell
+$env:REGRESSION_UPDATE=1; pytest backend/tests/test_integration.py; Remove-Item Env:REGRESSION_UPDATE
+```
+
+## Las dos bases de comparación
+
+En el inicio y en la pestaña Comparar hay un selector **"Comparar contra: Demostración | Mis apps"**.
+El análisis de cada APK es siempre el mismo y es real. Lo que cambia es **contra qué grupo** se compara:
+qué permisos son normales en la categoría, el puntaje, las predicciones, los vecinos y la galaxia.
+
+| | Demostración | Mis apps |
+|---|---|---|
+| Contenido | 807 apps simuladas (semilla fija) | Las APKs reales que suben ustedes |
+| Al empezar | Llena | Vacía |
+| Cambia | Nunca | Con cada APK que se sube, se quita o se recategoriza (frecuencias y galaxia se recalculan solas) |
+| Archivos | `backend/data/apps.json`, `stats.json`, `galaxy.json` | `backend/data/mine/` |
+
+- **Toda APK que subas se guarda en Mis apps**, esté activa la base que esté. Si estás en Demostración, la app se
+  compara con las simuladas y aparece como "Tu app" en su galaxia, pero no se mezcla con ellas.
+- Las dos bases **nunca se mezclan**: así las frecuencias de cada una son coherentes.
+- **Categoría**: se puede elegir al subir la APK. Si se deja en "Detectar automáticamente", se sugiere primero por
+  los nombres de la app (paquete, nombre, pantallas internas y `android:appCategory`) y, si no dicen nada, por
+  k-vecinos de permisos y rastreadores. Revísala en el encabezado del informe: la corrección se guarda en Mis apps.
+- **Pocos datos**: si una categoría tiene menos de 10 apps en la base activa, el informe no marca permisos excesivos
+  ni predice permisos por estadística, y lo dice. Los permisos latentes sí se muestran, porque son evidencia del código.
+- Para quitar una app de Mis apps: botón "Quitar de mi base" al final de su informe.
+- Mis apps guarda solo el resultado del análisis (nunca el APK). Si quieren compartirla entre los dos integrantes,
+  basta con versionar `backend/data/mine/`.
+
+### Regenerar la demostración
+
+```powershell
+python -m backend.scripts.build_demo_dataset
+python -m backend.scripts.build_galaxy
+```
+
+### Agregar muchas APKs de una vez a Mis apps
+
+Lo mismo que subirlas una por una, pero desde la consola y con la categoría puesta a mano.
+
+1. Junta los APKs en `apks/` (F-Droid y apps de sus propios celulares con `adb`, ver SPEC 7.1). **No se suben al repositorio.**
+2. Crea `etiquetas.csv` con dos columnas (`category` es un id de `backend/data/categories.json`):
+
+   ```
+   apk_file,category
+   com.simplemobiletools.flashlight_66.apk,linternas
+   ```
+3. Ejecuta (se puede interrumpir y reanudar; los fallos quedan en `backend/data/failed.csv`) y reinicia el servidor:
+
+```powershell
+python -m backend.scripts.build_dataset apks etiquetas.csv
+```
+
+## Modo exposición
+
+En el informe, la tecla **M** muestra/oculta las fórmulas (P, T, P \ T, puntaje). Apagado por defecto.
+
+## Temas del sílabo → archivo
+
+| # | Tema (semana) | Dónde se aplica | Módulo |
+|---|---|---|---|
+| 1 | Lógica proposicional y reglas de inferencia (sem. 1) | Reglas ∧/∨, modus ponens en cadena hasta el punto fijo, cadena de deducción | `backend/analysis/inference.py` |
+| 2 | Teoría de conjuntos (sem. 2) | P, T, P \ T, intersección con firmas de rastreadores, P∩Q y P\Q al comparar, Jaccard | `sets.py`, `permissions.py`, `trackers.py`, `similarity.py` |
+| 3 | Probabilidad discreta (sem. 4) | P(q \| cat), P(r \| cat, q₁), soporte mínimo | `prediction.py` |
+| 4 | Relaciones y cierres (sem. 5) | Warshall para "llama a" (grafo de clases); cierre de S_θ → equivalencia → clústeres; cierre de P bajo las reglas | `relations.py`, `callgraph.py`, `similarity.py` |
+| 5 | Teoría de grafos (sem. 9) | Grafo de llamadas, BFS fuente → sumidero, grafo de deducción, ancestros/descendientes, grafo G_θ | `callgraph.py`, `inference.py`, `frontend/js/constellation.js` |
+| 6 | Árboles (sem. 10) | Recorrido recursivo en preorden del árbol del Manifest | `manifest_tree.py`, `config_checks.py` |
+| 7 | Máquinas de estado finito (sem. 11) | AFD propios (tabla de transiciones) para claves de Google y URLs http:// | `secrets_fsm.py` |
+
+Los algoritmos se implementan a mano (sin librerías que los resuelvan). `networkx` se usa **solo** para el layout
+visual de la galaxia (`build_galaxy.py`).
+
+## Estructura
+
+```
+backend/
+  main.py              rutas FastAPI + archivos estáticos
+  store.py             dataset precalculado y caché por SHA-256
+  analysis/            un módulo por paso del pipeline (SPEC 5)
+  data/                base de conocimiento, firmas, dataset, galaxia
+  scripts/             build_demo_dataset.py, build_dataset.py, build_galaxy.py
+  tests/               pytest
+frontend/              index.html, styles.css, js/ (api, report, constellation, galaxy, app)
+especificacion/        SPEC.md, prototipo y capturas de referencia
+apks/                  APKs de prueba (ignorado por git)
+```
+
+## API
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/analyze` | `multipart/form-data` con `file` (.apk) y `job_id` opcional. Devuelve `AnalysisResult` |
+| GET | `/api/analyze/{job_id}/progress` | `{step, total, label, done}` para la barra de progreso |
+| GET | `/api/app/{id}` | `AnalysisResult` de una app del dataset o ya analizada |
+| POST | `/api/app/{id}/category` | `{"category": "linternas"}` → recalcula excesivos, puntaje y predicciones |
+| GET | `/api/galaxy` | puntos y etiquetas de la galaxia |
+| GET | `/api/compare?a=&b=` | Jaccard, P∩Q, P\Q, Q\P y resúmenes de las dos apps |
+| DELETE | `/api/mine/{id}` | quita una app de Mis apps (y la recalcula) |
+| GET | `/api/bases` | tamaño de cada base y apps por categoría |
+| GET | `/api/categories`, `/api/knowledge`, `/api/demos` | categorías, base de conocimiento, apps de ejemplo (o tus apps) |
+
+Las rutas que comparan aceptan `?base=demo` (por defecto) o `?base=mine`; `POST /api/analyze` lo recibe como campo
+del formulario.
+
+## Ética y límites
+
+Este análisis muestra lo que la app **puede** hacer según su código y sus permisos; no prueba que lo haga.
+Analiza solo apps propias, de código abierto o instaladas por ti, con fines educativos. Los APKs subidos se borran
+al terminar el análisis; solo se guarda el resultado, identificado por su SHA-256. La ofuscación, la reflexión y el
+código nativo pueden ocultar fugas, y las predicciones dependen del tamaño del dataset.

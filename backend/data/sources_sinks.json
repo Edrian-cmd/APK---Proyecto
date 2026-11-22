@@ -1,0 +1,47 @@
+{
+  "_comment": "Fuentes: APIs de Android que leen un dato sensible, ligadas al permiso que necesitan. Se usan para (a) las posibles fugas (SPEC 5.6) y (b) los permisos latentes (SPEC 5.10): si el código llama a una de estas APIs y el Manifest no declara su permiso. 'class' en formato Java; 'methods' vacío = cualquier método o campo de la clase. Mapeo construido a mano a partir de la documentación de Android (inspirado en las tablas de PScout/Axplorer).",
+  "sources": [
+    {"perm": "LOC", "data_label": "Tu ubicación", "class": "android.location.LocationManager", "methods": ["getLastKnownLocation", "requestLocationUpdates", "requestSingleUpdate", "getCurrentLocation"]},
+    {"perm": "LOC", "data_label": "Tu ubicación", "class": "com.google.android.gms.location.FusedLocationProviderClient", "methods": ["getLastLocation", "getCurrentLocation", "requestLocationUpdates"]},
+    {"perm": "LOC_BG", "data_label": "Tu historial de ubicación", "class": "com.google.android.gms.location.GeofencingClient", "methods": ["addGeofences"]},
+    {"perm": "CONTACTS", "data_label": "Tus contactos", "class": "android.provider.ContactsContract", "methods": []},
+    {"perm": "CONTACTS", "data_label": "Tus contactos", "class": "android.provider.ContactsContract$Contacts", "methods": []},
+    {"perm": "CONTACTS", "data_label": "Tus contactos", "class": "android.provider.ContactsContract$CommonDataKinds$Phone", "methods": []},
+    {"perm": "SMS", "data_label": "Tus SMS", "class": "android.provider.Telephony$Sms", "methods": []},
+    {"perm": "SMS", "data_label": "Tus SMS", "class": "android.provider.Telephony$Sms$Inbox", "methods": []},
+    {"perm": "SMS", "data_label": "Tus SMS", "class": "android.telephony.SmsMessage", "methods": ["createFromPdu", "getMessageBody"]},
+    {"perm": "CALLLOG", "data_label": "Tu registro de llamadas", "class": "android.provider.CallLog$Calls", "methods": []},
+    {"perm": "PKGS", "data_label": "Tus apps instaladas", "class": "android.content.pm.PackageManager", "methods": ["getInstalledPackages", "getInstalledApplications"]},
+    {"perm": "MEDIA", "data_label": "Tus fotos", "class": "android.provider.MediaStore$Images$Media", "methods": []},
+    {"perm": "CAMERA", "data_label": "Tus fotos", "class": "android.hardware.Camera", "methods": ["open"]},
+    {"perm": "CAMERA", "data_label": "Tus fotos", "class": "android.hardware.camera2.CameraManager", "methods": ["openCamera"]},
+    {"perm": "MIC", "data_label": "El audio de tu entorno", "class": "android.media.AudioRecord", "methods": ["<init>", "startRecording"]},
+    {"perm": "MIC", "data_label": "El audio de tu entorno", "class": "android.media.MediaRecorder", "methods": ["setAudioSource"]},
+    {"perm": "WIFI", "data_label": "Las redes Wi-Fi cercanas", "class": "android.net.wifi.WifiManager", "methods": ["getScanResults", "getConnectionInfo", "getConfiguredNetworks"]},
+    {"perm": "BT", "data_label": "Los dispositivos Bluetooth cercanos", "class": "android.bluetooth.le.BluetoothLeScanner", "methods": ["startScan"]},
+    {"perm": "BT", "data_label": "Los dispositivos Bluetooth cercanos", "class": "android.bluetooth.BluetoothAdapter", "methods": ["startDiscovery"]},
+    {"perm": "SENS", "data_label": "Tu actividad física", "class": "com.google.android.gms.location.ActivityRecognitionClient", "methods": ["requestActivityUpdates", "requestActivityTransitionUpdates"]},
+    {"perm": "ACCOUNTS", "data_label": "Tus cuentas", "class": "android.accounts.AccountManager", "methods": ["getAccounts", "getAccountsByType"]},
+    {"perm": "CAL", "data_label": "Tu calendario", "class": "android.provider.CalendarContract$Events", "methods": []},
+    {"perm": "CAL", "data_label": "Tu calendario", "class": "android.provider.CalendarContract$Instances", "methods": []}
+  ],
+  "sinks": [
+    {"class": "java.net.HttpURLConnection", "methods": []},
+    {"class": "javax.net.ssl.HttpsURLConnection", "methods": []},
+    {"class": "java.net.URL", "methods": ["openConnection", "openStream"]},
+    {"class": "okhttp3.Call", "methods": ["execute", "enqueue"]},
+    {"class": "okhttp3.OkHttpClient", "methods": ["newCall"]},
+    {"class": "java.net.Socket", "methods": ["<init>", "getOutputStream"]},
+    {"class": "com.android.volley.RequestQueue", "methods": ["add"]},
+    {"class": "retrofit2.Retrofit", "methods": ["create"]}
+  ],
+  "leak_display": {
+    "LOC": "LocationManager.getLastKnownLocation()",
+    "LOC_BG": "FusedLocationProvider (segundo plano)",
+    "CONTACTS": "ContactsContract.query()",
+    "SMS": "Telephony.Sms.Inbox",
+    "CALLLOG": "CallLog.Calls.query()",
+    "PKGS": "PackageManager.getInstalledPackages()",
+    "MEDIA": "MediaStore.Images.query()"
+  }
+}
