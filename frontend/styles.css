@@ -155,3 +155,8 @@ h2.sub{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 -12px}
 .tag.sev-alta{color:var(--red)}
 .tag.sev-media{color:var(--amb)}
 .tag.sev-baja{color:var(--mute)}
+.badge.lvl0{border-color:var(--cy);color:var(--cy)}
+.badge.lvl1{border-color:var(--gr);color:var(--gr)}
+.badge.lvl2{border-color:var(--amb);color:var(--amb)}
+.badge.lvl3{border-color:var(--red);color:var(--red)}
+.evlist{margin:4px 0;padding-left:18px}

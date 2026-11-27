@@ -12,7 +12,7 @@ def test_broker_necesita_identidad_y_casa():
 
 def test_regla_or_basta_una_premisa():
     assert "casa" in closure(["LOC_BG"])          # gpsh → casa
-    assert "circ" in closure(["CONTACTS"])        # cont → circ
+    assert "circ" in closure(["CALLLOG"])         # llam → circ
 
 
 def test_wifi_cercano_requiere_ubicacion_precisa():
@@ -28,7 +28,7 @@ def test_ubicacion_de_fotos_requiere_media_location():
 
 def test_psico_encadena_dos_niveles():
     K = closure(["PKGS"])   # apps → cre, sal, fin, amor → pub ; pub ∧ cre → psico
-    assert {"apps", "cre", "pub", "psico", "precio"} <= K
+    assert {"apps", "cre", "pub", "psico"} <= K
 
 
 def test_punto_fijo_termina_y_es_idempotente():

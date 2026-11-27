@@ -41,22 +41,73 @@ def summary_counts(base: dict, stats_cat: dict) -> dict:
     return n
 
 
-def build_graph(P: list[str], stats_cat: dict, latent: list[str]) -> tuple[dict, list[dict]]:
+# Modelo de cuatro niveles (AUDITORIA.md, Fase 2). La capa de cada nodo dice qué TIPO de afirmación es:
+LEVELS = {0: "hecho",       # el permiso está declarado en el APK (verificable)
+          1: "capacidad",   # la app puede obtener el dato si el usuario concede el permiso
+          2: "inferencia",  # se podría deducir procesando datos acumulados ('requires' dice qué falta)
+          3: "riesgo"}      # depende de lo que haga la empresa; el APK solo aporta evidencia ('needs')
+
+AD_TYPES = {"Publicidad", "Atribución de anuncios"}
+
+
+def code_evidence(base: dict) -> dict[str, list[str]]:
+    """Evidencia del APK que exigen los riesgos (capa 3): {clave: [textos de evidencia]} (vacía = no hay)."""
+    raw = base.get("raw_permissions", [])
+    trk = base.get("trackers", [])
+    ev: dict[str, list[str]] = {"net": [], "trackers": [], "ads": []}
+    if "android.permission.INTERNET" in raw:
+        ev["net"].append("Declara el permiso INTERNET.")
+    elif not raw:
+        ev["net"].append("App de demostración: se supone acceso a internet.")
+    for t in trk:
+        ev["trackers"].append(f"Incluye {t['name']} ({t['type'].lower()}).")
+        if t["type"] in AD_TYPES:
+            ev["ads"].append(f"Incluye {t['name']} ({t['type'].lower()}).")
+    if "ADID" in base.get("perms", []):
+        ev["ads"].append("Declara el permiso del identificador publicitario (AD_ID).")
+    return ev
+
+
+def active_rules(evidence: dict[str, list[str]], never_for_location: list[str]) -> list[dict]:
+    """Reglas aplicables a ESTA app: un riesgo sin la evidencia que exige no se deduce, y si la app
+    declara BLUETOOTH_SCAN con neverForLocation no se usan los dispositivos Bluetooth para inferir lugares."""
+    bt_nfl = "android.permission.BLUETOOTH_SCAN" in never_for_location
+    out = []
+    for r in kb.rules():
+        needs = r.get("needs")
+        if needs and not any(evidence.get(k) for k in needs):
+            continue
+        if bt_nfl and r["layer"] >= 2 and "bt" in r["from"]:
+            continue
+        out.append(r)
+    return out
+
+
+def build_graph(P: list[str], stats_cat: dict, latent: list[str], evidence: dict | None = None,
+                never_for_location: list[str] | None = None, legacy: list[str] | None = None) -> tuple[dict, list[dict]]:
     nodes_kb = kb.nodes()
-    K0, just0 = forward_chain(P)
+    evidence = evidence if evidence is not None else {"net": ["?"], "trackers": [], "ads": []}
+    rules = active_rules(evidence, never_for_location or [])
+    K0, just0 = forward_chain(P, rules)
     conf = set(K0)
-    preds = predict(P, stats_cat, latent)
+    # un permiso que la app limitó a Android antiguo (maxSdkVersion) lo dejó a propósito: no se predice
+    universe = [q for q in kb.perm_ids() if q not in set(legacy or [])]
+    preds = predict(P, stats_cat, latent, universe=universe)
     q1 = next((x for x in preds if x["step"] == 1), None)
     q2 = next((x for x in preds if x["step"] == 2), None)
-    K1, just1 = forward_chain(list(P) + ([q1["perm"]] if q1 else []))
-    K2, just2 = forward_chain(list(P) + [x["perm"] for x in preds])
+    K1, just1 = forward_chain(list(P) + ([q1["perm"]] if q1 else []), rules)
+    K2, just2 = forward_chain(list(P) + [x["perm"] for x in preds], rules)
     S1, S2 = set(K1), set(K2)
 
     out_nodes = []
     for nid, n in nodes_kb.items():
         if nid not in S2:
             continue
-        node = {"id": nid, "layer": n["layer"], "label": n["label"]}
+        node = {"id": nid, "layer": n["layer"], "label": n["label"], "level": LEVELS[n["layer"]]}
+        if n.get("requires"):
+            node["requires"] = n["requires"]
+        if n.get("needs"):
+            node["evidence"] = [t for k in n["needs"] for t in evidence.get(k, [])]
         if nid in conf:
             node["status"] = "confirmed" if n["layer"] == 0 else "deducible"
             if n["layer"] > 0:
@@ -123,7 +174,9 @@ def assemble(base: dict, store, category_id: str | None = None, suggested: bool 
     exc = excessive(judged(base["perms"], stats_cat), T) if enough else []
     n_exc = len(exc)
     value = risk_score(n_exc, len(base["trackers"]), scored_secrets(base), len(base["leaks"]), len(base["config"]))
-    graph, predictions = build_graph(base["perms"], stats_cat if enough else {"n": 0}, base.get("latent", []))
+    graph, predictions = build_graph(base["perms"], stats_cat if enough else {"n": 0}, base.get("latent", []),
+                                     code_evidence(base), base.get("never_for_location", []),
+                                     [x["id"] for x in base.get("perms_legacy", []) if x.get("id")])
 
     nb = knn(F, store.apps, cfg["neighbors_k"], exclude_id=base["id"])
     if base["id"] in store.by_id and "x" in store.by_id[base["id"]]:

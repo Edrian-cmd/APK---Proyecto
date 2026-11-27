@@ -61,7 +61,9 @@ def predict(P: Iterable[str], stats_cat: dict, latent: Iterable[str] = (), param
         if p > best_p:
             best, best_p = r, p
     if best is not None and support >= prm["q2_min_support"] and best_p >= prm["q2_min_prob"]:
-        out.append({"perm": best, "step": 2, "prob": round(best_p, 4), "given": q1["perm"], "support": support})
+        # P(q₁ ∧ q₂ | cat) = P(q₁ | cat) · P(q₂ | cat, q₁): la actualización 2 depende de que ocurra la 1
+        out.append({"perm": best, "step": 2, "prob": round(best_p, 4), "given": q1["perm"], "support": support,
+                    "joint": round(q1["prob"] * best_p, 4)})
     return out
 
 
