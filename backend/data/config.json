@@ -23,7 +23,7 @@
   "neighbors_k": 8,
   "theta": 0.8,
   "prediction": {"q1_min_prob": 0.20, "q2_min_prob": 0.25, "q2_min_support": 10},
-  "max_upload_mb": 200,
+  "max_upload_mb": 1024,
   "reference_api": 34,
   "_reference_api": "Versión de Android contra la que se interpretan los permisos (34 = Android 14). Un permiso con maxSdkVersion menor no se pide en celulares actuales.",
   "callgraph": {"max_bfs_depth": 12, "max_warshall_nodes": 600, "caller_levels": 2}

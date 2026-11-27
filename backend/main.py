@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .analysis import knowledge as kb
 from .analysis.category_hint import suggest as suggest_category_for
-from .analysis.loader import ERRORS, FACTS_VERSION, STEPS, ApkError, analyze_apk, sha256_file
+from .analysis.loader import ERRORS, FACTS_VERSION, STEPS, ApkError, analyze_apk, sha256_file, size_limit_text
 from .analysis.prediction import predict
 from .analysis.report import assemble, summary_counts
 from .analysis.sets import difference, intersection, jaccard, ordered
@@ -84,7 +84,8 @@ def knowledge():
 
 @app.get("/api/bases")
 def bases_info():
-    return {"demo": bases.demo.info(), "mine": bases.mine.info()}
+    return {"demo": bases.demo.info(), "mine": bases.mine.info(),
+            "max_upload_mb": kb.config()["max_upload_mb"], "max_upload_text": size_limit_text()}
 
 
 @app.get("/api/galaxy")

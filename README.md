@@ -64,15 +64,17 @@ Preparación, **solo la primera vez**:
 2. En la PC: descarga las [platform-tools](https://developer.android.com/tools/releases/platform-tools) de Android y
    descomprímelas en `C:\platform-tools` (o en `tools\platform-tools` dentro del proyecto, que está en `.gitignore`).
    El proyecto encuentra `adb` solo; si lo pusiste en otro lugar, indica la ruta antes de arrancar:
-   `$env:QSTA_ADB="D:utadb.exe"`.
+   `$env:QSTA_ADB="D:
+utadb.exe"`.
 3. Conecta el celular por cable, acepta el aviso **"¿Permitir depuración USB?"** y pulsa **Buscar mi celular**.
 
 Sin cable (Android 11+): Opciones de desarrollador → **Depuración inalámbrica** → "Vincular dispositivo con código de
 vinculación", y en la PC `adb pair IP:puerto` (pide el código) y `adb connect IP:puerto`.
 
 - Se analiza el `base.apk` de la app (Manifest y código); los `split_config.*.apk` no hacen falta.
-- Las apps grandes (TikTok, Facebook) pueden tardar varios minutos y pasar del límite de 200 MB: súbelo en
-  `backend/data/config.json` (`max_upload_mb`) y reinicia el servidor.
+- El límite es de **1 GB** por APK (`backend/data/config.json` → `max_upload_mb`; reinicia el servidor si lo cambias).
+  Las apps grandes (TikTok, WhatsApp) tardan entre 10 y 20 minutos y usan mucha memoria RAM: TikTok (150 MB)
+  llegó a ocupar unos 7,5 GB. Con APKs cercanos a 1 GB hace falta una PC con 16 GB de RAM o más.
 - **Alternativa sin PC conectada**: en el celular, extrae la app con **ML Manager** (F-Droid) y súbela desde el
   navegador del celular (ver "Usarla desde el celular").
 

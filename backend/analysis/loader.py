@@ -50,9 +50,18 @@ class ApkError(Exception):
 
 ERRORS = {
     "invalid_apk": "Ese archivo no es un APK válido",
-    "too_large": "El archivo pesa más de 200 MB",
+    "too_large": "El archivo es demasiado grande",
     "analysis_failed": "No pudimos analizar esta app (puede estar protegida u ofuscada)",
 }
+
+
+def size_limit_text() -> str:
+    """Límite de tamaño legible (sale de config.json → max_upload_mb): '1 GB', '500 MB'…"""
+    mb = kb.config()["max_upload_mb"]
+    return f"{mb // 1024} GB" if mb % 1024 == 0 else f"{mb} MB"
+
+
+ERRORS["too_large"] = f"El archivo pesa más de {size_limit_text()}"
 
 
 def sha256_file(path: str | Path) -> str:
