@@ -59,7 +59,7 @@ class Store:
             p = pos.get(a["id"])
             if p:
                 a["x"], a["y"], a["cluster"] = p["x"], p["y"], p.get("cluster", 0)
-            a["summary"] = summary_counts(a, self.stats.get(a["cat"], {}))
+            a["summary"] = summary_counts(a, self.stats.get(a["cat"], {}), self.synthetic)
             self.by_id[a["id"]] = a
 
     def info(self) -> dict:

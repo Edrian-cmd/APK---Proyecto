@@ -323,3 +323,51 @@ solo ejemplos: si alguien agrega una regla que vuelve a saltar de un permiso a u
 - Puntaje saturado: WhatsApp sigue en 100 (C1).
 - Constellation saturada con apps reales (C).
 - Los caminos de datos siguen siendo alcanzabilidad: están bien rotulados, pero no se distingue la función normal de la dudosa.
+
+---
+
+## 11. Estado después de la Fase 3: presentación y comparación (2026-11-27)
+
+Pruebas: **113 pasan** (`test_auditoria_fase3.py`, 5 nuevas).
+
+### Cambios
+- **Puntaje por dimensiones** (C1). Ahora es `round(0.6·privacidad + 0.4·seguridad)`, y cada partida tiene su tope:
+  - privacidad: rastreadores (los de anuncios pesan más), riesgos con evidencia, datos sensibles a su alcance y
+    permisos excesivos (estos solo con una base válida);
+  - seguridad: texto plano, certificados del usuario, depuración, componentes abiertos, copias de seguridad y
+    datos expuestos de gravedad media o alta;
+  - los caminos de datos no suman, porque no prueban un envío.
+
+  El informe muestra el desglose ("¿De dónde sale el puntaje?") y los pesos están en `config.json`.
+- **Juicios estadísticos solo con una base válida** (S1). Una app real comparada con la base de demostración no
+  recibe "excesivos" en el puntaje: el informe explica por qué y muestra la lista como ilustrativa ("apps simuladas").
+  Lo mismo en la comparación de la galaxia.
+- **Constelación legible con apps reales.** Las etiquetas se colocan por prioridad sin solaparse (lo enfocado, luego los
+  riesgos, las inferencias, los datos y los permisos); las que no caben aparecen al pasar el cursor. En TikTok: 29 nodos,
+  6 etiquetas diferidas y ninguna encimada (antes todas se pisaban alrededor del centro).
+- **Evidencia de los latentes** en el informe: clase, número de clases y origen (código propio o no identificable).
+- **Aviso de análisis antiguo:** si un resultado es anterior a las correcciones (`facts_version < 3`), el informe pide
+  volver a subir la APK.
+
+### Resultado con las apps reales
+
+| App | Antes de la auditoría | Fase 1 | Fase 3 (privacidad / seguridad) |
+|---|---|---|---|
+| Linterna | 16 | 16 | **2** (0 / 6) |
+| TikTok | **100** | 55 | **44** (44 / 45) |
+| WhatsApp | **100** | 100 | **46** (37 / 60) |
+
+Los 807 ejemplos de la demostración quedan repartidos así: 378 bajo, 411 medio y 18 alto (mediana 31).
+
+### Lo que sigue pendiente
+- **Briar y Tusky** en Mis apps son análisis anteriores a la Fase 1: sus datos expuestos probablemente sean falsos
+  positivos ya corregidos. Hay que volver a subirlas (sus APKs no están en la PC) y el informe lo avisa.
+- **Base real de comparación:** con menos de 10 apps reales por categoría no hay juicios estadísticos. Es el
+  comportamiento correcto, pero limita la comparación hasta que Mis apps crezca.
+- **Caminos de datos:** siguen siendo alcanzabilidad en el grafo (por ejemplo, métodos `run()` genéricos). Ya no suman
+  al puntaje y están bien rotulados; distinguir el uso normal del dudoso requeriría análisis de flujo de datos (fuera de
+  alcance).
+- **Pesos del puntaje:** se fijaron por criterio y se comprobó que discriminan en 5 apps reales y en la demostración.
+  Con más apps reales convendría recalibrarlos.
+- **Firmas de rastreadores:** siguen siendo 16; una app sin rastreadores "de la lista" puede tener otros. El informe
+  ya lo dice.

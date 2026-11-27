@@ -32,15 +32,17 @@ function renderReport() {
     ${R.base.id === 'demo' ? '<span class="demo-note">Comparación con datos de demostración</span>' : `<span class="mine-note">Comparado con tus apps (${R.base.size})</span>`}</div>
     <div class="score" style="border-color:${col}"><div><strong style="color:${col}">${sc}</strong><span>${esc(lvl)}<br>de 100</span></div></div></div>
   <div class="sumrow">
-    <a href="#s1"><strong style="color:var(--red)">${R.insufficient ? '—' : exc.length}</strong><span>Permisos excesivos</span></a>
+    <a href="#s1"><strong style="color:var(--red)">${R.insufficient || R.stats_invalid_reason ? '—' : exc.length}</strong><span>Permisos excesivos</span></a>
     <a href="#s2"><strong style="color:var(--amb)">${R.trackers.length}</strong><span>Rastreadores</span></a>
     <a href="#s3"><strong style="color:var(--org)">${R.secrets.length}</strong><span>Datos expuestos en el código</span></a>
     <a href="#s4"><strong style="color:var(--vi)">${R.leaks.length}</strong><span>Caminos de datos a internet</span></a>
     <a href="#s5"><strong style="color:var(--cy)">${R.config.length}</strong><span>Configuración insegura</span></a></div>
+  ${!R.synthetic && (R.facts_version || 1) < 3 ? '<div class="warn" style="margin-bottom:18px">Este resultado es de un análisis anterior a las correcciones de la auditoría (puede tener falsos positivos). Vuelve a subir la APK para actualizarlo.</div>' : ''}
+  ${scoreBox(R)}
   ${expoBox(R)}
   ${sec('s1', 'var(--red)', 'Permisos excesivos', `Permisos que pide esta app y que la mayoría de apps de su categoría (${esc(R.category.name.toLowerCase())}) no piden.`,
-    R.insufficient ? `<div class="warn">Aún hay ${R.insufficient.n} ${R.insufficient.n === 1 ? 'app' : 'apps'} de ${esc(R.category.name.toLowerCase())} en tu base; se necesitan al menos ${R.insufficient.min} para saber qué permisos son normales en esa categoría. Por ahora no se marcan permisos excesivos.</div>` : exc.map(p => `<div class="item" style="border-left-color:var(--red)"><b>${esc(p.label)}<span class="tag">${esc(p.api)}</span></b><div class="k">${esc(p.desc)} Solo ${pct(p.category_freq)} de las apps de su categoría lo pide${sim}.</div></div>`).join('') || '<div class="ok">Ningún permiso fuera de lo normal para su categoría.</div>')}
-  <details style="margin:-18px 0 30px"><summary class="note" style="cursor:pointer">Ver todos sus permisos (${R.permissions.all.length})</summary><p class="note">${R.permissions.all.map(p => esc(pl(p)) + (exc.some(e => e.id === p) ? ' (excesivo)' : '')).join(' · ') || 'Ninguno sensible'}</p>${legacy.length ? `<p class="note"><b>Solo en versiones antiguas de Android (no cuentan):</b> ${legacy.map(l => `${esc(l.name.split('.').pop())} hasta Android API ${l.max_sdk}`).join(' · ')}</p>` : ''}${permInfo.length ? `<p class="note"><b>Los ${permInfo.length} permisos que declara, según quién los concede:</b></p>${Object.entries(byKind).map(([k, v]) => `<p class="note">${esc(k)} (${v.length}): ${v.map(esc).join(' · ')}</p>`).join('')}` : (rawOthers.length ? `<p class="note">Otros permisos: ${rawOthers.map(p => esc(p.replace('android.permission.', ''))).join(' · ')}</p>` : '')}<p class="note">Declarar un permiso no significa que lo tenga: los que piden tu autorización solo funcionan si se los das.</p></details>
+    R.stats_invalid_reason === 'base_simulada' && !R.insufficient ? `<div class="warn">Esta es una app real y la base activa es de demostración (apps simuladas): no se puede decir qué es normal en su categoría. Lo que sigue es solo ilustrativo y <b>no cuenta en el puntaje</b>. Para una comparación real, usa «Mis apps» cuando tenga al menos ${R.base.min_category_apps} apps de esta categoría.</div>` + exc.map(p => `<div class="item" style="border-left-color:var(--mute)"><b>${esc(p.label)}<span class="tag">${esc(p.api)}</span></b><div class="k">Solo ${pct(p.category_freq)} de las apps simuladas de su categoría lo pide.</div></div>`).join('') : R.insufficient ? `<div class="warn">Aún hay ${R.insufficient.n} ${R.insufficient.n === 1 ? 'app' : 'apps'} de ${esc(R.category.name.toLowerCase())} en tu base; se necesitan al menos ${R.insufficient.min} para saber qué permisos son normales en esa categoría. Por ahora no se marcan permisos excesivos.</div>` : exc.map(p => `<div class="item" style="border-left-color:var(--red)"><b>${esc(p.label)}<span class="tag">${esc(p.api)}</span></b><div class="k">${esc(p.desc)} Solo ${pct(p.category_freq)} de las apps de su categoría lo pide${sim}.</div></div>`).join('') || '<div class="ok">Ningún permiso fuera de lo normal para su categoría.</div>')}
+  <details style="margin:-18px 0 30px"><summary class="note" style="cursor:pointer">Ver todos sus permisos (${R.permissions.all.length})</summary><p class="note">${R.permissions.all.map(p => esc(pl(p)) + (exc.some(e => e.id === p) ? ' (excesivo)' : '')).join(' · ') || 'Ninguno sensible'}</p>${legacy.length ? `<p class="note"><b>Solo en versiones antiguas de Android (no cuentan):</b> ${legacy.map(l => `${esc(l.name.split('.').pop())} hasta Android API ${l.max_sdk}`).join(' · ')}</p>` : ''}${permInfo.length ? `<p class="note"><b>Los ${permInfo.length} permisos que declara, según quién los concede:</b></p>${Object.entries(byKind).map(([k, v]) => `<p class="note">${esc(k)} (${v.length}): ${v.map(esc).join(' · ')}</p>`).join('')}` : (rawOthers.length ? `<p class="note">Otros permisos: ${rawOthers.map(p => esc(p.replace('android.permission.', ''))).join(' · ')}</p>` : '')}<p class="note">Declarar un permiso no significa que lo tenga: los que piden tu autorización solo funcionan si se los das.</p>${(R.permissions.latent_detail || []).length ? `<p class="note"><b>Código para funciones cuyo permiso no declara</b> (sin el permiso, Android las bloquea; es una posibilidad técnica, no un uso): ${R.permissions.latent_detail.map(d => `${esc(pl(d.id))} — ${d.n_classes} ${d.n_classes === 1 ? 'clase' : 'clases'} (${d.origin === 'propio' ? 'código de la app' : 'origen no identificable, puede ser una librería'}), p. ej. <code>${esc(d.classes[0])}</code>`).join(' · ')}</p>` : ''}</details>
   ${sec('s2', 'var(--amb)', 'Rastreadores encontrados en el código', 'Librerías de otras empresas incluidas en la app. Se detectan buscando sus nombres de paquete dentro del código.',
     R.trackers.map(t => `<div class="item" style="border-left-color:var(--amb)"><b>${esc(t.name)}<span class="tag">${esc(t.type)}</span></b><div class="k">${esc(t.desc)}${t.n_classes ? ` <span class="evid">Evidencia: ${t.n_classes} ${t.n_classes === 1 ? 'clase' : 'clases'} en <code>${esc(t.matched_prefix)}</code>.</span>` : ''}</div></div>`).join('') || '<div class="ok">Ninguno de los rastreadores de la lista del proyecto. Puede incluir otros que la lista no reconoce.</div>')}
   ${sec('s3', 'var(--org)', 'Datos expuestos en el código', 'Claves, contraseñas o direcciones que el desarrollador dejó dentro de la app. Se encuentran con patrones (autómatas finitos).',
@@ -81,6 +83,18 @@ function wireRemove() {
   };
 }
 
+// Desglose del puntaje (Fase 3): de dónde sale cada punto, por dimensión.
+function scoreBox(R) {
+  const S = R.score;
+  if (!S.privacy) return '';
+  const dim = (t, d, c) => `<div class="dim"><div class="dimh"><b>${t}</b><span style="color:${levelColor(d.value)}">${d.value}/100</span></div>
+    <div class="dimbar"><i style="width:${d.value}%;background:${c}"></i></div>
+    ${d.items.length ? `<ul>${d.items.map(i => `<li><span>${esc(i.label)} <em>(${esc(i.detail)})</em></span><b>${i.points}<small>/${i.max}</small></b></li>`).join('')}</ul>` : '<div class="note">Sin hallazgos.</div>'}</div>`;
+  return `<details class="scorebox"><summary>¿De dónde sale el puntaje ${S.value}? <span class="note">60 % privacidad + 40 % seguridad</span></summary>
+    <div class="dims">${dim('Privacidad', S.privacy, 'var(--vi)')}${dim('Seguridad', S.security, 'var(--cy)')}</div>
+    <p class="note">Cada partida tiene un tope, así que ninguna sola lleva el total a 100. Los caminos de datos no suman: no prueban que un dato se envíe.</p></details>`;
+}
+
 function expoBox(R) {
   const P = R.permissions.all, T = R.permissions.typical, E = R.permissions.excessive.map(e => e.id);
   const set = a => '{' + a.join(', ') + '}';
@@ -89,7 +103,7 @@ function expoBox(R) {
    <div><b>Conjuntos</b> · P = ${set(P)}</div>
    <div>T = { p : freq[cat][p] ≥ 0.5 } = ${set(T)}</div>
    <div>Excesivos = P \\ T = ${set(E)}</div>
-   <div><b>Puntaje</b> = min(100, 15·${n[0]} + 8·${n[1]} + 10·${n[2]} + 10·${n[3]} + 8·${n[4]}) = ${R.score.value}</div>
+   <div><b>Puntaje</b> = round(0.6 · privacidad ${R.score.privacy ? R.score.privacy.value : '?'} + 0.4 · seguridad ${R.score.security ? R.score.security.value : '?'}) = ${R.score.value}</div>
    <div><b>Categoría</b> ${R.category.suggested ? 'sugerida por k-vecinos (k = 7, Jaccard)' : 'elegida'} · ${R.category_size} apps en la categoría</div>
    <div class="note">Modo exposición (tecla M para ocultarlo)</div></div></div>`;
 }
