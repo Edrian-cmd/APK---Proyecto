@@ -23,7 +23,7 @@ def test_galaxia_devuelve_puntos():
 def test_categorias_y_conocimiento():
     assert len(client.get("/api/categories").json()) == 11
     kb = client.get("/api/knowledge").json()
-    assert len(kb["nodes"]) == 14 + 14 + 11 + 7
+    assert len(kb["nodes"]) == 17 + 17 + 12 + 5   # permisos, datos, inferencias, riesgos
 
 
 def test_informe_de_una_app_del_dataset():
@@ -76,3 +76,14 @@ def test_app_inexistente():
     assert client.get("/api/app/no-existe").status_code == 404
     assert client.delete("/api/mine/no-existe").status_code == 404
     assert client.get("/api/galaxy?base=otra").status_code == 422
+
+
+def test_limite_de_tamano_sale_de_la_configuracion(monkeypatch):
+    from backend.analysis import knowledge
+    info = client.get("/api/bases").json()
+    assert info["max_upload_mb"] == 1024 and info["max_upload_text"] == "1 GB"
+    # con un límite pequeño, un archivo que lo supera se rechaza con 413 sin analizarse
+    cfg = dict(knowledge.config()); cfg["max_upload_mb"] = 1
+    monkeypatch.setattr(knowledge, "config", lambda: cfg)
+    r = client.post("/api/analyze", files={"file": ("grande.apk", b"0" * (1024 * 1024 + 10))}, data={"job_id": "big"})
+    assert r.status_code == 413 and r.json()["error"]["code"] == "too_large"

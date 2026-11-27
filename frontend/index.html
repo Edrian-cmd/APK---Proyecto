@@ -28,7 +28,7 @@
     <div class="drop" id="drop">
       <strong>Arrastra aquí tu archivo .apk</strong>
       <small>La app se abre por dentro sin ejecutarla (análisis estático). El archivo se borra al terminar: solo se guarda el resultado.</small>
-      <div class="row"><button id="pick">Elegir archivo</button><small>Hasta 200 MB · solo archivos .apk</small></div>
+      <div class="row"><button id="pick">Elegir archivo</button><small>Hasta <span id="maxSize">1 GB</span> · solo archivos .apk</small></div>
       <div class="row"><label class="k" for="upCat">Categoría de la app</label><select id="upCat" class="upcat"><option value="">Detectar automáticamente</option></select></div>
       <input type="file" id="file" accept=".apk,application/vnd.android.package-archive" hidden>
     </div>
@@ -37,7 +37,7 @@
       <strong id="progLabel">Descomprimiendo el APK…</strong>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progBar"><i></i></div>
       <ol id="progSteps"></ol>
-      <small>Puede tardar entre 10 segundos y un minuto, según el tamaño de la app.</small>
+      <small>Una app pequeña tarda menos de un minuto; una grande (TikTok, WhatsApp) puede tardar 10 minutos o más.</small>
     </div>
 
     <div class="drop err" id="err" hidden role="alert">
@@ -45,6 +45,26 @@
       <small id="errSub">Revisa que sea el archivo .apk de una app de Android.</small>
       <button id="retry">Intentar de nuevo</button>
     </div>
+
+    <section class="drop phone" id="phone" aria-labelledby="phoneTitle">
+      <strong id="phoneTitle">O analiza una app instalada en tu celular</strong>
+      <small>Conecta el celular a esta PC con la depuración USB activada. La app se copia, se analiza y se borra; solo se guarda el resultado.</small>
+      <div class="row"><button id="phoneScan">Buscar mi celular</button><span class="phone-st" id="phoneSt" aria-live="polite"></span></div>
+      <div id="phoneBody" hidden>
+        <input type="search" id="phoneQ" class="upcat phone-q" placeholder="Buscar app (TikTok, WhatsApp…)" aria-label="Buscar app del celular">
+        <div class="phone-list" id="phoneList" role="list"></div>
+      </div>
+      <details class="phone-help" id="phoneHelp">
+        <summary>Cómo conectar el celular (solo la primera vez)</summary>
+        <ol>
+          <li>En el celular: <b>Ajustes → Acerca del teléfono</b> y toca 7 veces <b>Número de compilación</b>.</li>
+          <li><b>Ajustes → Opciones de desarrollador</b> → activa <b>Depuración USB</b>.</li>
+          <li>En la PC descarga las <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">platform-tools de Android</a> y descomprímelas en <code>C:\platform-tools</code> (o en <code>tools\platform-tools</code> dentro del proyecto).</li>
+          <li>Conecta el celular por cable, acepta el aviso <b>«¿Permitir depuración USB?»</b> y pulsa <b>Buscar mi celular</b>.</li>
+        </ol>
+        <small>Sin cable (Android 11 o superior): Opciones de desarrollador → Depuración inalámbrica → «Vincular con código» y en la PC <code>adb pair IP:puerto</code> y luego <code>adb connect IP:puerto</code>.</small>
+      </details>
+    </section>
 
     <div class="flow"><b>APK</b>→<b>Manifest + código</b>→<b>Informe de hallazgos</b>→<b>Qué puede saber de ti</b>→<b>Comparación con otras apps</b></div>
     <div class="baserow"><span class="k">Comparar contra</span><div class="basesw" data-sw role="radiogroup" aria-label="Base de comparación"></div></div>
@@ -59,8 +79,8 @@
 <canvas id="cv" aria-label="Vista gráfica" tabindex="0"></canvas>
 <div class="over" id="overConst">
   <h2>Qué puede saber de ti</h2>
-  <p>Cada flecha es una regla lógica: un permiso da un dato, el dato permite una inferencia, la inferencia trae una consecuencia. Pasa el cursor o haz clic en un nodo.</p>
-  <div class="leg"><span><i style="background:var(--cy)"></i>Permiso</span><span><i style="background:var(--gr)"></i>Dato</span><span><i style="background:var(--amb)"></i>Inferencia</span><span><i style="background:var(--red)"></i>Consecuencia</span><span><i class="h"></i>Predicho</span></div>
+  <p>Cada flecha es una regla lógica: un permiso da acceso a un dato, los datos permiten una inferencia y las inferencias abren un riesgo. Cada paso es menos seguro que el anterior. Pasa el cursor o haz clic en un nodo.</p>
+  <div class="leg"><span><i style="background:var(--cy)"></i>Permiso declarado</span><span><i style="background:var(--gr)"></i>Dato posible</span><span><i style="background:var(--amb)"></i>Inferencia posible</span><span><i style="background:var(--red)"></i>Riesgo</span><span><i class="h"></i>Predicho</span></div>
 </div>
 <div class="over" id="overGal">
   <h2>¿Dónde está tu app frente a otras?</h2>

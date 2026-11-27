@@ -1,6 +1,17 @@
 {
   "_comment": "Parámetros calibrables. La fórmula del puntaje NO se muestra al usuario (SPEC 5.8).",
-  "score_weights": {"excessive": 15, "trackers": 8, "secrets": 10, "leaks": 10, "config": 8},
+  "score": {
+    "_": "Puntaje por dimensiones (score.py). Cada partida tiene tope para que ninguna sola lleve el total a 100.",
+    "privacy_weight": 0.6,
+    "tracker_ad": 10, "tracker": 6, "cap_trackers": 30,
+    "risk": 8, "cap_risks": 24,
+    "sensitive": 3, "cap_sensitive": 24,
+    "sensitive_data": ["gps", "gpsh", "cont", "aud", "llam", "sms", "galgeo", "apps", "cue", "age", "act"],
+    "excessive": 6, "cap_excessive": 22,
+    "debuggable": 30, "cleartext": 15, "cleartext_domains": 5, "user_certs": 15,
+    "exported_high": 4, "exported_low": 1, "cap_exported": 25,
+    "backup": 5, "secret_high": 25, "secret_medium": 8, "cap_secrets": 25
+  },
   "score_levels": [
     {"min": 60, "level": "alto", "label": "Riesgo alto", "color": "#FF5C8A"},
     {"min": 30, "level": "medio", "label": "Riesgo medio", "color": "#FFC857"},
@@ -12,6 +23,8 @@
   "neighbors_k": 8,
   "theta": 0.8,
   "prediction": {"q1_min_prob": 0.20, "q2_min_prob": 0.25, "q2_min_support": 10},
-  "max_upload_mb": 200,
+  "max_upload_mb": 1024,
+  "reference_api": 34,
+  "_reference_api": "Versión de Android contra la que se interpretan los permisos (34 = Android 14). Un permiso con maxSdkVersion menor no se pide en celulares actuales.",
   "callgraph": {"max_bfs_depth": 12, "max_warshall_nodes": 600, "caller_levels": 2}
 }

@@ -53,6 +53,8 @@ class Component:
     has_intent_filter: bool = False
     has_main: bool = False
     has_launcher: bool = False
+    actions: list[str] = field(default_factory=list)      # <action> de sus intent-filter
+    categories: list[str] = field(default_factory=list)   # <category> de sus intent-filter
 
     @property
     def is_launcher(self) -> bool:
@@ -64,6 +66,9 @@ class Component:
 class ManifestInfo:
     package: str | None = None
     permissions: list[str] = field(default_factory=list)       # nombres crudos, en orden de aparición
+    # detalle de cada <uses-permission>: {name, max_sdk, never_for_location}
+    permission_details: list[dict] = field(default_factory=list)
+    queries: int = 0                                           # paquetes declarados en <queries>
     application: dict = field(default_factory=dict)            # debuggable, allowBackup, usesCleartextTraffic, networkSecurityConfig
     components: list[Component] = field(default_factory=list)
     min_sdk: int | None = None
@@ -83,6 +88,16 @@ def walk_manifest(root) -> ManifestInfo:
             name = a(node, "name")
             if name and name not in info.permissions:
                 info.permissions.append(name)
+                flags = str(a(node, "usesPermissionFlags") or "")
+                info.permission_details.append({
+                    "name": name,
+                    # maxSdkVersion: el permiso solo se pide hasta esa versión de Android
+                    "max_sdk": _int(a(node, "maxSdkVersion")),
+                    # usesPermissionFlags="neverForLocation" (0x10000): la app declara que no deduce la ubicación
+                    "never_for_location": "neverForLocation" in flags or (_int(flags) or 0) & 0x10000 != 0,
+                })
+        elif tag == "package" and parent is not None and parent.tag == "queries":
+            info.queries += 1
         elif tag == "uses-sdk":
             info.min_sdk = _int(a(node, "minSdkVersion"))
             info.target_sdk = _int(a(node, "targetSdkVersion"))
@@ -94,6 +109,8 @@ def walk_manifest(root) -> ManifestInfo:
                 "allowBackup": as_bool(a(node, "allowBackup")),
                 "usesCleartextTraffic": as_bool(a(node, "usesCleartextTraffic")),
                 "networkSecurityConfig": a(node, "networkSecurityConfig"),
+                "dataExtractionRules": a(node, "dataExtractionRules"),
+                "fullBackupContent": a(node, "fullBackupContent"),
                 "permission": a(node, "permission"),
             }
         elif tag in COMPONENTS:
@@ -106,6 +123,7 @@ def walk_manifest(root) -> ManifestInfo:
             current[-1].has_intent_filter = True
         elif tag in ("action", "category") and current:
             v = a(node, "name") or ""
+            (current[-1].actions if tag == "action" else current[-1].categories).append(v)
             if v == "android.intent.action.MAIN":
                 current[-1].has_main = True
             elif v == "android.intent.category.LAUNCHER":

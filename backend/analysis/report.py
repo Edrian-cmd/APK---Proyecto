@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from . import knowledge as kb
 from .inference import deduction_chain, forward_chain
-from .permissions import describe_excessive, excessive, typical
+from .permissions import LEVEL_TEXT, describe_excessive, excessive, typical
 from .prediction import predict
-from .score import risk_level, risk_score
+from .score import breakdown, risk_level, severity
 from .category_hint import suggest as suggest_category_for
 from .similarity import features, knn, place_new_app
 
@@ -19,31 +19,115 @@ def enough_data(stats_cat: dict) -> bool:
     return stats_cat.get("n", 0) >= kb.config()["min_category_apps"]
 
 
-def summary_counts(base: dict, stats_cat: dict) -> dict:
-    T = typical(stats_cat.get("freq", {})) if enough_data(stats_cat) else []
-    exc = excessive(base["perms"], T) if enough_data(stats_cat) else []
-    n = {"excessive": len(exc), "trackers": len(base["trackers"]), "secrets": len(base["secrets"]),
-         "leaks": len(base["leaks"]), "config": len(base["config"])}
-    n["score"] = risk_score(n["excessive"], n["trackers"], n["secrets"], n["leaks"], n["config"])
+def judged(perms: list[str], stats_cat: dict) -> list[str]:
+    """Permisos sobre los que la base puede opinar: los que existen en sus datos. Un permiso que la
+    base nunca registró (p. ej. ubicación aproximada en la demostración) no se juzga "excesivo"."""
+    count = stats_cat.get("count", {})
+    return [p for p in perms if p in count]
+
+
+def scored_secrets(base: dict) -> int:
+    """Para el puntaje solo cuentan los datos expuestos de gravedad media o alta (las claves de Google,
+    públicas por diseño, y las IP de servidores no son un riesgo para el usuario)."""
+    return sum(1 for x in base["secrets"] if severity(x) != "baja")
+
+
+def stats_valid(stats_cat: dict, base: dict, store_synthetic: bool) -> tuple[bool, str | None]:
+    """¿Se puede decir qué es "normal" para esta app? Hacen falta suficientes apps de su categoría y,
+    si la app es real, una base real: frecuencias inventadas no sirven para juzgar una app real (S1)."""
+    if not enough_data(stats_cat):
+        return False, "pocas_apps"
+    if store_synthetic and not base.get("synthetic"):
+        return False, "base_simulada"
+    return True, None
+
+
+def deduced(base: dict) -> tuple[list[str], list[str]]:
+    """(datos de capa 1, riesgos de capa 3) que se deducen HOY de los permisos y la evidencia del APK."""
+    rules = active_rules(code_evidence(base), base.get("never_for_location", []))
+    K, _ = forward_chain(base["perms"], rules)
+    nodes = kb.nodes()
+    return [i for i in K if nodes[i]["layer"] == 1], [i for i in K if nodes[i]["layer"] == 3]
+
+
+def summary_counts(base: dict, stats_cat: dict, store_synthetic: bool = False) -> dict:
+    valid, _ = stats_valid(stats_cat, base, store_synthetic)
+    T = typical(stats_cat.get("freq", {})) if valid else []
+    exc = excessive(judged(base["perms"], stats_cat), T) if valid else []
+    data, risks = deduced(base)
+    n = {"excessive": len(exc), "trackers": len(base["trackers"]), "secrets": scored_secrets(base),
+         "leaks": len(base["leaks"]), "config": len(base["config"]), "risks": len(risks)}
+    n["score"] = breakdown(base, len(exc), valid, risks, data)["value"]
     return n
 
 
-def build_graph(P: list[str], stats_cat: dict, latent: list[str]) -> tuple[dict, list[dict]]:
+# Modelo de cuatro niveles (AUDITORIA.md, Fase 2). La capa de cada nodo dice qué TIPO de afirmación es:
+LEVELS = {0: "hecho",       # el permiso está declarado en el APK (verificable)
+          1: "capacidad",   # la app puede obtener el dato si el usuario concede el permiso
+          2: "inferencia",  # se podría deducir procesando datos acumulados ('requires' dice qué falta)
+          3: "riesgo"}      # depende de lo que haga la empresa; el APK solo aporta evidencia ('needs')
+
+AD_TYPES = {"Publicidad", "Atribución de anuncios"}
+
+
+def code_evidence(base: dict) -> dict[str, list[str]]:
+    """Evidencia del APK que exigen los riesgos (capa 3): {clave: [textos de evidencia]} (vacía = no hay)."""
+    raw = base.get("raw_permissions", [])
+    trk = base.get("trackers", [])
+    ev: dict[str, list[str]] = {"net": [], "trackers": [], "ads": []}
+    if "android.permission.INTERNET" in raw:
+        ev["net"].append("Declara el permiso INTERNET.")
+    elif not raw:
+        ev["net"].append("App de demostración: se supone acceso a internet.")
+    for t in trk:
+        ev["trackers"].append(f"Incluye {t['name']} ({t['type'].lower()}).")
+        if t["type"] in AD_TYPES:
+            ev["ads"].append(f"Incluye {t['name']} ({t['type'].lower()}).")
+    if "ADID" in base.get("perms", []):
+        ev["ads"].append("Declara el permiso del identificador publicitario (AD_ID).")
+    return ev
+
+
+def active_rules(evidence: dict[str, list[str]], never_for_location: list[str]) -> list[dict]:
+    """Reglas aplicables a ESTA app: un riesgo sin la evidencia que exige no se deduce, y si la app
+    declara BLUETOOTH_SCAN con neverForLocation no se usan los dispositivos Bluetooth para inferir lugares."""
+    bt_nfl = "android.permission.BLUETOOTH_SCAN" in never_for_location
+    out = []
+    for r in kb.rules():
+        needs = r.get("needs")
+        if needs and not any(evidence.get(k) for k in needs):
+            continue
+        if bt_nfl and r["layer"] >= 2 and "bt" in r["from"]:
+            continue
+        out.append(r)
+    return out
+
+
+def build_graph(P: list[str], stats_cat: dict, latent: list[str], evidence: dict | None = None,
+                never_for_location: list[str] | None = None, legacy: list[str] | None = None) -> tuple[dict, list[dict]]:
     nodes_kb = kb.nodes()
-    K0, just0 = forward_chain(P)
+    evidence = evidence if evidence is not None else {"net": ["?"], "trackers": [], "ads": []}
+    rules = active_rules(evidence, never_for_location or [])
+    K0, just0 = forward_chain(P, rules)
     conf = set(K0)
-    preds = predict(P, stats_cat, latent)
+    # un permiso que la app limitó a Android antiguo (maxSdkVersion) lo dejó a propósito: no se predice
+    universe = [q for q in kb.perm_ids() if q not in set(legacy or [])]
+    preds = predict(P, stats_cat, latent, universe=universe)
     q1 = next((x for x in preds if x["step"] == 1), None)
     q2 = next((x for x in preds if x["step"] == 2), None)
-    K1, just1 = forward_chain(list(P) + ([q1["perm"]] if q1 else []))
-    K2, just2 = forward_chain(list(P) + [x["perm"] for x in preds])
+    K1, just1 = forward_chain(list(P) + ([q1["perm"]] if q1 else []), rules)
+    K2, just2 = forward_chain(list(P) + [x["perm"] for x in preds], rules)
     S1, S2 = set(K1), set(K2)
 
     out_nodes = []
     for nid, n in nodes_kb.items():
         if nid not in S2:
             continue
-        node = {"id": nid, "layer": n["layer"], "label": n["label"]}
+        node = {"id": nid, "layer": n["layer"], "label": n["label"], "level": LEVELS[n["layer"]]}
+        if n.get("requires"):
+            node["requires"] = n["requires"]
+        if n.get("needs"):
+            node["evidence"] = [t for k in n["needs"] for t in evidence.get(k, [])]
         if nid in conf:
             node["status"] = "confirmed" if n["layer"] == 0 else "deducible"
             if n["layer"] > 0:
@@ -106,11 +190,17 @@ def assemble(base: dict, store, category_id: str | None = None, suggested: bool 
 
     # Con pocas apps de la categoría no se puede decir qué es "normal": sin excesivos ni
     # predicciones estadísticas (los permisos latentes sí se muestran: son evidencia del código).
+    # Los excesivos se calculan para mostrarlos, pero solo cuentan en el puntaje si la base es válida
     T = typical(freq) if enough else []
-    exc = excessive(base["perms"], T) if enough else []
-    n_exc = len(exc)
-    value = risk_score(n_exc, len(base["trackers"]), len(base["secrets"]), len(base["leaks"]), len(base["config"]))
-    graph, predictions = build_graph(base["perms"], stats_cat if enough else {"n": 0}, base.get("latent", []))
+    exc = excessive(judged(base["perms"], stats_cat), T) if enough else []
+    valid, why_not = stats_valid(stats_cat, base, store.synthetic)
+    graph, predictions = build_graph(base["perms"], stats_cat if enough else {"n": 0}, base.get("latent", []),
+                                     code_evidence(base), base.get("never_for_location", []),
+                                     [x["id"] for x in base.get("perms_legacy", []) if x.get("id")])
+
+    today = [n for n in graph["nodes"] if n["status"] != "predicted"]
+    score = breakdown(base, len(exc), valid, [n["id"] for n in today if n["layer"] == 3],
+                      [n["id"] for n in today if n["layer"] == 1])
 
     nb = knn(F, store.apps, cfg["neighbors_k"], exclude_id=base["id"])
     if base["id"] in store.by_id and "x" in store.by_id[base["id"]]:
@@ -129,18 +219,31 @@ def assemble(base: dict, store, category_id: str | None = None, suggested: bool 
         "package": base.get("package", ""),
         "version": base.get("version", ""),
         "category": {"id": cat["id"], "name": cat["name"], "color": cat["color"], "suggested": suggested},
-        "score": risk_level(value),
+        "score": {**risk_level(score["value"]), "privacy": score["privacy"], "security": score["security"]},
+        # ¿los juicios estadísticos (excesivos, predicciones) se apoyan en una base válida para esta app?
+        "stats_valid": valid,
+        "stats_invalid_reason": why_not,
         "permissions": {
             "all": base["perms"],
             "raw": base.get("raw_permissions", []),
             "typical": T,
             "excessive": describe_excessive(exc, freq),
             "latent": base.get("latent", []),
+            # evidencia de cada latente (clases del APK) — vacío en análisis anteriores a FACTS_VERSION 3
+            "latent_detail": base.get("latent_detail", []),
+            # permisos que solo se piden en Android antiguo (maxSdkVersion): no cuentan
+            "legacy": base.get("perms_legacy", []),
+            # todos los permisos declarados con su nivel de protección (AOSP)
+            "info": [{**x, "kind_text": LEVEL_TEXT.get(x.get("kind"), x.get("kind"))} for x in base.get("permission_info", [])],
+            "never_for_location": base.get("never_for_location", []),
         },
         "trackers": base["trackers"],
         "secrets": base["secrets"],
+        "secrets_total": base.get("secrets_total", {}),
         "leaks": base["leaks"],
+        "leaks_coverage": base.get("leaks_coverage"),
         "config": base["config"],
+        "facts_version": base.get("facts_version", 1),
         "graph": graph,
         "predictions": predictions,
         "neighbors": [{"id": a["id"], "name": a["name"], "cat": a["cat"], "similarity": round(s, 4)} for a, s in nb],

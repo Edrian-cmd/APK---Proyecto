@@ -4,11 +4,12 @@
 const LCOL = ['#4FD1FF', '#7CFF6B', '#FFC857', '#FF5C8A'];
 
 function build(R) {
-  const pred = R.predictions.map(x => ({p: x.perm, prob: x.prob, step: x.step, given: x.given, latent: x.latent, unlocks: x.unlocks}));
+  const pred = R.predictions.map(x => ({p: x.perm, prob: x.prob, step: x.step, given: x.given, latent: x.latent, unlocks: x.unlocks, joint: x.joint}));
   const nodes = R.graph.nodes.filter(n => N[n.id]).map(n => {
     const isPred = n.status === 'predicted';
     return {id: n.id, n: N[n.id], pred: isPred, step: isPred ? n.step : 0, chain: n.chain || [n.id],
-      status: n.status, pr: isPred && n.layer === 0 ? pred.find(x => x.p === n.id) : null};
+      status: n.status, level: n.level, requires: n.requires, evidence: n.evidence || [],
+      pr: isPred && n.layer === 0 ? pred.find(x => x.p === n.id) : null};
   });
   const idx = {};
   nodes.forEach(n => idx[n.id] = n);
@@ -63,21 +64,37 @@ function drawConst() {
   const ac = CATS[G.app.category.id] ? CATS[G.app.category.id].c : '#fff';
   ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillStyle = ac; ctx.shadowColor = ac; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(G.cx, G.cy, 14, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
   ctx.font = '700 12px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(G.app.name, G.cx, G.cy + 30);
+  const labels = [];
   for (const n of G.nodes) {
     const [x, y] = P(n.id), on = !lin || lin.has(n.id), c = n.pred ? '#C792FF' : LCOL[n.n.layer], r = n.n.layer === 3 ? 8 : 6.5; ctx.globalAlpha = on ? 1 : .15;
     if (n.pred) { ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, n.id === foc ? r + 3 : r, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     else { ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = n.id === foc ? 20 : 8; ctx.beginPath(); ctx.arc(x, y, n.id === foc ? r + 3 : r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
     if (n.id === kbdNode && document.activeElement === cv) { ctx.strokeStyle = '#4FD1FF'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.stroke(); }
-    if (e > .9 && (W > 760 || (lin ? lin.has(n.id) : n.n.layer === 3))) {
-      const ca = Math.cos(n.ang); ctx.textAlign = ca > .2 ? 'left' : ca < -.2 ? 'right' : 'center';
-      ctx.font = (n.pred ? 'italic ' : '') + (n.n.layer === 3 ? '700 ' : '500 ') + '12px Inter,sans-serif'; ctx.fillStyle = n.pred ? '#ddc4ff' : '#e9ecf5';
-      // la etiqueta no debe salirse del lienzo ni quedar debajo del panel derecho
-      let tx = x + Math.cos(n.ang) * 14; const tw = ctx.measureText(n.n.l).width, right = (W > 760 ? W - 360 : W) - 6;
-      if (ctx.textAlign === 'left' && tx + tw > right) tx = Math.max(6, right - tw);
-      else if (ctx.textAlign === 'right' && tx - tw < 6) tx = Math.min(right, 6 + tw);
-      else if (ctx.textAlign === 'center') tx = Math.min(right - tw / 2, Math.max(6 + tw / 2, tx));
-      ctx.fillText(n.n.l, tx, y + Math.sin(n.ang) * 14 + (Math.abs(ca) <= .2 ? (Math.sin(n.ang) > 0 ? 8 : -2) : 4));
-    }
+    if (e > .9 && (W > 760 || (lin ? lin.has(n.id) : n.n.layer === 3))) labels.push({n, x, y, on});
+  }
+  // Etiquetas sin solaparse (Fase 3, AUDITORIA.md): con apps reales hay 10+ permisos y datos y los textos
+  // se pisaban. Se colocan por prioridad (lo enfocado, luego capas altas) y se omite la que choca con otra;
+  // las omitidas aparecen al pasar el cursor, porque lo enfocado va primero.
+  const prio = l => (l.n.id === foc ? -2 : lin && lin.has(l.n.id) ? -1 : 0) * 10 + (3 - l.n.n.layer);
+  labels.sort((a, b) => prio(a) - prio(b));
+  const placed = [], right = (W > 760 ? W - 360 : W) - 6;
+  G.hidden = 0;
+  for (const {n, x, y, on} of labels) {
+    const ca = Math.cos(n.ang); ctx.textAlign = ca > .2 ? 'left' : ca < -.2 ? 'right' : 'center';
+    ctx.font = (n.pred ? 'italic ' : '') + (n.n.layer === 3 ? '700 ' : '500 ') + '12px Inter,sans-serif';
+    // la etiqueta no debe salirse del lienzo ni quedar debajo del panel derecho
+    let tx = x + Math.cos(n.ang) * 14; const tw = ctx.measureText(n.n.l).width;
+    if (ctx.textAlign === 'left' && tx + tw > right) tx = Math.max(6, right - tw);
+    else if (ctx.textAlign === 'right' && tx - tw < 6) tx = Math.min(right, 6 + tw);
+    else if (ctx.textAlign === 'center') tx = Math.min(right - tw / 2, Math.max(6 + tw / 2, tx));
+    const ty = y + Math.sin(n.ang) * 14 + (Math.abs(ca) <= .2 ? (Math.sin(n.ang) > 0 ? 8 : -2) : 4);
+    const x0 = ctx.textAlign === 'left' ? tx : ctx.textAlign === 'right' ? tx - tw : tx - tw / 2;
+    const box = [x0 - 2, ty - 11, x0 + tw + 2, ty + 3];
+    const forced = n.id === foc;
+    if (!forced && placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) { G.hidden++; continue; }
+    placed.push(box);
+    ctx.globalAlpha = on ? 1 : .15; ctx.fillStyle = n.pred ? '#ddc4ff' : '#e9ecf5';
+    ctx.fillText(n.n.l, tx, ty);
   }
   ctx.globalAlpha = 1;
 }
@@ -93,10 +110,11 @@ function startAnim() {
 function appPanel() {
   const a = G.app, cnt = L => G.nodes.filter(n => n.n.layer === L && !n.pred).length;
   const why = x => x.step === 1
-    ? (x.latent ? `El código para usarlo ya está dentro de la app. ${x.prob ? `Además, el ${pct(x.prob)} de las apps de su categoría ya lo pide.` : ''}` : `El ${pct(x.prob)} de las apps de su categoría ya lo pide.`)
+    ? `El ${pct(x.prob)} de las apps de su categoría ya lo pide${cur.dataset_synthetic ? ' (datos simulados)' : ''}.${x.latent ? ' Además, la app ya contiene código que usa esa función (sin el permiso, Android la bloquea).' : ''}`
     : `El ${pct(x.prob)} de las apps de su categoría que piden ${esc(pl(x.given))} también piden este.`;
   panel.innerHTML = `<h3>${esc(a.name)}</h3><div class="k">Haz clic en cualquier círculo para ver por qué la app podría saberlo.</div>
-  <h4>Con los permisos que ya tiene</h4><div class="math">${cnt(0)} permisos → ${cnt(1)} datos → ${cnt(2)} inferencias → ${cnt(3)} consecuencias</div>
+  <h4>Con los permisos que ya tiene</h4><div class="math">${cnt(0)} permisos declarados → ${cnt(1)} datos que podría obtener → ${cnt(2)} inferencias posibles → ${cnt(3)} riesgos</div>
+  <div class="k" style="margin-top:6px">Cada nivel es menos seguro que el anterior: los permisos están en el APK; los datos dependen de que se los des; las inferencias requieren procesar datos durante tiempo; los riesgos dependen de lo que haga la empresa.</div>
   <h4>Lo que podría pedirte en próximas actualizaciones</h4>
   ${G.pred.length ? G.pred.map(x => `<div class="item" style="border-left-color:var(--vi)"><b>Actualización ${x.step}: ${esc(pl(x.p))}</b><div class="k">${why(x)} ${(n => n ? `Le permitiría saber ${n} ${n === 1 ? 'cosa nueva' : 'cosas nuevas'} sobre ti.` : '')(unlocks(x.p).length)}</div><button class="lnk" data-go="${x.p}">Ver en el mapa</button></div>`).join('') : (a.insufficient ? `<span class="k">Aún no hay suficientes apps de ${esc(a.category.name.toLowerCase())} en tu base para calcular probabilidades (${a.insufficient.n} de ${a.insufficient.min}).</span>` : '<span class="k">No se esperan nuevos permisos para esta app.</span>')}
   ${G.pred.length && !a.insufficient ? `<p class="note" style="margin-top:14px">${a.base.id === 'demo' ? 'Probabilidades calculadas con datos de demostración.' : `Probabilidades calculadas con tus ${a.base.size} apps.`}</p>` : ''}`;
@@ -106,7 +124,7 @@ function wire() { panel.querySelectorAll('[data-go]').forEach(b => b.onclick = (
 function ancestors(id) { const up = new Set([id]); let ch = true; while (ch) { ch = false; for (const [a, b] of G.edges) if (up.has(b) && !up.has(a)) { up.add(a); ch = true; } } return up; }
 
 function nodePanel(id) {
-  const n = G.idx[id], k = N[id], L = k.layer, tipo = ['Permiso', 'Dato que obtiene', 'Inferencia', 'Consecuencia'][L];
+  const n = G.idx[id], k = N[id], L = k.layer, tipo = ['Hecho · permiso declarado', 'Capacidad técnica · dato que podría obtener', 'Inferencia posible', 'Riesgo · depende de la empresa'][L];
   const regla = L === 0 ? esc(k.api) : `${esc(k.l)} ⇐ ${k.from.map(f => esc(pl(f))).join(k.op === 'and' ? ' <b>∧</b> ' : ' <b>∨</b> ')}<div class="k" style="margin-top:6px">${k.op === 'and' ? 'Se necesitan todas las condiciones a la vez (∧ = "y").' : 'Basta con una de las condiciones (∨ = "o").'}</div>`;
   const chainH = L ? `<h4>${n.pred ? 'Cómo lo deduciría' : 'Cómo lo deduce'}</h4><ol class="chain">${n.chain.map(c => `<li>${esc(pl(c))}</li>`).join('')}</ol>` : '';
   const lnk = arr => arr.map(u => `<button class="lnk" data-go="${u}">${esc(pl(u))}</button>`).join('');
@@ -114,12 +132,13 @@ function nodePanel(id) {
   if (n.pred && L === 0) {
     const x = n.pr, un = unlocks(id), nxt = G.pred.find(y => y.given === id);
     head = `<span class="badge">Predicho · posible actualización ${x.step}</span>`;
-    const why1 = x.latent ? `Es lo que podría pedirte en su próxima actualización. <b>El código para usarlo ya está dentro de la app.</b>${x.prob ? ` Además, el ${pct(x.prob)} de las apps de su categoría ya lo pide.` : ''}`
+    const ld = (cur.permissions.latent_detail || []).find(d => d.id === x.p);
+    const why1 = x.latent ? `Es una estimación: el ${pct(x.prob)} de las apps de su categoría ya lo pide${cur.dataset_synthetic ? ' (datos simulados)' : ''}. Además, la app contiene código que usa esa función${ld ? ` (${ld.n_classes} ${ld.n_classes === 1 ? 'clase' : 'clases'}, p. ej. <code>${esc(ld.classes[0])}</code>)` : ''}; sin el permiso, Android la bloquea.`
       : `Es lo que podría pedirte en su próxima actualización: el ${pct(x.prob)} de las apps de su categoría ya lo pide.`;
     body = `<div>Esta app <b>todavía no</b> te pide este permiso. ${x.step === 1 ? why1 : `Podría llegar en una actualización posterior, después de conseguir <b>${esc(pl(x.given))}</b>: el ${pct(x.prob)} de las apps de su categoría que piden ese permiso también piden este.`}</div>
     <h4>Qué significa</h4><div>${esc(k.d)}</div>
     <h4>Qué podría saber de ti con él</h4><div class="chips">${lnk(un) || '<span class="k">Nada nuevo por sí solo.</span>'}</div>
-    ${nxt ? `<h4>Y después de esa actualización…</h4><div class="item" style="border-left-color:var(--vi)"><b>Actualización 2: ${esc(pl(nxt.p))}</b><div class="k">Si consigue este permiso, la siguiente actualización podría pedir ${esc(pl(nxt.p))}: el ${pct(nxt.prob)} de las apps de su categoría que ya lo tienen también lo piden.</div><button class="lnk" data-go="${nxt.p}">Ver actualización 2</button></div>` : ''}
+    ${nxt ? `<h4>Y después de esa actualización…</h4><div class="item" style="border-left-color:var(--vi)"><b>Actualización 2: ${esc(pl(nxt.p))}</b><div class="k">Si consigue este permiso, la siguiente actualización podría pedir ${esc(pl(nxt.p))}: el ${pct(nxt.prob)} de las apps de su categoría que ya lo tienen también lo piden. Que ocurran las dos cosas es menos probable: ≈ ${pct(nxt.joint || 0)}.</div><button class="lnk" data-go="${nxt.p}">Ver actualización 2</button></div>` : ''}
     ${x.step === 2 ? `<h4>Antes tendría que llegar</h4><div class="chips">${lnk([x.given])}</div>` : ''}`;
   } else if (n.pred) {
     const need = G.pred.filter(x => ancestors(id).has(x.p)).map(x => x.p);
@@ -127,8 +146,16 @@ function nodePanel(id) {
     body = `<div>Hoy la app <b>no puede</b> saber esto. Podría saberlo si en una próxima actualización consigue:</div><div class="chips" style="margin-top:8px">${lnk(need)}</div>
     <h4>Qué significa</h4><div>${esc(k.d)}</div>${chainH}`;
   } else {
-    head = `<div class="k">${tipo} · ${L === 0 ? 'confirmado en el AndroidManifest.xml' : 'la app ya podría saberlo con los permisos que tiene'}</div>`;
-    body = `<h4>Qué significa</h4><div>${esc(k.d)}</div>${chainH}`;
+    const what = [
+      'Está declarado en el AndroidManifest.xml. Declararlo no significa que se lo hayas concedido ni que lo use.',
+      'La app puede obtener este dato si tiene el permiso. Que pueda no prueba que lo haga.',
+      'La app no lee este dato directamente: se podría deducir procesando datos acumulados.',
+      'No depende solo de la app: depende de lo que la empresa haga con los datos. El APK solo muestra que es posible.'][L];
+    head = `<span class="badge lvl${L}">${tipo}</span><div class="k" style="margin-top:6px">${what}</div>`;
+    body = `<h4>Qué significa</h4><div>${esc(k.d)}</div>`
+      + (n.requires ? `<h4>Qué haría falta además</h4><div>${esc(n.requires)}</div>` : '')
+      + (L === 3 ? `<h4>Evidencia en el APK</h4><ul class="evlist">${n.evidence.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
+      + chainH;
   }
   panel.innerHTML = `<button id="pa">← Resumen</button><h3 style="margin-top:14px">${esc(k.l)}</h3>${head}${body}
   <details class="rule"><summary>${L ? 'Ver regla lógica' : 'Ver nombre técnico'}</summary><div class="math">${regla}</div></details>`;

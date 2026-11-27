@@ -48,8 +48,35 @@ Abre <http://localhost:8000> en el navegador. Para detenerla: `Ctrl + C` en la c
    "Qué sabe de ti" y la galaxia "Comparar".
 2. **Sube una APK real**: arrástrala a la zona punteada o usa "Elegir archivo". En "Categoría de la app" puedes
    elegir su categoría o dejar "Detectar automáticamente". El análisis tarda entre 10 s y 1 min.
-3. Con el selector **Comparar contra: Demostración | Mis apps** eliges contra qué grupo se compara.
-   Toda APK que subas queda guardada en "Mis apps".
+3. **O analiza una app de tu celular sin sacar el APK a mano**: ver la sección siguiente.
+4. Con el selector **Comparar contra: Demostración | Mis apps** eliges contra qué grupo se compara.
+   Toda APK que analices queda guardada en "Mis apps".
+
+### Analizar apps de tu celular (un clic)
+
+En el inicio, la sección **"O analiza una app instalada en tu celular"** lista las apps instaladas en el celular
+conectado a la PC (TikTok, WhatsApp, Yape…). Eliges una y se copia, se analiza y se borra sola.
+
+Preparación, **solo la primera vez**:
+
+1. En el celular: **Ajustes → Acerca del teléfono** → toca 7 veces **Número de compilación**. Luego
+   **Ajustes → Opciones de desarrollador** → activa **Depuración USB**.
+2. En la PC: descarga las [platform-tools](https://developer.android.com/tools/releases/platform-tools) de Android y
+   descomprímelas en `C:\platform-tools` (o en `tools\platform-tools` dentro del proyecto, que está en `.gitignore`).
+   El proyecto encuentra `adb` solo; si lo pusiste en otro lugar, indica la ruta antes de arrancar:
+   `$env:QSTA_ADB="D:
+utadb.exe"`.
+3. Conecta el celular por cable, acepta el aviso **"¿Permitir depuración USB?"** y pulsa **Buscar mi celular**.
+
+Sin cable (Android 11+): Opciones de desarrollador → **Depuración inalámbrica** → "Vincular dispositivo con código de
+vinculación", y en la PC `adb pair IP:puerto` (pide el código) y `adb connect IP:puerto`.
+
+- Se analiza el `base.apk` de la app (Manifest y código); los `split_config.*.apk` no hacen falta.
+- El límite es de **1 GB** por APK (`backend/data/config.json` → `max_upload_mb`; reinicia el servidor si lo cambias).
+  Las apps grandes (TikTok, WhatsApp) tardan entre 10 y 20 minutos y usan mucha memoria RAM: TikTok (150 MB)
+  llegó a ocupar unos 7,5 GB. Con APKs cercanos a 1 GB hace falta una PC con 16 GB de RAM o más.
+- **Alternativa sin PC conectada**: en el celular, extrae la app con **ML Manager** (F-Droid) y súbela desde el
+  navegador del celular (ver "Usarla desde el celular").
 
 ### ¿De dónde saco APKs para probar?
 
@@ -169,6 +196,7 @@ visual de la galaxia (`build_galaxy.py`).
 backend/
   main.py              rutas FastAPI + archivos estáticos
   store.py             dataset precalculado y caché por SHA-256
+  device.py            apps del celular por adb
   analysis/            un módulo por paso del pipeline (SPEC 5)
   data/                base de conocimiento, firmas, dataset, galaxia
   scripts/             build_demo_dataset.py, build_dataset.py, build_galaxy.py
@@ -190,6 +218,9 @@ apks/                  APKs de prueba (ignorado por git)
 | GET | `/api/compare?a=&b=` | Jaccard, P∩Q, P\Q, Q\P y resúmenes de las dos apps |
 | DELETE | `/api/mine/{id}` | quita una app de Mis apps (y la recalcula) |
 | GET | `/api/bases` | tamaño de cada base y apps por categoría |
+| GET | `/api/device/status` | ¿hay `adb` y un celular conectado y autorizado? |
+| GET | `/api/device/apps?serial=` | apps instaladas por el usuario en ese celular |
+| POST | `/api/device/analyze` | `{serial, package, job_id, base, category}`: copia el `base.apk` y lo analiza |
 | GET | `/api/categories`, `/api/knowledge`, `/api/demos` | categorías, base de conocimiento, apps de ejemplo (o tus apps) |
 
 Las rutas que comparan aceptan `?base=demo` (por defecto) o `?base=mine`; `POST /api/analyze` lo recibe como campo

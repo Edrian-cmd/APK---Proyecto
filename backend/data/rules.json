@@ -1,39 +1,441 @@
 {
-  "_comment": "Base de conocimiento (capas 1, 2 y 3). Cada nodo es una regla: id ⇐ from[0] op from[1] op ... con op ∈ {or, and}. Sembrada con los nodos del prototipo (SPEC 6). El equipo debe ampliarla a 50–100 reglas y revisar cada 'source'.",
+  "_comment": "Capas 1 a 3 de la base de conocimiento. Capa 1 = dato que la app puede obtener (capacidad técnica). Capa 2 = inferencia posible: 'requires' dice qué más haría falta. Capa 3 = riesgo que depende de lo que haga la empresa: solo se considera si el APK tiene la evidencia de 'needs' (net = permiso INTERNET, trackers = algún rastreador, ads = SDK de publicidad/atribución o identificador publicitario). Fase 2 de la auditoría: se quitaron los saltos de un solo eslabón hacia la capa 3 y las consecuencias 'precio' y 'supl', cuyas fuentes nunca se verificaron.",
   "nodes": [
-    {"id": "gps",  "label": "Coordenadas actuales", "layer": 1, "op": "or", "from": ["LOC"], "desc": "El punto exacto del mapa donde está tu celular ahora mismo.", "source": "https://developer.android.com/develop/sensors-and-location/location"},
-    {"id": "gpsh", "label": "Historial de lugares", "layer": 1, "op": "or", "from": ["LOC_BG"], "desc": "La lista de lugares por los que pasas a lo largo del día, aunque no uses la app.", "source": "https://developer.android.com/develop/sensors-and-location/location/background"},
-    {"id": "cont", "label": "Agenda de contactos", "layer": 1, "op": "or", "from": ["CONTACTS"], "desc": "Los nombres, números y correos de las personas que tienes guardadas.", "source": "https://developer.android.com/reference/android/provider/ContactsContract"},
-    {"id": "foto", "label": "Fotos que tomas", "layer": 1, "op": "or", "from": ["CAMERA"], "desc": "Las imágenes y videos que capturas con la cámara dentro de la app.", "source": "https://developer.android.com/media/camera"},
-    {"id": "gal",  "label": "Galería + ubicación de cada foto", "layer": 1, "op": "or", "from": ["MEDIA"], "desc": "Todas las fotos de tu galería. Muchas guardan el lugar y la hora en que se tomaron (metadatos EXIF).", "source": "https://developer.android.com/training/data-storage/shared/media#location-info-photos"},
-    {"id": "aud",  "label": "Audio del entorno", "layer": 1, "op": "or", "from": ["MIC"], "desc": "Lo que se escucha alrededor de tu celular mientras la app graba.", "source": "https://developer.android.com/reference/android/media/AudioRecord"},
-    {"id": "llam", "label": "Con quién hablas y cuánto", "layer": 1, "op": "or", "from": ["CALLLOG"], "desc": "A qué números llamas, quién te llama, a qué hora y cuánto duran las llamadas.", "source": "https://developer.android.com/reference/android/provider/CallLog.Calls"},
-    {"id": "sms",  "label": "Mensajes y códigos SMS", "layer": 1, "op": "or", "from": ["SMS"], "desc": "El texto de tus SMS, incluidos los avisos del banco y los códigos de verificación.", "source": "https://developer.android.com/reference/android/provider/Telephony.Sms"},
-    {"id": "apps", "label": "Lista de apps instaladas", "layer": 1, "op": "or", "from": ["PKGS"], "desc": "Todas las apps que tienes en el celular: bancos, citas, salud, religión, política…", "source": "https://developer.android.com/training/package-visibility"},
-    {"id": "wifi", "label": "Redes Wi-Fi cercanas", "layer": 1, "op": "or", "from": ["WIFI"], "desc": "Los nombres y direcciones de las redes Wi-Fi que te rodean, que funcionan como una huella del lugar.", "source": "https://developer.android.com/develop/connectivity/wifi/wifi-scan"},
-    {"id": "bt",   "label": "Dispositivos Bluetooth cerca", "layer": 1, "op": "or", "from": ["BT"], "desc": "Audífonos, relojes, autos y otros celulares que están cerca de ti.", "source": "https://developer.android.com/develop/connectivity/bluetooth/bt-permissions"},
-    {"id": "act",  "label": "Pasos y movimiento", "layer": 1, "op": "or", "from": ["SENS"], "desc": "Si estás quieto, caminando, corriendo o en un vehículo, y cuánto te mueves al día.", "source": "https://developer.android.com/develop/sensors-and-location/location/transitions"},
-    {"id": "cue",  "label": "Correos de tus cuentas", "layer": 1, "op": "or", "from": ["ACCOUNTS"], "desc": "Las direcciones de correo de las cuentas configuradas en el celular.", "source": "https://developer.android.com/reference/android/accounts/AccountManager"},
-    {"id": "age",  "label": "Eventos de tu agenda", "layer": 1, "op": "or", "from": ["CAL"], "desc": "Tus citas, reuniones y recordatorios, con su hora y lugar.", "source": "https://developer.android.com/reference/android/provider/CalendarContract"},
-
-    {"id": "casa", "label": "Dónde vives", "layer": 2, "op": "or", "from": ["gpsh", "gal", "wifi"], "desc": "Los lugares donde pasas la noche, la ubicación en tus fotos o la red Wi-Fi de casa delatan tu domicilio.", "source": "Krumm, J. (2007). Inference Attacks on Location Tracks. Pervasive Computing, LNCS 4480."},
-    {"id": "trab", "label": "Dónde trabajas o estudias", "layer": 2, "op": "or", "from": ["gpsh", "age"], "desc": "El lugar donde estás de lunes a viernes de día.", "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs. Pervasive Computing."},
-    {"id": "rut",  "label": "Tu rutina diaria", "layer": 2, "op": "or", "from": ["gpsh", "act", "age"], "desc": "A qué hora sales, cuándo vuelves, cuándo duermes.", "source": "de Montjoye, Y.-A. et al. (2013). Unique in the Crowd: The privacy bounds of human mobility. Scientific Reports 3."},
-    {"id": "circ", "label": "Tu círculo cercano", "layer": 2, "op": "or", "from": ["llam", "cont"], "desc": "Las personas con las que más hablas.", "source": "Eagle, N., Pentland, A. y Lazer, D. (2009). Inferring friendship network structure by using mobile phone data. PNAS 106(36)."},
-    {"id": "sal",  "label": "Indicios de salud", "layer": 2, "op": "or", "from": ["apps", "act"], "desc": "Una app de diabetes o de embarazo instalada, o tu nivel de actividad.", "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone. ACM SIGMOBILE MC2R 18(2)."},
-    {"id": "fin",  "label": "Situación financiera", "layer": 2, "op": "or", "from": ["apps", "sms"], "desc": "Apps de préstamos o SMS de tu banco revelan si tienes deudas.", "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone."},
-    {"id": "cre",  "label": "Religión o postura política", "layer": 2, "op": "or", "from": ["gpsh", "apps"], "desc": "Visitas frecuentes a un templo o a un local partidario, o las apps que usas.", "source": "Kosinski, M., Stillwell, D. y Graepel, T. (2013). Private traits and attributes are predictable from digital records of human behavior. PNAS 110(15)."},
-    {"id": "amor", "label": "Vida sentimental", "layer": 2, "op": "or", "from": ["apps", "llam"], "desc": "Apps de citas o una llamada nocturna diaria al mismo número.", "source": "Seneviratne, S. et al. (2014); Eagle, N. et al. (2009)."},
-    {"id": "iden", "label": "Tu identidad real", "layer": 2, "op": "or", "from": ["cue", "sms"], "desc": "Tu correo y los códigos SMS vinculan el teléfono a tu nombre.", "source": "https://developer.android.com/identity/user-data-ids"},
-    {"id": "cara", "label": "Tu rostro y quienes te rodean", "layer": 2, "op": "or", "from": ["foto", "gal"], "desc": "Las fotos permiten reconocer tu cara y la de otras personas.", "source": "Acquisti, A., Gross, R. y Stutzman, F. (2014). Face Recognition and Privacy in the Age of Augmented Reality. Journal of Privacy and Confidentiality 6(2)."},
-    {"id": "conv", "label": "Con quién convives", "layer": 2, "op": "or", "from": ["bt", "wifi"], "desc": "Los dispositivos que ves cada noche revelan con quién vives.", "source": "Eagle, N. y Pentland, A. (2006). Reality mining: sensing complex social systems. Personal and Ubiquitous Computing 10(4)."},
-
-    {"id": "pub",    "label": "Perfil publicitario detallado", "layer": 3, "op": "or", "from": ["rut", "sal", "fin", "amor", "cre"], "desc": "Anuncios basados en rasgos que nunca declaraste.", "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability."},
-    {"id": "broker", "label": "Venta a intermediarios de datos", "layer": 3, "op": "and", "from": ["iden", "casa"], "desc": "Con nombre y dirección, el perfil puede revenderse.", "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability."},
-    {"id": "precio", "label": "Precios o créditos a tu medida", "layer": 3, "op": "or", "from": ["fin"], "desc": "Ofertas o tasas ajustadas a lo que creen que puedes pagar.", "source": "Consumer Financial Protection Bureau / literatura sobre credit scoring con datos alternativos (a verificar por el equipo)."},
-    {"id": "track",  "label": "Seguimiento fuera del celular", "layer": 3, "op": "and", "from": ["casa", "trab"], "desc": "Sabiendo dónde vives y trabajas, cualquiera puede encontrarte.", "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs."},
-    {"id": "supl",   "label": "Riesgo de suplantación", "layer": 3, "op": "and", "from": ["iden", "circ"], "desc": "Identidad más contactos cercanos: lo que necesita un estafador.", "source": "INCIBE / guías de prevención de suplantación de identidad (a verificar por el equipo)."},
-    {"id": "terc",   "label": "Exposición de personas que no instalaron la app", "layer": 3, "op": "or", "from": ["circ", "cara"], "desc": "Tus contactos y las caras en tus fotos quedan expuestos sin haber aceptado nada (como en el caso Cambridge Analytica).", "source": "Information Commissioner's Office (2018). Investigation into the use of data analytics in political campaigns."},
-    {"id": "psico",  "label": "Mensajes dirigidos a tu perfil psicológico", "layer": 3, "op": "and", "from": ["pub", "cre"], "desc": "Contenido pensado para convencer a alguien exactamente como tú.", "source": "Matz, S. C. et al. (2017). Psychological targeting as an effective approach to digital mass persuasion. PNAS 114(48)."}
+    {
+      "id": "gps",
+      "label": "Coordenadas actuales",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "LOC"
+      ],
+      "desc": "El punto exacto del mapa donde está tu celular ahora mismo.",
+      "source": "https://developer.android.com/develop/sensors-and-location/location"
+    },
+    {
+      "id": "gpsh",
+      "label": "Historial de lugares",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "LOC_BG"
+      ],
+      "desc": "La lista de lugares por los que pasas a lo largo del día, aunque no uses la app.",
+      "source": "https://developer.android.com/develop/sensors-and-location/location/background"
+    },
+    {
+      "id": "cont",
+      "label": "Agenda de contactos",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "CONTACTS"
+      ],
+      "desc": "Los nombres, números y correos de las personas que tienes guardadas.",
+      "source": "https://developer.android.com/reference/android/provider/ContactsContract"
+    },
+    {
+      "id": "foto",
+      "label": "Fotos que tomas",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "CAMERA"
+      ],
+      "desc": "Las imágenes y videos que capturas con la cámara dentro de la app.",
+      "source": "https://developer.android.com/media/camera"
+    },
+    {
+      "id": "gal",
+      "label": "Fotos y videos de tu galería",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "MEDIA"
+      ],
+      "desc": "Las fotos y videos guardados en tu celular (todos o solo los que elijas compartir con la app).",
+      "source": "https://developer.android.com/training/data-storage/shared/media"
+    },
+    {
+      "id": "aud",
+      "label": "Audio del entorno",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "MIC"
+      ],
+      "desc": "Lo que se escucha alrededor de tu celular mientras la app graba.",
+      "source": "https://developer.android.com/reference/android/media/AudioRecord"
+    },
+    {
+      "id": "llam",
+      "label": "Con quién hablas y cuánto",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "CALLLOG"
+      ],
+      "desc": "A qué números llamas, quién te llama, a qué hora y cuánto duran las llamadas.",
+      "source": "https://developer.android.com/reference/android/provider/CallLog.Calls"
+    },
+    {
+      "id": "sms",
+      "label": "Mensajes y códigos SMS",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "SMS"
+      ],
+      "desc": "El texto de tus SMS, incluidos los avisos del banco y los códigos de verificación.",
+      "source": "https://developer.android.com/reference/android/provider/Telephony.Sms"
+    },
+    {
+      "id": "apps",
+      "label": "Lista de apps instaladas",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "PKGS"
+      ],
+      "desc": "Todas las apps que tienes en el celular: bancos, citas, salud, religión, política…",
+      "source": "https://developer.android.com/training/package-visibility"
+    },
+    {
+      "id": "wifi",
+      "label": "Redes Wi-Fi cercanas",
+      "layer": 1,
+      "op": "and",
+      "from": [
+        "WIFI",
+        "LOC"
+      ],
+      "desc": "Los nombres de las redes Wi-Fi que te rodean, que funcionan como huella del lugar. Android solo los entrega si la app tiene además tu ubicación precisa (desde Android 10).",
+      "source": "https://developer.android.com/develop/connectivity/wifi/wifi-scan"
+    },
+    {
+      "id": "bt",
+      "label": "Dispositivos Bluetooth cerca",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "BT"
+      ],
+      "desc": "Audífonos, relojes, autos y otros celulares que están cerca de ti.",
+      "source": "https://developer.android.com/develop/connectivity/bluetooth/bt-permissions"
+    },
+    {
+      "id": "act",
+      "label": "Pasos y movimiento",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "SENS"
+      ],
+      "desc": "Si estás quieto, caminando, corriendo o en un vehículo, y cuánto te mueves al día.",
+      "source": "https://developer.android.com/develop/sensors-and-location/location/transitions"
+    },
+    {
+      "id": "cue",
+      "label": "Correos de tus cuentas",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "ACCOUNTS"
+      ],
+      "desc": "Las cuentas que elijas compartir con la app o las que ella misma creó (desde Android 8 no ve las demás).",
+      "source": "https://developer.android.com/reference/android/accounts/AccountManager"
+    },
+    {
+      "id": "age",
+      "label": "Eventos de tu agenda",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "CAL"
+      ],
+      "desc": "Tus citas, reuniones y recordatorios, con su hora y lugar.",
+      "source": "https://developer.android.com/reference/android/provider/CalendarContract"
+    },
+    {
+      "id": "zona",
+      "label": "Zona aproximada",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "LOC_COARSE"
+      ],
+      "desc": "El barrio o distrito donde está tu celular, con unos 3 km de precisión.",
+      "source": "https://developer.android.com/develop/sensors-and-location/location/permissions#approximate"
+    },
+    {
+      "id": "adid",
+      "label": "Tu identificador publicitario",
+      "layer": 1,
+      "op": "or",
+      "from": [
+        "ADID"
+      ],
+      "desc": "Un código único de tu celular que comparten las apps y redes de anuncios para reconocerte entre ellas.",
+      "source": "https://support.google.com/googleplay/android-developer/answer/6048248"
+    },
+    {
+      "id": "galgeo",
+      "label": "Lugares de tus fotos",
+      "layer": 1,
+      "op": "and",
+      "from": [
+        "MEDIA",
+        "MEDIA_LOC"
+      ],
+      "desc": "La ubicación guardada en las fotos de tu galería (metadatos EXIF). Android la oculta si la app no tiene también el permiso de ubicación de fotos.",
+      "source": "https://developer.android.com/training/data-storage/shared/media#location-info-photos"
+    },
+    {
+      "id": "casa",
+      "label": "Dónde vives",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "gpsh",
+        "galgeo",
+        "gps"
+      ],
+      "desc": "El lugar donde pasas las noches se repite en tus ubicaciones y en tus fotos: con suficientes datos se puede deducir tu domicilio.",
+      "source": "Krumm, J. (2007). Inference Attacks on Location Tracks. Pervasive Computing, LNCS 4480.",
+      "requires": "Que la app registre tu ubicación varias veces, sobre todo de noche, o que lea fotos tomadas en casa, y que alguien procese esos datos."
+    },
+    {
+      "id": "trab",
+      "label": "Dónde trabajas o estudias",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "gpsh"
+      ],
+      "desc": "El lugar donde estás de lunes a viernes de día.",
+      "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs. Pervasive Computing.",
+      "requires": "Ubicación en segundo plano durante días laborables: la app tiene que seguirte aunque no la uses."
+    },
+    {
+      "id": "rut",
+      "label": "Tu rutina diaria",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "gpsh",
+        "act",
+        "age"
+      ],
+      "desc": "A qué hora sales, cuándo vuelves, cuándo duermes.",
+      "source": "de Montjoye, Y.-A. et al. (2013). Unique in the Crowd: The privacy bounds of human mobility. Scientific Reports 3.",
+      "requires": "Datos acumulados durante días (ubicación, movimiento o agenda)."
+    },
+    {
+      "id": "circ",
+      "label": "Tu círculo cercano",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "llam",
+        "sms"
+      ],
+      "desc": "Las personas con las que más hablas o te escribes.",
+      "source": "Eagle, N., Pentland, A. y Lazer, D. (2009). Inferring friendship network structure by using mobile phone data. PNAS 106(36).",
+      "requires": "Contar cuántas llamadas o mensajes intercambias con cada persona."
+    },
+    {
+      "id": "sal",
+      "label": "Indicios de salud",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "apps"
+      ],
+      "desc": "Una app de diabetes, de embarazo o de salud mental instalada en tu celular.",
+      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone. ACM SIGMOBILE MC2R 18(2).",
+      "requires": "Interpretar qué apps tienes instaladas (por ejemplo, de diabetes o de embarazo)."
+    },
+    {
+      "id": "fin",
+      "label": "Situación financiera",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "apps",
+        "sms"
+      ],
+      "desc": "Apps de préstamos o SMS de tu banco revelan si tienes deudas.",
+      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone.",
+      "requires": "Interpretar tus apps de préstamos o bancos, o los SMS de tu banco."
+    },
+    {
+      "id": "cre",
+      "label": "Religión o postura política",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "gpsh",
+        "apps"
+      ],
+      "desc": "Visitas frecuentes a un templo o a un local partidario, o las apps que usas.",
+      "source": "Kosinski, M., Stillwell, D. y Graepel, T. (2013). Private traits and attributes are predictable from digital records of human behavior. PNAS 110(15).",
+      "requires": "Visitas repetidas a un templo o un local partidario (ubicación en segundo plano), o las apps que usas."
+    },
+    {
+      "id": "amor",
+      "label": "Vida sentimental",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "apps"
+      ],
+      "desc": "Las apps de citas instaladas en tu celular.",
+      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone. ACM SIGMOBILE MC2R 18(2).",
+      "requires": "Interpretar las apps de citas que tienes instaladas."
+    },
+    {
+      "id": "iden",
+      "label": "Tu identidad real",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "cue",
+        "sms"
+      ],
+      "desc": "Tu correo y los códigos SMS vinculan el teléfono a tu nombre.",
+      "source": "https://developer.android.com/identity/user-data-ids",
+      "requires": "Cruzar el correo de tu cuenta o los SMS con otros registros."
+    },
+    {
+      "id": "xapp",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "adid"
+      ],
+      "requires": "Que la app comparta el identificador con redes de anuncios o de atribución (lo hacen los SDK de publicidad).",
+      "label": "Tu actividad en otras apps",
+      "desc": "Con el identificador publicitario, las redes de anuncios pueden unir lo que haces en esta app con lo que haces en otras que también lo usan.",
+      "source": "Binns, R. et al. (2018). Third Party Tracking in the Mobile Ecosystem. Proceedings of the 10th ACM Conference on Web Science."
+    },
+    {
+      "id": "cara",
+      "label": "Tu rostro y quienes te rodean",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "foto",
+        "gal"
+      ],
+      "desc": "Las fotos permiten reconocer tu cara y la de otras personas.",
+      "source": "Acquisti, A., Gross, R. y Stutzman, F. (2014). Face Recognition and Privacy in the Age of Augmented Reality. Journal of Privacy and Confidentiality 6(2).",
+      "requires": "Aplicar reconocimiento facial a tus fotos."
+    },
+    {
+      "id": "conv",
+      "label": "Con quién convives",
+      "layer": 2,
+      "op": "and",
+      "from": [
+        "bt",
+        "gpsh"
+      ],
+      "desc": "Los mismos dispositivos que aparecen cada noche donde duermes revelan con quién vives.",
+      "source": "Eagle, N. y Pentland, A. (2006). Reality mining: sensing complex social systems. Personal and Ubiquitous Computing 10(4).",
+      "requires": "Registrar cada noche, en el mismo lugar, qué dispositivos Bluetooth hay cerca: necesita Bluetooth Y ubicación en segundo plano."
+    },
+    {
+      "id": "pub",
+      "label": "Perfil publicitario detallado",
+      "layer": 3,
+      "op": "or",
+      "from": [
+        "sal",
+        "fin",
+        "amor",
+        "cre",
+        "xapp"
+      ],
+      "desc": "Anuncios basados en rasgos que nunca declaraste.",
+      "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability.",
+      "needs": [
+        "ads"
+      ],
+      "needs_text": [
+        "La app incluye un SDK de publicidad o de atribución de anuncios, o lee el identificador publicitario."
+      ]
+    },
+    {
+      "id": "broker",
+      "label": "Venta a intermediarios de datos",
+      "layer": 3,
+      "op": "and",
+      "from": [
+        "iden",
+        "casa"
+      ],
+      "desc": "Con nombre y dirección, el perfil puede revenderse.",
+      "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability.",
+      "needs": [
+        "trackers"
+      ],
+      "needs_text": [
+        "La app incluye librerías de otras empresas que reciben datos (rastreadores)."
+      ]
+    },
+    {
+      "id": "track",
+      "label": "Seguimiento fuera del celular",
+      "layer": 3,
+      "op": "and",
+      "from": [
+        "casa",
+        "trab"
+      ],
+      "desc": "Sabiendo dónde vives y dónde trabajas, quien tenga esos datos podría encontrarte.",
+      "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs.",
+      "needs": [
+        "net"
+      ],
+      "needs_text": [
+        "La app puede conectarse a internet (permiso INTERNET)."
+      ]
+    },
+    {
+      "id": "terc",
+      "label": "Datos de personas que no instalaron la app",
+      "layer": 3,
+      "op": "or",
+      "from": [
+        "cont",
+        "llam"
+      ],
+      "desc": "Los nombres y números de tus contactos, o con quién hablas, quedan al alcance de la app sin que esas personas hayan aceptado nada.",
+      "source": "Information Commissioner's Office (2018). Investigation into the use of data analytics in political campaigns.",
+      "needs": [
+        "net"
+      ],
+      "needs_text": [
+        "La app puede conectarse a internet (permiso INTERNET)."
+      ]
+    },
+    {
+      "id": "psico",
+      "label": "Mensajes dirigidos a tu perfil psicológico",
+      "layer": 3,
+      "op": "and",
+      "from": [
+        "pub",
+        "cre"
+      ],
+      "desc": "Contenido pensado para convencer a alguien exactamente como tú.",
+      "source": "Matz, S. C. et al. (2017). Psychological targeting as an effective approach to digital mass persuasion. PNAS 114(48).",
+      "needs": [
+        "ads"
+      ],
+      "needs_text": [
+        "La app incluye un SDK de publicidad o de atribución de anuncios, o lee el identificador publicitario."
+      ]
+    }
   ]
 }

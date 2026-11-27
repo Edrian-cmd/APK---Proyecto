@@ -31,6 +31,7 @@ async function init() {
 async function refreshBase() {
   const [b, gal, list] = await Promise.all([API.bases(), API.galaxy(), API.demos()]);
   BASES = b;
+  if (b.max_upload_text) $('maxSize').textContent = b.max_upload_text;
   setGalaxy(gal);
   renderSwitches();
   renderHomeList(list);
@@ -96,10 +97,13 @@ drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) u
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => e.preventDefault());
 
-function resetHome() { $('drop').hidden = false; $('prog').hidden = true; $('err').hidden = true; busy = false; }
+function resetHome() {
+  $('drop').hidden = false; $('phone').hidden = false; $('prog').hidden = true; $('err').hidden = true; busy = false;
+  if (phoneApps) renderPhoneApps(); else if (phoneSerial) scanPhone();
+}
 function showError(code, msg, sub) {
-  $('drop').hidden = true; $('prog').hidden = true; $('err').hidden = false;
-  $('errMsg').textContent = msg || {invalid_apk: 'Ese archivo no es un APK válido', too_large: 'El archivo pesa más de 200 MB'}[code] || 'No pudimos analizar esta app (puede estar protegida u ofuscada)';
+  $('drop').hidden = true; $('phone').hidden = true; $('prog').hidden = true; $('err').hidden = false;
+  $('errMsg').textContent = msg || {invalid_apk: 'Ese archivo no es un APK válido', too_large: `El archivo pesa más de ${BASES.max_upload_text || '1 GB'}`}[code] || 'No pudimos analizar esta app (puede estar protegida u ofuscada)';
   $('errSub').textContent = sub || ERR_SUB[code] || '';
   busy = false;
 }
@@ -114,28 +118,86 @@ function setProgress(step, label) {
 async function upload(file) {
   if (busy) return;
   if (!/\.apk$/i.test(file.name)) return showError('invalid_apk');
-  if (file.size > 200 * 1024 * 1024) return showError('too_large');
+  if (file.size > (BASES.max_upload_mb || 1024) * 1024 * 1024) return showError('too_large');
+  runJob(job => API.analyze(file, job), 1);
+}
+
+// Corre un análisis con barra de progreso: lo usan la subida de archivos y las apps del celular.
+async function runJob(start, firstStep, firstLabel) {
   busy = true;
-  $('drop').hidden = true; $('err').hidden = true; $('prog').hidden = false; setProgress(1);
+  $('drop').hidden = true; $('phone').hidden = true; $('err').hidden = true; $('prog').hidden = false;
+  setProgress(firstStep, firstLabel);
   const job = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).replace(/-/g, '');
   let last = 1;
   const poll = setInterval(async () => {
-    try { const p = await API.progress(job); if (p.step && p.step >= last) { last = p.step; setProgress(p.step, p.label); } } catch (e) { /* se reintenta */ }
+    try { const p = await API.progress(job); if (p.step && p.step >= last && !(p.step === 1 && firstLabel && !p.label)) { last = p.step; setProgress(p.step, p.label); } } catch (e) { /* se reintenta */ }
   }, 500);
   try {
-    const R = await API.analyze(file, job);
+    const R = await start(job);
     clearInterval(poll);
     setProgress(6);
     busy = false;
     await refreshBase();   // la app se agregó a «Mis apps»: cambian los tamaños y, en esa base, la galaxia
     openApp(R);
     resetHome();
+    phoneApps = null;      // la lista del celular se vuelve a pedir: ahora esa app figura como analizada
   } catch (err) {
     clearInterval(poll);
     if (!err.code) console.error(err);   // los errores esperados (APK inválido, muy grande…) solo se muestran en la tarjeta
-    showError(err.code, null, null);
+    showError(err.code, DEV_SUB[err.code] ? err.message : null, DEV_SUB[err.code] || null);
   }
 }
+
+// ================= Apps del celular (adb) =================
+const DEV_SUB = {
+  no_adb: 'Descarga las platform-tools de Android y descomprímelas en C:\platform-tools (ver «Cómo conectar el celular»).',
+  no_device: 'Conéctalo por cable con la depuración USB activada y vuelve a intentarlo.',
+  unauthorized: 'Desbloquea el celular y acepta el aviso «¿Permitir depuración USB?».',
+  not_installed: 'Vuelve a buscar el celular para actualizar la lista.',
+  no_base_apk: 'Esta app no se puede copiar desde el celular.',
+  pull_failed: 'Revisa el cable y vuelve a intentarlo.',
+  adb_timeout: 'Revisa la conexión del celular y vuelve a intentarlo.',
+  adb_failed: 'Desconecta y vuelve a conectar el celular.',
+};
+let phoneSerial = null, phoneApps = null;
+function phoneState(text, cls) { const el = $('phoneSt'); el.textContent = text; el.className = 'phone-st' + (cls ? ' ' + cls : ''); }
+async function scanPhone() {
+  $('phoneScan').disabled = true; phoneState('Buscando…');
+  try {
+    const st = await API.deviceStatus();
+    $('phoneBody').hidden = true;
+    if (!st.adb) { phoneState('No se encontró adb en esta PC.', 'bad'); $('phoneHelp').open = true; return; }
+    if (!st.ready) {
+      const unauth = st.devices.some(d => d.state === 'unauthorized');
+      phoneState(unauth ? 'Acepta en el celular el aviso «¿Permitir depuración USB?» y vuelve a buscar.'
+        : 'No hay ningún celular conectado.', 'bad');
+      $('phoneHelp').open = !unauth; return;
+    }
+    phoneSerial = st.ready.serial;
+    phoneState('Cargando apps de ' + st.ready.model + '…');
+    phoneApps = await API.deviceApps(phoneSerial);
+    phoneState(`${st.ready.model} · ${phoneApps.length} apps instaladas`, 'ok');
+    $('phoneHelp').open = false; $('phoneBody').hidden = false; $('phoneScan').textContent = 'Actualizar';
+    renderPhoneApps();
+  } catch (err) {
+    console.error(err); phoneState(err.message || 'No se pudo hablar con el celular.', 'bad');
+  } finally { $('phoneScan').disabled = false; }
+}
+function renderPhoneApps() {
+  const q = $('phoneQ').value.trim().toLowerCase();
+  const list = (phoneApps || []).filter(a => !q || a.label.toLowerCase().includes(q) || a.package.toLowerCase().includes(q));
+  $('phoneList').innerHTML = list.length ? list.map(a =>
+    `<button role="listitem" data-pkg="${esc(a.package)}"${a.id ? ` data-id="${esc(a.id)}"` : ''}>${esc(a.label)}<small>${esc(a.package)}</small>${a.analyzed ? '<em>Ya está en Mis apps · volver a analizar</em>' : ''}</button>`).join('')
+    : '<div class="empty">Ninguna app coincide con la búsqueda.</div>';
+}
+$('phoneScan').onclick = () => { if (!busy) scanPhone(); };
+$('phoneQ').oninput = renderPhoneApps;
+$('phoneList').onclick = e => {
+  const b = e.target.closest('button[data-pkg]');
+  if (!b || busy || !phoneSerial) return;
+  const pkg = b.dataset.pkg;
+  runJob(job => API.deviceAnalyze(phoneSerial, pkg, job), 1, 'Copiando la app desde tu celular…');
+};
 
 // ================= Navegación =================
 function setCurrent(R) { cur = R; G = null; cmp = null; selNode = null; galaxyForCurrent(); }

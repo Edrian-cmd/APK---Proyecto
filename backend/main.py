@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import os
+import shutil
 import tempfile
 import threading
 import time
@@ -21,11 +22,12 @@ from fastapi.staticfiles import StaticFiles
 
 from .analysis import knowledge as kb
 from .analysis.category_hint import suggest as suggest_category_for
-from .analysis.loader import ERRORS, FACTS_VERSION, STEPS, ApkError, analyze_apk, sha256_file
+from .analysis.loader import ERRORS, FACTS_VERSION, STEPS, ApkError, analyze_apk, sha256_file, size_limit_text
 from .analysis.prediction import predict
 from .analysis.report import assemble, summary_counts
 from .analysis.sets import difference, intersection, jaccard, ordered
 from .analysis.similarity import features
+from . import device
 from .store import Bases
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -82,7 +84,8 @@ def knowledge():
 
 @app.get("/api/bases")
 def bases_info():
-    return {"demo": bases.demo.info(), "mine": bases.mine.info()}
+    return {"demo": bases.demo.info(), "mine": bases.mine.info(),
+            "max_upload_mb": kb.config()["max_upload_mb"], "max_upload_text": size_limit_text()}
 
 
 @app.get("/api/galaxy")
@@ -164,7 +167,7 @@ def compare(a: str, b: str, base: str = BASE_Q):
         f, cat, _ = _resolve(app_id)
         if not cat:
             cat, _ = suggest_category_for(f, bases.suggestion_store().apps)
-        counts = summary_counts(f, s.stats.get(cat, {}))
+        counts = summary_counts(f, s.stats.get(cat, {}), s.synthetic)
         c = kb.category_by_id(cat)
         out[key] = {"id": f["id"], "name": f["name"], "cat": cat, "cat_name": c["name"] if c else "", **counts}
         facts[key] = f
@@ -205,28 +208,10 @@ def _add_to_mine(facts: dict, category: str | None) -> None:
         bases.mine.upsert(facts, cat, suggested=True)
 
 
-@app.post("/api/analyze")
-def analyze(file: UploadFile = File(...), job_id: str = Form(default=""), base: str = Form(default="demo"),
-            category: str = Form(default="")):
-    job_id = job_id or uuid.uuid4().hex
-    base = base if base in ("demo", "mine") else "demo"
-    category = category if kb.category_by_id(category) else None   # vacío = detectar automáticamente
-    _set_job(job_id, step=1, label=STEPS[0])
-    filename = os.path.basename(file.filename or "app.apk")
-    if not filename.lower().endswith(".apk"):
-        _set_job(job_id, done=True, error="invalid_apk")
-        return _err(400, "invalid_apk")
-    max_bytes = kb.config()["max_upload_mb"] * 1024 * 1024
-    fd, tmp = tempfile.mkstemp(suffix=".apk", prefix="qsta_")
+def _analyze_file(tmp: str, filename: str, job_id: str, base: str, category: str | None):
+    """Analiza un APK ya guardado en tmp (subido o copiado del celular) y lo agrega a Mi base.
+    Devuelve el AnalysisResult o una respuesta de error. Quien llama borra tmp."""
     try:
-        size = 0
-        with os.fdopen(fd, "wb") as out:
-            while chunk := file.file.read(1 << 20):
-                size += len(chunk)
-                if size > max_bytes:
-                    _set_job(job_id, done=True, error="too_large")
-                    return _err(413, "too_large")
-                out.write(chunk)
         sha = sha256_file(tmp)
         cached = bases.cached(sha)
         if cached and cached["base"].get("facts_version", 1) >= FACTS_VERSION:
@@ -247,11 +232,97 @@ def analyze(file: UploadFile = File(...), job_id: str = Form(default=""), base: 
         log.exception("fallo inesperado")
         _set_job(job_id, done=True, error="analysis_failed")
         return _err(500, "analysis_failed")
+
+
+def _form_opts(job_id: str, base: str, category: str | None):
+    job_id = job_id or uuid.uuid4().hex
+    base = base if base in ("demo", "mine") else "demo"
+    category = category if kb.category_by_id(category or "") else None   # vacío = detectar automáticamente
+    return job_id, base, category
+
+
+@app.post("/api/analyze")
+def analyze(file: UploadFile = File(...), job_id: str = Form(default=""), base: str = Form(default="demo"),
+            category: str = Form(default="")):
+    job_id, base, category = _form_opts(job_id, base, category)
+    _set_job(job_id, step=1, label=STEPS[0])
+    filename = os.path.basename(file.filename or "app.apk")
+    if not filename.lower().endswith(".apk"):
+        _set_job(job_id, done=True, error="invalid_apk")
+        return _err(400, "invalid_apk")
+    max_bytes = kb.config()["max_upload_mb"] * 1024 * 1024
+    fd, tmp = tempfile.mkstemp(suffix=".apk", prefix="qsta_")
+    try:
+        size = 0
+        with os.fdopen(fd, "wb") as out:
+            while chunk := file.file.read(1 << 20):
+                size += len(chunk)
+                if size > max_bytes:
+                    _set_job(job_id, done=True, error="too_large")
+                    return _err(413, "too_large")
+                out.write(chunk)
+        return _analyze_file(tmp, filename, job_id, base, category)
     finally:
         try:
             os.remove(tmp)  # nunca se guarda el APK subido
         except OSError:
             pass
+
+
+# ------------------------------------------------------------------ apps del celular (adb)
+def _device_err(e: device.DeviceError):
+    return _err(e.status, e.code, e.message)
+
+
+@app.get("/api/device/status")
+def device_status():
+    """¿Hay adb en la PC y un celular conectado y autorizado?"""
+    try:
+        return device.status()
+    except device.DeviceError as e:
+        return _device_err(e)
+
+
+@app.get("/api/device/apps")
+def device_apps(serial: str):
+    """Apps instaladas por el usuario en el celular, con su nombre y si ya están en Mis apps."""
+    try:
+        pkgs = device.list_packages(serial)
+    except device.DeviceError as e:
+        return _device_err(e)
+    mine = {}
+    for a in bases.mine.apps:
+        if a.get("package"):
+            mine[a["package"]] = a
+    out = []
+    for p in pkgs:
+        a = mine.get(p)
+        out.append({"package": p, "label": a["name"] if a else device.guess_label(p),
+                    "analyzed": bool(a), "id": a["id"] if a else None, "version": a.get("version") if a else None})
+    out.sort(key=lambda x: (not x["analyzed"], x["label"].lower()))
+    return out
+
+
+@app.post("/api/device/analyze")
+def device_analyze(body: dict = Body(...)):
+    """Copia el base.apk de la app desde el celular, lo analiza igual que uno subido y lo borra."""
+    job_id, base, category = _form_opts(str(body.get("job_id") or ""), str(body.get("base") or ""),
+                                        str(body.get("category") or ""))
+    serial, package = str(body.get("serial") or ""), str(body.get("package") or "")
+    _set_job(job_id, step=1, label="Copiando la app desde tu celular…")
+    tmpdir = tempfile.mkdtemp(prefix="qsta_dev_")
+    try:
+        try:
+            path = device.pull_base(serial, package, Path(tmpdir) / "base.apk")
+        except device.DeviceError as e:
+            _set_job(job_id, done=True, error=e.code)
+            return _device_err(e)
+        if path.stat().st_size > kb.config()["max_upload_mb"] * 1024 * 1024:
+            _set_job(job_id, done=True, error="too_large")
+            return _err(413, "too_large")
+        return _analyze_file(str(path), package + ".apk", job_id, base, category)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)   # nunca se guarda el APK copiado
 
 
 # ------------------------------------------------------------------ frontend
