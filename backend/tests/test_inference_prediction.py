@@ -11,8 +11,19 @@ def test_broker_necesita_identidad_y_casa():
 
 
 def test_regla_or_basta_una_premisa():
-    assert "casa" in closure(["WIFI"])
-    assert "conv" in closure(["WIFI"])
+    assert "casa" in closure(["LOC_BG"])          # gpsh → casa
+    assert "circ" in closure(["CONTACTS"])        # cont → circ
+
+
+def test_wifi_cercano_requiere_ubicacion_precisa():
+    """Android 10+: los resultados del escaneo Wi-Fi exigen ACCESS_FINE_LOCATION (auditoría B2)."""
+    assert "wifi" not in closure(["WIFI"]) and "casa" not in closure(["WIFI"])
+    assert {"wifi", "casa"} <= closure(["WIFI", "LOC"])
+
+
+def test_ubicacion_de_fotos_requiere_media_location():
+    assert "galgeo" not in closure(["MEDIA"]) and "casa" not in closure(["MEDIA"])
+    assert {"galgeo", "casa"} <= closure(["MEDIA", "MEDIA_LOC"])
 
 
 def test_psico_encadena_dos_niveles():
@@ -78,7 +89,15 @@ def test_umbral_q1():
     assert predict([], s, params={"q1_min_prob": 0.2, "q2_min_prob": 0.25, "q2_min_support": 10}, universe=U) == []
 
 
-def test_permiso_latente_pasa_a_ser_q1():
-    s = build_stats(mini_dataset(), U)["x"]
-    out = predict([], s, latent=["D"], params={"q1_min_prob": 0.2, "q2_min_prob": 0.25, "q2_min_support": 1}, universe=U)
-    assert out[0]["perm"] == "D" and out[0]["latent"] is True
+def test_latente_desempata_entre_candidatos_que_superan_el_umbral():
+    s = build_stats(mini_dataset(), U)["x"]       # P(A)=0.6, P(C)=0.4
+    out = predict([], s, latent=["C"], params={"q1_min_prob": 0.2, "q2_min_prob": 0.25, "q2_min_support": 1}, universe=U)
+    assert out[0]["perm"] == "C" and out[0]["latent"] is True and out[0]["prob"] == 0.4
+
+
+def test_latente_sin_respaldo_estadistico_no_se_predice():
+    """Auditoría E2: TikTok mostraba 'SMS' como predicción con probabilidad 0 %."""
+    s = build_stats(mini_dataset(), U)["x"]       # P(D)=0
+    out = predict(["A", "B", "C"], s, latent=["D"], params={"q1_min_prob": 0.2, "q2_min_prob": 0.25, "q2_min_support": 1}, universe=U)
+    assert out == []
+    assert predict([], {"n": 0}, latent=["D"], universe=U) == []

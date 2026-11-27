@@ -93,7 +93,7 @@ function startAnim() {
 function appPanel() {
   const a = G.app, cnt = L => G.nodes.filter(n => n.n.layer === L && !n.pred).length;
   const why = x => x.step === 1
-    ? (x.latent ? `El código para usarlo ya está dentro de la app. ${x.prob ? `Además, el ${pct(x.prob)} de las apps de su categoría ya lo pide.` : ''}` : `El ${pct(x.prob)} de las apps de su categoría ya lo pide.`)
+    ? `El ${pct(x.prob)} de las apps de su categoría ya lo pide${cur.dataset_synthetic ? ' (datos simulados)' : ''}.${x.latent ? ' Además, la app ya contiene código que usa esa función (sin el permiso, Android la bloquea).' : ''}`
     : `El ${pct(x.prob)} de las apps de su categoría que piden ${esc(pl(x.given))} también piden este.`;
   panel.innerHTML = `<h3>${esc(a.name)}</h3><div class="k">Haz clic en cualquier círculo para ver por qué la app podría saberlo.</div>
   <h4>Con los permisos que ya tiene</h4><div class="math">${cnt(0)} permisos → ${cnt(1)} datos → ${cnt(2)} inferencias → ${cnt(3)} consecuencias</div>
@@ -114,7 +114,8 @@ function nodePanel(id) {
   if (n.pred && L === 0) {
     const x = n.pr, un = unlocks(id), nxt = G.pred.find(y => y.given === id);
     head = `<span class="badge">Predicho · posible actualización ${x.step}</span>`;
-    const why1 = x.latent ? `Es lo que podría pedirte en su próxima actualización. <b>El código para usarlo ya está dentro de la app.</b>${x.prob ? ` Además, el ${pct(x.prob)} de las apps de su categoría ya lo pide.` : ''}`
+    const ld = (cur.permissions.latent_detail || []).find(d => d.id === x.p);
+    const why1 = x.latent ? `Es una estimación: el ${pct(x.prob)} de las apps de su categoría ya lo pide${cur.dataset_synthetic ? ' (datos simulados)' : ''}. Además, la app contiene código que usa esa función${ld ? ` (${ld.n_classes} ${ld.n_classes === 1 ? 'clase' : 'clases'}, p. ej. <code>${esc(ld.classes[0])}</code>)` : ''}; sin el permiso, Android la bloquea.`
       : `Es lo que podría pedirte en su próxima actualización: el ${pct(x.prob)} de las apps de su categoría ya lo pide.`;
     body = `<div>Esta app <b>todavía no</b> te pide este permiso. ${x.step === 1 ? why1 : `Podría llegar en una actualización posterior, después de conseguir <b>${esc(pl(x.given))}</b>: el ${pct(x.prob)} de las apps de su categoría que piden ese permiso también piden este.`}</div>
     <h4>Qué significa</h4><div>${esc(k.d)}</div>

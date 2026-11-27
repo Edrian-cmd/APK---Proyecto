@@ -122,6 +122,31 @@ def class_closure_filter(g: CallGraph, start_methods: set[int], max_nodes: int) 
     return ok
 
 
+def simple_path(chain: list[int], path: list[int]) -> list[int]:
+    """Une la cadena hacia los llamadores (fuente → … → inicio) con el camino BFS (inicio → … → sumidero)
+    sin repetir vértices: si el BFS vuelve a pasar por un método de la cadena, se toma el atajo.
+    (Corrige caminos como A5q → onCreate → A5q que aparecían en WhatsApp, AUDITORIA.md E4.)"""
+    full = list(chain) + list(path[1:])
+    changed = True
+    while changed:
+        changed = False
+        seen: dict[int, int] = {}
+        for i, v in enumerate(full):
+            if v in seen:
+                full = full[:seen[v]] + full[i:]
+                changed = True
+                break
+            seen[v] = i
+    return full
+
+
+def coverage(g: CallGraph) -> dict:
+    """Cuánto pudo ver el análisis: llamadas a fuentes de datos y a sumideros reconocidos."""
+    net = sum(1 for v in g.sinks.values() if v == "internet")
+    return {"source_methods": len(g.source_calls), "network_sinks": net,
+            "tracker_sinks": len(g.sinks) - net, "methods": len(g.names)}
+
+
 def find_leaks(g: CallGraph, max_depth: int = 12, caller_levels: int = 2, max_warshall_nodes: int = 600,
                display: dict[str, str] | None = None, data_labels: dict[str, str] | None = None) -> list[dict]:
     rev = g.reverse()
@@ -153,7 +178,8 @@ def find_leaks(g: CallGraph, max_depth: int = 12, caller_levels: int = 2, max_wa
             key = (perm, sink_label)
             if key in leaks:
                 continue
-            names = [api] + [g.names[m] for m in chain] + [g.names[m] for m in path[1:]]
+            full = simple_path(chain, path)
+            names = [api] + [g.names[m] for m in full]
             leaks[key] = {
                 "data": perm,
                 "data_label": (data_labels or {}).get(perm, perm),

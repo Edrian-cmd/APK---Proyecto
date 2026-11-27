@@ -1,21 +1,141 @@
 {
-  "_comment": "Firmas de rastreadores: prefijos de paquete Java. Los 7 primeros vienen de SPEC 5.4 y del prototipo. El resto sigue el mismo criterio que las firmas públicas de Exodus Privacy (https://reports.exodus-privacy.eu.org/trackers/). Revisar su licencia y citarla si se importan más.",
+  "_comment": "Firmas de rastreadores: prefijos de paquete Java. Los 7 primeros vienen de SPEC 5.4 y del prototipo. El resto sigue el mismo criterio que las firmas públicas de Exodus Privacy (https://reports.exodus-privacy.eu.org/trackers/). Revisar su licencia y citarla si se importan más. 'exclude': subpaquetes que no prueban la presencia del rastreador.",
   "trackers": [
-    {"name": "Google AdMob", "type": "Publicidad", "prefixes": ["com.google.android.gms.ads", "com.google.ads"], "desc": "Muestra anuncios y comparte un identificador de tu equipo con anunciantes."},
-    {"name": "Meta Audience Network", "type": "Publicidad", "prefixes": ["com.facebook.ads"], "desc": "Conecta lo que haces en esta app con tu perfil publicitario de Meta."},
-    {"name": "AppsFlyer", "type": "Atribución de anuncios", "prefixes": ["com.appsflyer"], "desc": "Registra de qué anuncio vienes y qué haces dentro de la app."},
-    {"name": "Firebase Analytics", "type": "Analítica", "prefixes": ["com.google.firebase.analytics"], "desc": "Registra cada pantalla y botón que usas."},
-    {"name": "Adjust", "type": "Atribución de anuncios", "prefixes": ["com.adjust.sdk"], "desc": "Mide tus compras y acciones para campañas de marketing."},
-    {"name": "Unity Ads", "type": "Publicidad", "prefixes": ["com.unity3d.ads", "com.unity3d.services"], "desc": "Anuncios en juegos con perfil de jugador."},
-    {"name": "OneSignal", "type": "Notificaciones y perfilado", "prefixes": ["com.onesignal"], "desc": "Envía notificaciones y segmenta usuarios por comportamiento."},
-    {"name": "Facebook Analytics", "type": "Analítica", "prefixes": ["com.facebook.appevents"], "desc": "Envía a Meta los eventos que ocurren dentro de la app, como compras o registros."},
-    {"name": "Google Analytics", "type": "Analítica", "prefixes": ["com.google.android.gms.analytics"], "desc": "Registra cómo usas la app y lo une a otras estadísticas de Google."},
-    {"name": "Google Firebase Crashlytics", "type": "Informes de errores", "prefixes": ["com.google.firebase.crashlytics", "com.crashlytics"], "desc": "Envía informes de errores con datos de tu equipo."},
-    {"name": "AppLovin", "type": "Publicidad", "prefixes": ["com.applovin"], "desc": "Red de anuncios que perfila a los usuarios para mostrarles publicidad."},
-    {"name": "ironSource", "type": "Publicidad", "prefixes": ["com.ironsource"], "desc": "Anuncios y mediación publicitaria, muy común en juegos."},
-    {"name": "Branch", "type": "Atribución de anuncios", "prefixes": ["io.branch"], "desc": "Sigue de qué enlace o anuncio llegaste a la app."},
-    {"name": "Mixpanel", "type": "Analítica", "prefixes": ["com.mixpanel"], "desc": "Registra cada acción que haces para estudiar tu comportamiento."},
-    {"name": "Amplitude", "type": "Analítica", "prefixes": ["com.amplitude"], "desc": "Registra cada acción que haces para estudiar tu comportamiento."},
-    {"name": "Braze", "type": "Notificaciones y perfilado", "prefixes": ["com.braze", "com.appboy"], "desc": "Segmenta a los usuarios y les envía mensajes según su comportamiento."}
+    {
+      "name": "Google AdMob",
+      "type": "Publicidad",
+      "prefixes": [
+        "com.google.android.gms.ads",
+        "com.google.ads"
+      ],
+      "desc": "Muestra anuncios y comparte un identificador de tu equipo con anunciantes.",
+      "exclude": [
+        "com.google.android.gms.ads.identifier"
+      ],
+      "_exclude": "gms.ads.identifier es la librería del identificador publicitario: la usan AppsFlyer, Adjust, Firebase, etc. sin AdMob (verificado en TikTok, AUDITORIA.md)."
+    },
+    {
+      "name": "Meta Audience Network",
+      "type": "Publicidad",
+      "prefixes": [
+        "com.facebook.ads"
+      ],
+      "desc": "Conecta lo que haces en esta app con tu perfil publicitario de Meta."
+    },
+    {
+      "name": "AppsFlyer",
+      "type": "Atribución de anuncios",
+      "prefixes": [
+        "com.appsflyer"
+      ],
+      "desc": "Registra de qué anuncio vienes y qué haces dentro de la app."
+    },
+    {
+      "name": "Firebase Analytics",
+      "type": "Analítica",
+      "prefixes": [
+        "com.google.firebase.analytics"
+      ],
+      "desc": "Registra qué pantallas abres y los eventos que la app decida medir (compras, botones, tiempo de uso)."
+    },
+    {
+      "name": "Adjust",
+      "type": "Atribución de anuncios",
+      "prefixes": [
+        "com.adjust.sdk"
+      ],
+      "desc": "Mide tus compras y acciones para campañas de marketing."
+    },
+    {
+      "name": "Unity Ads",
+      "type": "Publicidad",
+      "prefixes": [
+        "com.unity3d.ads",
+        "com.unity3d.services"
+      ],
+      "desc": "Anuncios en juegos con perfil de jugador."
+    },
+    {
+      "name": "OneSignal",
+      "type": "Notificaciones y perfilado",
+      "prefixes": [
+        "com.onesignal"
+      ],
+      "desc": "Envía notificaciones y segmenta usuarios por comportamiento."
+    },
+    {
+      "name": "Facebook Analytics",
+      "type": "Analítica",
+      "prefixes": [
+        "com.facebook.appevents"
+      ],
+      "desc": "Envía a Meta los eventos que ocurren dentro de la app, como compras o registros."
+    },
+    {
+      "name": "Google Analytics",
+      "type": "Analítica",
+      "prefixes": [
+        "com.google.android.gms.analytics"
+      ],
+      "desc": "Registra cómo usas la app y lo une a otras estadísticas de Google."
+    },
+    {
+      "name": "Google Firebase Crashlytics",
+      "type": "Informes de errores",
+      "prefixes": [
+        "com.google.firebase.crashlytics",
+        "com.crashlytics"
+      ],
+      "desc": "Envía informes de errores con datos de tu equipo."
+    },
+    {
+      "name": "AppLovin",
+      "type": "Publicidad",
+      "prefixes": [
+        "com.applovin"
+      ],
+      "desc": "Red de anuncios que perfila a los usuarios para mostrarles publicidad."
+    },
+    {
+      "name": "ironSource",
+      "type": "Publicidad",
+      "prefixes": [
+        "com.ironsource"
+      ],
+      "desc": "Anuncios y mediación publicitaria, muy común en juegos."
+    },
+    {
+      "name": "Branch",
+      "type": "Atribución de anuncios",
+      "prefixes": [
+        "io.branch"
+      ],
+      "desc": "Sigue de qué enlace o anuncio llegaste a la app."
+    },
+    {
+      "name": "Mixpanel",
+      "type": "Analítica",
+      "prefixes": [
+        "com.mixpanel"
+      ],
+      "desc": "Registra cada acción que haces para estudiar tu comportamiento."
+    },
+    {
+      "name": "Amplitude",
+      "type": "Analítica",
+      "prefixes": [
+        "com.amplitude"
+      ],
+      "desc": "Registra cada acción que haces para estudiar tu comportamiento."
+    },
+    {
+      "name": "Braze",
+      "type": "Notificaciones y perfilado",
+      "prefixes": [
+        "com.braze",
+        "com.appboy"
+      ],
+      "desc": "Segmenta a los usuarios y les envía mensajes según su comportamiento."
+    }
   ]
 }

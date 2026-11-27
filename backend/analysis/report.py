@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from . import knowledge as kb
 from .inference import deduction_chain, forward_chain
-from .permissions import describe_excessive, excessive, typical
+from .permissions import LEVEL_TEXT, describe_excessive, excessive, typical
 from .prediction import predict
 from .score import risk_level, risk_score
 from .category_hint import suggest as suggest_category_for
@@ -19,10 +19,23 @@ def enough_data(stats_cat: dict) -> bool:
     return stats_cat.get("n", 0) >= kb.config()["min_category_apps"]
 
 
+def judged(perms: list[str], stats_cat: dict) -> list[str]:
+    """Permisos sobre los que la base puede opinar: los que existen en sus datos. Un permiso que la
+    base nunca registró (p. ej. ubicación aproximada en la demostración) no se juzga "excesivo"."""
+    count = stats_cat.get("count", {})
+    return [p for p in perms if p in count]
+
+
+def scored_secrets(base: dict) -> int:
+    """Para el puntaje solo cuentan los datos expuestos de gravedad media o alta (las claves de Google,
+    públicas por diseño, y las IP de servidores no son un riesgo para el usuario)."""
+    return sum(1 for x in base["secrets"] if x.get("severity", "media") != "baja")
+
+
 def summary_counts(base: dict, stats_cat: dict) -> dict:
     T = typical(stats_cat.get("freq", {})) if enough_data(stats_cat) else []
-    exc = excessive(base["perms"], T) if enough_data(stats_cat) else []
-    n = {"excessive": len(exc), "trackers": len(base["trackers"]), "secrets": len(base["secrets"]),
+    exc = excessive(judged(base["perms"], stats_cat), T) if enough_data(stats_cat) else []
+    n = {"excessive": len(exc), "trackers": len(base["trackers"]), "secrets": scored_secrets(base),
          "leaks": len(base["leaks"]), "config": len(base["config"])}
     n["score"] = risk_score(n["excessive"], n["trackers"], n["secrets"], n["leaks"], n["config"])
     return n
@@ -107,9 +120,9 @@ def assemble(base: dict, store, category_id: str | None = None, suggested: bool 
     # Con pocas apps de la categoría no se puede decir qué es "normal": sin excesivos ni
     # predicciones estadísticas (los permisos latentes sí se muestran: son evidencia del código).
     T = typical(freq) if enough else []
-    exc = excessive(base["perms"], T) if enough else []
+    exc = excessive(judged(base["perms"], stats_cat), T) if enough else []
     n_exc = len(exc)
-    value = risk_score(n_exc, len(base["trackers"]), len(base["secrets"]), len(base["leaks"]), len(base["config"]))
+    value = risk_score(n_exc, len(base["trackers"]), scored_secrets(base), len(base["leaks"]), len(base["config"]))
     graph, predictions = build_graph(base["perms"], stats_cat if enough else {"n": 0}, base.get("latent", []))
 
     nb = knn(F, store.apps, cfg["neighbors_k"], exclude_id=base["id"])
@@ -136,11 +149,21 @@ def assemble(base: dict, store, category_id: str | None = None, suggested: bool 
             "typical": T,
             "excessive": describe_excessive(exc, freq),
             "latent": base.get("latent", []),
+            # evidencia de cada latente (clases del APK) — vacío en análisis anteriores a FACTS_VERSION 3
+            "latent_detail": base.get("latent_detail", []),
+            # permisos que solo se piden en Android antiguo (maxSdkVersion): no cuentan
+            "legacy": base.get("perms_legacy", []),
+            # todos los permisos declarados con su nivel de protección (AOSP)
+            "info": [{**x, "kind_text": LEVEL_TEXT.get(x.get("kind"), x.get("kind"))} for x in base.get("permission_info", [])],
+            "never_for_location": base.get("never_for_location", []),
         },
         "trackers": base["trackers"],
         "secrets": base["secrets"],
+        "secrets_total": base.get("secrets_total", {}),
         "leaks": base["leaks"],
+        "leaks_coverage": base.get("leaks_coverage"),
         "config": base["config"],
+        "facts_version": base.get("facts_version", 1),
         "graph": graph,
         "predictions": predictions,
         "neighbors": [{"id": a["id"], "name": a["name"], "cat": a["cat"], "similarity": round(s, 4)} for a, s in nb],

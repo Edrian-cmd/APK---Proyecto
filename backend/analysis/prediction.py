@@ -9,8 +9,9 @@ Con frecuencias del dataset (stats.json):
     q₁ = argmax_{q ∉ P} P(q | cat)                 si P ≥ 0.20
     q₂ = argmax_{r ∉ P ∪ {q₁}} P(r | cat, q₁)      si P ≥ 0.25 y hay ≥ 10 apps con q₁ (soporte mínimo)
 
-Permisos latentes: si el código ya llama a una API que necesita un permiso no
-declarado, ese permiso pasa a ser la actualización 1.
+Permisos latentes (código presente para una API cuyo permiso no se declara): solo DESEMPATAN entre
+los candidatos que ya superan el umbral estadístico. Un latente con probabilidad baja o nula NO se
+predice: que exista código no indica que la app vaya a pedir el permiso (auditoría, E2).
 """
 from __future__ import annotations
 
@@ -41,19 +42,13 @@ def predict(P: Iterable[str], stats_cat: dict, latent: Iterable[str] = (), param
     free = [q for q in universe if q not in P]
 
     q1 = None
-    latent = [q for q in latent if q in free]
-    if latent:
-        # el más frecuente en la categoría entre los latentes
-        q = max(latent, key=lambda x: (p_given_cat(stats_cat, x), -universe.index(x)))
-        q1 = {"perm": q, "step": 1, "prob": round(p_given_cat(stats_cat, q), 4), "latent": True}
-    else:
-        best, best_p = None, -1.0
-        for q in free:  # argmax
-            p = p_given_cat(stats_cat, q)
-            if p > best_p:
-                best, best_p = q, p
-        if best is not None and best_p >= prm["q1_min_prob"]:
-            q1 = {"perm": best, "step": 1, "prob": round(best_p, 4), "latent": False}
+    latent = set(latent)
+    cands = [(p_given_cat(stats_cat, q), q) for q in free]
+    cands = [(p, q) for p, q in cands if p > 0 and p >= prm["q1_min_prob"]]
+    if cands:
+        # argmax de P(q | cat); entre los candidatos, los que además tienen código presente van primero
+        p, q = max(cands, key=lambda t: (t[1] in latent, t[0], -universe.index(t[1])))
+        q1 = {"perm": q, "step": 1, "prob": round(p, 4), "latent": q in latent}
     if not q1:
         return []
 

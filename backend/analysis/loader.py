@@ -18,10 +18,10 @@ from pathlib import Path
 from typing import Callable
 
 from . import knowledge as kb
-from .callgraph import CallGraph, find_leaks
+from .callgraph import CallGraph, coverage, find_leaks
 from .config_checks import check_config
 from .manifest_tree import walk_manifest
-from .permissions import map_permissions
+from .permissions import classify, effective, map_permissions
 from .secrets_fsm import find_secrets
 from .trackers import dalvik_to_java, detect_trackers, tracker_for_class
 
@@ -38,7 +38,7 @@ STEPS = [
 
 
 # Sube cuando cambian los hechos que se extraen: los resultados en caché más viejos se recalculan.
-FACTS_VERSION = 2
+FACTS_VERSION = 3
 
 
 class ApkError(Exception):
@@ -129,16 +129,16 @@ def build_callgraph(dx, dex_list) -> tuple[CallGraph, set[str]]:
         ext = ma.is_external()
         i = g.add_method(_java_name(cls, name, ext), cls)
         ids[ma] = i
-        if ext:
-            if cls in sink_any or (cls, name) in sink_methods:
-                g.sinks[i] = "internet"
+        # librerías de red empaquetadas en el APK (OkHttp, Retrofit, Cronet…) son métodos internos
+        if cls in sink_any or (cls, name) in sink_methods:
+            g.sinks[i] = "internet"
         if cls not in tracker_cache:
             tracker_cache[cls] = tracker_for_class(cls)
         if tracker_cache[cls]:
             g.sinks[i] = tracker_cache[cls]
         return i
 
-    used_perms: set[str] = set()
+    used_perms: dict[str, set[str]] = {}   # permiso -> clases que llaman a la API
     for ma in dx.get_methods():
         if ma.is_external():
             continue
@@ -154,7 +154,7 @@ def build_callgraph(dx, dex_list) -> tuple[CallGraph, set[str]]:
                     g.source_calls.setdefault(a, [])
                     if hit not in g.source_calls[a]:
                         g.source_calls[a].append(hit)
-                    used_perms.add(hit[0])
+                    used_perms.setdefault(hit[0], set()).add(g.classes[a])
 
     # Fuentes que se usan como campo estático (p. ej. ContactsContract.Contacts.CONTENT_URI):
     # androguard no crea referencias a campos externos, así que se buscan las instrucciones sget.
@@ -188,22 +188,116 @@ def build_callgraph(dx, dex_list) -> tuple[CallGraph, set[str]]:
                         g.source_calls.setdefault(a, [])
                         if hit not in g.source_calls[a]:
                             g.source_calls[a].append(hit)
-                        used_perms.add(hit[0])
+                        used_perms.setdefault(hit[0], set()).add(g.classes[a])
     return g, used_perms
 
 
-def axplorer_permissions(dx, apilevel) -> set[str]:
-    """Permisos que el código necesita según el mapeo API→permiso de androguard (Axplorer)."""
-    out = set()
-    table = kb.android_to_perm()
-    try:
-        for _meth, perms in dx.get_permissions(apilevel):
-            for p in perms:
-                if p in table:
-                    out.add(table[p])
-    except Exception as e:  # el mapeo no existe para todos los niveles de API
-        log.info("sin mapeo Axplorer: %s", e)
+# Prefijos de librerías muy comunes: su código está en casi todas las apps y suele ser genérico
+# (p. ej. Glide lee URIs de contactos para cargar fotos de perfil; AppCompat consulta la última
+# ubicación para el modo noche). Que una librería tenga ese código no es capacidad de la app.
+LIBRARY_PREFIXES = ("androidx.", "android.support.", "com.google.android.material.", "com.google.android.gms.",
+                    "com.google.firebase.", "com.google.android.play.", "com.google.common.", "com.google.android.exoplayer",
+                    "com.bumptech.glide.", "kotlin.", "kotlinx.", "okhttp3.", "okio.", "retrofit2.", "com.squareup.",
+                    "io.reactivex.", "com.facebook.", "org.chromium.", "com.airbnb.lottie.", "coil.", "j$.",
+                    "dagger.", "javax.", "org.jetbrains.", "io.grpc.", "com.appsflyer.", "com.adjust.", "com.onesignal.")
+
+# Cambios de Android que hacen que la API ya no esté protegida por ese permiso:
+#  - ACCOUNTS: desde Android 8 (API 26) getAccounts*() solo devuelve las cuentas visibles para la app,
+#    sin necesidad de GET_ACCOUNTS (developer.android.com/about/versions/oreo/android-8.0-changes#aaad).
+#  - PKGS: desde Android 11 (API 30) getInstalledPackages() funciona sin QUERY_ALL_PACKAGES y devuelve
+#    solo las apps visibles (las de <queries>) (developer.android.com/training/package-visibility).
+NOT_GATED_SINCE = {"ACCOUNTS": 26, "PKGS": 30}
+
+
+def code_origin(cls: str, package: str | None) -> str:
+    """'propio' (paquete de la app), 'libreria' (librería conocida y genérica), 'ofuscado' u 'otro'
+    (código de otra empresa o módulo que no se puede atribuir: se conserva, porque puede ser de la app)."""
+    if package and (cls == package or cls.startswith(package + ".")):
+        return "propio"
+    if cls.startswith(LIBRARY_PREFIXES):
+        return "libreria"
+    parts = cls.split(".")
+    if len(parts) <= 2 or all(len(x) <= 3 for x in parts[:-1]):
+        return "ofuscado"
+    root = ".".join(parts[:2]) + "."
+    if package and package.startswith(root):
+        return "propio"   # mismo dominio de la empresa (com.empresa.otroModulo)
+    return "otro"
+
+
+def latent_permissions(used: dict[str, set[str]], P: list[str], target: int | None, package: str | None,
+                       queries: int = 0) -> list[dict]:
+    """Permisos que la app NO declara pero cuyo código para usarlos está en el APK.
+
+    Es una POSIBILIDAD TÉCNICA, no un hecho: sin el permiso, Android bloquea esa función. Se descarta
+    cuando todo el código viene de librerías conocidas o cuando, para su targetSdk, la API ya no
+    depende de ese permiso. (El mapeo Axplorer de androguard solo existe hasta Android 7.1 / API 25,
+    así que no se usa: daría resultados inválidos para apps actuales.)
+    """
+    out = []
+    for pid in kb.perm_ids():
+        classes = used.get(pid)
+        if not classes or pid in P:
+            continue
+        since = NOT_GATED_SINCE.get(pid)
+        if since and (target or 0) >= since:
+            continue
+        origins = {c: code_origin(c, package) for c in classes}
+        relevant = sorted(c for c, o in origins.items() if o != "libreria")
+        if not relevant:
+            continue
+        kinds = {origins[c] for c in relevant}
+        out.append({"id": pid, "origin": "propio" if "propio" in kinds else "no_identificado",
+                    "classes": relevant[:5], "n_classes": len(relevant),
+                    "library_classes": sum(1 for o in origins.values() if o == "libreria")})
     return out
+
+
+def network_security(apk, ref: str | None, app: dict, target: int | None) -> dict:
+    """Interpreta res/xml/network_security_config (Android 7+). Si existe, manda sobre usesCleartextTraffic.
+
+    Devuelve {found, base_cleartext, cleartext_domains, protected_domains, user_certs, user_certs_override_pins}.
+    Por defecto (sin atributo) Android permite texto plano solo si targetSdk < 28."""
+    default = (target or 0) < 28
+    out = {"found": False, "base_cleartext": app.get("usesCleartextTraffic") if app.get("usesCleartextTraffic") is not None else default,
+           "cleartext_domains": [], "protected_domains": [], "user_certs": False, "user_certs_override_pins": False}
+    if not ref:
+        return out
+    try:
+        from androguard.core.axml import AXMLPrinter
+        rid = int(str(ref).lstrip("@"), 16)
+        res = apk.get_android_resources().get_resolved_res_configs(rid)
+        root = AXMLPrinter(apk.get_file(res[0][1])).get_xml_obj()
+    except Exception as e:
+        log.info("no se pudo leer network_security_config %s: %s", ref, e)
+        return out
+    out["found"] = True
+    out["base_cleartext"] = default
+    for el in root:
+        tag = el.tag if isinstance(el.tag, str) else ""
+        attr = el.attrib.get("cleartextTrafficPermitted")
+        if tag == "base-config":
+            if attr is not None:
+                out["base_cleartext"] = attr.lower() == "true"
+            for cert in el.iter("certificates"):
+                if cert.attrib.get("src") == "user":
+                    out["user_certs"] = True
+                    out["user_certs_override_pins"] = cert.attrib.get("overridePins", "").lower() == "true"
+        elif tag == "domain-config" and attr is not None:
+            doms = [(d.text or "").strip().lower() for d in el.iter("domain") if (d.text or "").strip()]
+            (out["cleartext_domains"] if attr.lower() == "true" else out["protected_domains"]).extend(doms)
+    return out
+
+
+def cleartext_possible(url: str, nsc: dict) -> bool:
+    """¿Android dejaría a la app usar esta URL http://? (los dominios protegidos exigen https)."""
+    host = url[len("http://"):].split("/")[0].split(":")[0].lower()
+    match = lambda doms: any(host == d or host.endswith("." + d) for d in doms)
+    if match(nsc.get("protected_domains", [])):
+        return False
+    if match(nsc.get("cleartext_domains", [])):
+        return True
+    return bool(nsc.get("base_cleartext"))
 
 
 def resource_strings(apk) -> list[tuple[str, str]]:
@@ -254,8 +348,12 @@ def analyze_apk(path: str | Path, filename: str, progress: Callable[[int, str], 
     except Exception:
         target = info.target_sdk
     raw_perms = info.permissions or list(apk.get_permissions())
-    P = map_permissions(raw_perms)
-    config = check_config(info, target)
+    details = info.permission_details or [{"name": n, "max_sdk": None, "never_for_location": False} for n in raw_perms]
+    # P = permisos sensibles que la app pide en Android actual (sin los que tienen maxSdkVersion antiguo)
+    current_perms, legacy = effective(details)
+    P = map_permissions(current_perms)
+    nsc = network_security(apk, (info.application or {}).get("networkSecurityConfig"), info.application or {}, target)
+    config = check_config(info, target, nsc)
     try:
         name = apk.get_app_name() or info.package or Path(filename).stem
     except Exception:
@@ -281,7 +379,9 @@ def analyze_apk(path: str | Path, filename: str, progress: Callable[[int, str], 
     prog(4, STEPS[3])
     strings = [(str(s.get_value()), "classes.dex") for s in dx.get_strings()]
     strings += resource_strings(apk)
-    secrets = find_secrets(strings)
+    secrets_total: dict[str, int] = {}
+    # una URL http:// que Android no dejaría usar (dominio protegido o texto plano prohibido) no es un riesgo
+    secrets = find_secrets(strings, secrets_total, url_ok=lambda u: cleartext_possible(u, nsc))
 
     prog(5, STEPS[4])
     cg_cfg = kb.config()["callgraph"]
@@ -293,9 +393,8 @@ def analyze_apk(path: str | Path, filename: str, progress: Callable[[int, str], 
                        data_labels=data_labels)
     # Solo cuenta como fuga si la app tiene el permiso para leer ese dato
     leaks = [lk for lk in leaks if lk["data"] in P]
-    latent_code = {p for p in used if p not in P}
-    latent_ax = {p for p in axplorer_permissions(dx, target) if p not in P}
-    latent = [p for p in kb.perm_ids() if p in latent_code or p in latent_ax]
+    latent_detail = latent_permissions(used, P, target, info.package, info.queries)
+    latent = [x["id"] for x in latent_detail]
 
     prog(6, STEPS[5])
     return {
@@ -307,11 +406,24 @@ def analyze_apk(path: str | Path, filename: str, progress: Callable[[int, str], 
         "min_sdk": info.min_sdk,
         "raw_permissions": raw_perms,
         "perms": P,
+        # permisos que solo se piden en versiones antiguas de Android (no cuentan en P)
+        "perms_legacy": legacy,
+        # todos los permisos declarados, clasificados por quién los concede
+        "permission_info": classify(raw_perms, info.package),
+        # BLUETOOTH_SCAN / NEARBY_WIFI_DEVICES con usesPermissionFlags="neverForLocation"
+        "never_for_location": [d["name"] for d in details if d.get("never_for_location")],
+        "queries": info.queries,
         "trackers": trackers,
         "secrets": secrets,
+        "secrets_total": secrets_total,
+        "network_security": nsc,
         "leaks": leaks,
+        # sin sumideros de red reconocidos, "0 caminos" significa "no se pudo evaluar", no "no hay"
+        "leaks_coverage": coverage(g),
         "config": config,
         "latent": latent,
+        # evidencia de cada latente: qué clases del APK usan la API y de quién parece ser ese código
+        "latent_detail": latent_detail,
         "stats": {"classes": len(class_names), "methods": len(g.names), "edges": sum(len(v) for v in g.adj.values()),
                   "seconds": round(time.time() - t0, 1)},
         "components": [c.name for c in info.components][:400],

@@ -16,6 +16,15 @@ function renderReport() {
     ? 'App de demostración: sus hallazgos son sintéticos, generados para mostrar la interfaz.'
     : 'Se analizaron el AndroidManifest.xml y el código descompilado (classes.dex).';
   const rawOthers = (R.permissions.raw || []).filter(p => !Object.values(N).some(n => n.layer === 0 && n.android && n.android.includes(p)));
+  const sim = R.dataset_synthetic ? ' (en los datos simulados de la demostración)' : '';
+  const cov = R.leaks_coverage;
+  const secTot = R.secrets_total || {};
+  const more = Object.entries(secTot).filter(([k]) => k !== 'cleartext_url_blocked').reduce((a, [k, n]) => a + Math.max(0, n - R.secrets.filter(s => s.kind === k).length), 0);
+  const sevTag = s => s.severity ? `<span class="tag sev-${esc(s.severity)}">gravedad ${esc(s.severity)}</span>` : '';
+  const permInfo = R.permissions.info || [];
+  const byKind = {};
+  permInfo.forEach(p => (byKind[p.kind_text] = byKind[p.kind_text] || []).push(p.short));
+  const legacy = R.permissions.legacy || [];
 
   $('report').innerHTML = `<div class="wrap">
   <div class="head"><div><div class="k">Informe de auditoría · <select class="catsel" id="catsel" aria-label="Categoría de la app (puedes corregirla)">${catOpts}</select>${R.category.suggested ? '<span class="sug" title="La categoría se dedujo comparando la app con las 7 más parecidas. Puedes corregirla.">sugerida</span>' : ''}${R.category.suggested && R.in_mine ? '<span class="cathint">revísala: así se guarda en tu base</span>' : ''}</div><h1>${esc(R.name)}.apk</h1>
@@ -26,18 +35,21 @@ function renderReport() {
     <a href="#s1"><strong style="color:var(--red)">${R.insufficient ? '—' : exc.length}</strong><span>Permisos excesivos</span></a>
     <a href="#s2"><strong style="color:var(--amb)">${R.trackers.length}</strong><span>Rastreadores</span></a>
     <a href="#s3"><strong style="color:var(--org)">${R.secrets.length}</strong><span>Datos expuestos en el código</span></a>
-    <a href="#s4"><strong style="color:var(--vi)">${R.leaks.length}</strong><span>Posibles fugas de datos</span></a>
+    <a href="#s4"><strong style="color:var(--vi)">${R.leaks.length}</strong><span>Caminos de datos a internet</span></a>
     <a href="#s5"><strong style="color:var(--cy)">${R.config.length}</strong><span>Configuración insegura</span></a></div>
   ${expoBox(R)}
   ${sec('s1', 'var(--red)', 'Permisos excesivos', `Permisos que pide esta app y que la mayoría de apps de su categoría (${esc(R.category.name.toLowerCase())}) no piden.`,
-    R.insufficient ? `<div class="warn">Aún hay ${R.insufficient.n} ${R.insufficient.n === 1 ? 'app' : 'apps'} de ${esc(R.category.name.toLowerCase())} en tu base; se necesitan al menos ${R.insufficient.min} para saber qué permisos son normales en esa categoría. Por ahora no se marcan permisos excesivos.</div>` : exc.map(p => `<div class="item" style="border-left-color:var(--red)"><b>${esc(p.label)}<span class="tag">${esc(p.api)}</span></b><div class="k">${esc(p.desc)} Solo ${pct(p.category_freq)} de las apps de su categoría lo pide.</div></div>`).join('') || '<div class="ok">Ningún permiso fuera de lo normal para su categoría.</div>')}
-  <details style="margin:-18px 0 30px"><summary class="note" style="cursor:pointer">Ver todos sus permisos (${R.permissions.all.length})</summary><p class="note">${R.permissions.all.map(p => esc(pl(p)) + (exc.some(e => e.id === p) ? ' (excesivo)' : '')).join(' · ') || 'Ninguno sensible'}</p>${rawOthers.length ? `<p class="note">Otros permisos normales: ${rawOthers.map(p => esc(p.replace('android.permission.', ''))).join(' · ')}</p>` : ''}</details>
+    R.insufficient ? `<div class="warn">Aún hay ${R.insufficient.n} ${R.insufficient.n === 1 ? 'app' : 'apps'} de ${esc(R.category.name.toLowerCase())} en tu base; se necesitan al menos ${R.insufficient.min} para saber qué permisos son normales en esa categoría. Por ahora no se marcan permisos excesivos.</div>` : exc.map(p => `<div class="item" style="border-left-color:var(--red)"><b>${esc(p.label)}<span class="tag">${esc(p.api)}</span></b><div class="k">${esc(p.desc)} Solo ${pct(p.category_freq)} de las apps de su categoría lo pide${sim}.</div></div>`).join('') || '<div class="ok">Ningún permiso fuera de lo normal para su categoría.</div>')}
+  <details style="margin:-18px 0 30px"><summary class="note" style="cursor:pointer">Ver todos sus permisos (${R.permissions.all.length})</summary><p class="note">${R.permissions.all.map(p => esc(pl(p)) + (exc.some(e => e.id === p) ? ' (excesivo)' : '')).join(' · ') || 'Ninguno sensible'}</p>${legacy.length ? `<p class="note"><b>Solo en versiones antiguas de Android (no cuentan):</b> ${legacy.map(l => `${esc(l.name.split('.').pop())} hasta Android API ${l.max_sdk}`).join(' · ')}</p>` : ''}${permInfo.length ? `<p class="note"><b>Los ${permInfo.length} permisos que declara, según quién los concede:</b></p>${Object.entries(byKind).map(([k, v]) => `<p class="note">${esc(k)} (${v.length}): ${v.map(esc).join(' · ')}</p>`).join('')}` : (rawOthers.length ? `<p class="note">Otros permisos: ${rawOthers.map(p => esc(p.replace('android.permission.', ''))).join(' · ')}</p>` : '')}<p class="note">Declarar un permiso no significa que lo tenga: los que piden tu autorización solo funcionan si se los das.</p></details>
   ${sec('s2', 'var(--amb)', 'Rastreadores encontrados en el código', 'Librerías de otras empresas incluidas en la app. Se detectan buscando sus nombres de paquete dentro del código.',
-    R.trackers.map(t => `<div class="item" style="border-left-color:var(--amb)"><b>${esc(t.name)}<span class="tag">${esc(t.type)}</span></b><div class="k">${esc(t.desc)}</div></div>`).join('') || '<div class="ok">No se encontraron rastreadores conocidos.</div>')}
+    R.trackers.map(t => `<div class="item" style="border-left-color:var(--amb)"><b>${esc(t.name)}<span class="tag">${esc(t.type)}</span></b><div class="k">${esc(t.desc)}${t.n_classes ? ` <span class="evid">Evidencia: ${t.n_classes} ${t.n_classes === 1 ? 'clase' : 'clases'} en <code>${esc(t.matched_prefix)}</code>.</span>` : ''}</div></div>`).join('') || '<div class="ok">Ninguno de los rastreadores de la lista del proyecto. Puede incluir otros que la lista no reconoce.</div>')}
   ${sec('s3', 'var(--org)', 'Datos expuestos en el código', 'Claves, contraseñas o direcciones que el desarrollador dejó dentro de la app. Se encuentran con patrones (autómatas finitos).',
-    R.secrets.map(s => `<div class="item" style="border-left-color:var(--org)"><b>${esc(s.title)}</b><div class="k"><code>${esc(s.masked)}</code> ${esc(s.desc)}</div></div>`).join('') || '<div class="ok">No se encontraron secretos expuestos.</div>')}
-  ${sec('s4', 'var(--vi)', 'Posibles fugas de datos', 'Existe un camino en el grafo de llamadas desde donde la app lee un dato tuyo hasta un rastreador que lo envía por internet. Es una posibilidad, no una prueba de que ocurra.',
-    R.leaks.map(l => `<div class="item" style="border-left-color:var(--vi)"><b>${esc(l.data_label)} → ${sink(l)}</b><div class="k"><code>${esc(l.source_api)}</code> → … → ${sinkCode(l)} → envío HTTP</div>${leakPath(l)}</div>`).join('') || '<div class="ok">No se encontraron caminos de datos sensibles hacia la red.</div>')}
+    (R.secrets.map(s => `<div class="item" style="border-left-color:var(--org)"><b>${esc(s.title)}${sevTag(s)}</b><div class="k"><code>${esc(s.masked)}</code> ${esc(s.desc)}</div></div>`).join('') || '<div class="ok">No se encontraron datos expuestos.</div>')
+    + (more ? `<p class="note">Y ${more} hallazgos más del mismo tipo (se muestran 3 por tipo).</p>` : '')
+    + (secTot.cleartext_url_blocked ? `<p class="note">${secTot.cleartext_url_blocked} direcciones http:// más no se cuentan: la configuración de red de la app obliga a usar https con esos dominios.</p>` : ''))}
+  ${sec('s4', 'var(--vi)', 'Caminos de datos hacia internet', 'En el grafo de llamadas hay una secuencia de métodos que va desde donde la app lee un dato tuyo hasta código que se conecta a internet o a un rastreador. Muestra que el código está conectado, no que el dato se envíe: puede ser una función normal de la app.',
+    R.leaks.map(l => `<div class="item" style="border-left-color:var(--vi)"><b>${esc(l.data_label)} → ${sink(l)}</b><div class="k"><code>${esc(l.source_api)}</code> → … → ${sinkCode(l)} → envío HTTP</div>${leakPath(l)}</div>`).join('') || (cov && !cov.network_sinks && !cov.tracker_sinks ? '<div class="warn">No se pudo evaluar: no se reconoció ninguna conexión de red en el código. La app puede usar una librería de red propia u ofuscada.</div>' : '<div class="ok">No se encontraron caminos de datos sensibles hacia la red.</div>'))}
+  ${cov ? `<p class="note" style="margin:-18px 0 30px">Cobertura: ${cov.source_methods} métodos leen datos sensibles · ${cov.network_sinks} puntos de conexión de red y ${cov.tracker_sinks} de rastreadores reconocidos.</p>` : ''}
   ${sec('s5', 'var(--cy)', 'Configuración insegura', 'Ajustes del AndroidManifest.xml que dejan la app, y tus datos dentro de ella, más expuestos de lo necesario.',
     R.config.map(c => `<div class="item" style="border-left-color:var(--cy)"><b>${esc(c.title)}</b><div class="k"><code>${esc(c.evidence)}</code> ${esc(c.desc)}</div></div>`).join('') || '<div class="ok">La configuración de la app no presenta problemas conocidos.</div>')}
   <div class="cta"><button data-v="const">Ver qué puede saber de ti →</button><button data-v="gal">Compararla con otras apps →</button></div>
@@ -72,7 +84,7 @@ function wireRemove() {
 function expoBox(R) {
   const P = R.permissions.all, T = R.permissions.typical, E = R.permissions.excessive.map(e => e.id);
   const set = a => '{' + a.join(', ') + '}';
-  const n = [E.length, R.trackers.length, R.secrets.length, R.leaks.length, R.config.length];
+  const n = [E.length, R.trackers.length, R.secrets.filter(s => (s.severity || 'media') !== 'baja').length, R.leaks.length, R.config.length];
   return `<div class="expo"><div class="math">
    <div><b>Conjuntos</b> · P = ${set(P)}</div>
    <div>T = { p : freq[cat][p] ≥ 0.5 } = ${set(T)}</div>
