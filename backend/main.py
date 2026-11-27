@@ -166,7 +166,7 @@ def compare(a: str, b: str, base: str = BASE_Q):
         f, cat, _ = _resolve(app_id)
         if not cat:
             cat, _ = suggest_category_for(f, bases.suggestion_store().apps)
-        counts = summary_counts(f, s.stats.get(cat, {}))
+        counts = summary_counts(f, s.stats.get(cat, {}), s.synthetic)
         c = kb.category_by_id(cat)
         out[key] = {"id": f["id"], "name": f["name"], "cat": cat, "cat_name": c["name"] if c else "", **counts}
         facts[key] = f

@@ -68,7 +68,7 @@ function cmpPanel(b, C) {
   const row = (t, x, y) => `<div>${t}</div><div class="v${x > y ? ' w' : ''}">${x}</div><div class="v${y > x ? ' w' : ''}">${y}</div>`;
   panel.innerHTML = `<h3>Comparación</h3><div class="k">${esc(cur.name)} frente a ${esc(B.name)} · ${esc(B.cat_name)}</div>
   <h4>Se parecen en un ${pct(C.similarity)}</h4>
-  <div class="cmp"><div class="h"></div><div class="h v">Tu app</div><div class="h v">Esta app</div>${row('Puntaje de riesgo', cur.score.value, B.score)}${row('Permisos excesivos', cur.permissions.excessive.length, B.excessive)}${row('Rastreadores', A.trackers, B.trackers)}${row('Datos expuestos', A.secrets, B.secrets)}${row('Posibles fugas', A.leaks, B.leaks)}${row('Config. insegura', A.config, B.config)}</div>
+  <div class="cmp"><div class="h"></div><div class="h v">Tu app</div><div class="h v">Esta app</div>${row('Puntaje de riesgo', cur.score.value, B.score)}${row('Permisos excesivos', cur.stats_valid ? cur.permissions.excessive.length : '—', cur.stats_valid ? B.excessive : '—')}${row('Rastreadores', A.trackers, B.trackers)}${row('Datos expuestos', A.secrets, B.secrets)}${row('Caminos de datos', A.leaks, B.leaks)}${row('Riesgos con evidencia', A.risks ?? '—', B.risks ?? '—')}${row('Config. insegura', A.config, B.config)}</div>
   <h4>Permisos que comparten</h4><div class="chips">${chips(C.shared)}</div>
   <h4>Solo los pide tu app</h4><div class="chips">${chips(C.only_a)}</div>
   <h4>Solo los pide esta app</h4><div class="chips">${chips(C.only_b)}</div>

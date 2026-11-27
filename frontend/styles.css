@@ -160,3 +160,13 @@ h2.sub{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 -12px}
 .badge.lvl2{border-color:var(--amb);color:var(--amb)}
 .badge.lvl3{border-color:var(--red);color:var(--red)}
 .evlist{margin:4px 0;padding-left:18px}
+.scorebox{margin:-6px 0 26px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.scorebox summary{cursor:pointer;font-weight:500}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:12px}
+.dimh{display:flex;justify-content:space-between;gap:8px}
+.dimbar{height:6px;background:#151a2a;border-radius:99px;margin:6px 0 8px;overflow:hidden}
+.dimbar i{display:block;height:100%}
+.dim ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.dim li{display:flex;justify-content:space-between;gap:10px}
+.dim li em{color:var(--mute);font-style:normal}
+.dim li small{color:var(--mute);font-weight:400}
