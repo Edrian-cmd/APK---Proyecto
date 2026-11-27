@@ -9,45 +9,83 @@ Aplicación web que abre un archivo `.apk` **sin ejecutarlo** (análisis estáti
 Proyecto del curso Matemática Discreta (202SW0404), UNMSM, 2026-I. La especificación completa está en
 [`especificacion/SPEC.md`](especificacion/SPEC.md); las decisiones tomadas al construirlo, en [`DECISIONES.md`](DECISIONES.md).
 
-## Inicio rápido (Windows, PowerShell)
+## Inicio rápido (cualquier PC con Windows): doble clic
 
-Necesitas **Python 3.11 o superior** (probado con 3.13: <https://www.python.org/downloads/>, marca "Add python.exe to
-PATH" al instalar) y **Git** (<https://git-scm.com/download/win>).
+1. **Descarga el proyecto.** En GitHub, botón verde **Code → Download ZIP**, y descomprímelo. Con Git:
+   `git clone https://github.com/Edrian-cmd/APK---Proyecto.git`.
+2. **Doble clic en `Iniciar.bat`.**
 
-**1. Descargar el proyecto**
+La **primera vez** (unos 2 minutos, necesita internet) el script:
+- busca Python 3.11 o superior; si no hay, ofrece instalarlo **solo para tu usuario** con `winget`, sin pedir
+  administrador;
+- crea el entorno `.venv` e instala las dependencias;
+- si no encuentra `adb`, ofrece descargar las [platform-tools](https://developer.android.com/tools/releases/platform-tools)
+  oficiales de Google (8 MB) en `tools\platform-tools`. Sin adb puedes subir archivos `.apk`, pero no leer apps del
+  celular.
 
-```powershell
-git clone https://github.com/Edrian-cmd/APK---Proyecto.git
-cd APK---Proyecto
-```
+Al final abre el navegador. **Las siguientes veces** solo arranca (unos segundos). Para detenerlo, cierra la ventana.
 
-(Sin Git: en GitHub, botón verde **Code → Download ZIP**, y descomprimir.)
+Opciones: `Iniciar.bat -Red` (para abrirlo también desde otros equipos de la misma red) y `Iniciar.bat -Puerto 8080`.
+Si el puerto está ocupado, usa el siguiente libre.
 
-**2. Instalar las dependencias** (solo la primera vez)
+### Usarlo en otra PC (por ejemplo, en la universidad)
+
+**Antes (en casa)**
+- Comprueba que la versión que quieres usar esté en la rama `main` (PR aceptado) o descarga el ZIP de la rama
+  `proyecto-completo`.
+- Si es posible, prueba `Iniciar.bat` una vez en una PC distinta.
+- **Plan B:** lleva tu laptop, ya preparada, con su cargador y un cable USB de datos. Es lo más seguro si la red
+  de la universidad bloquea descargas o la PC no deja instalar programas.
+
+**En la PC de la universidad**
+1. Descarga el ZIP, descomprímelo **en una carpeta local** (Escritorio o Documentos, no dentro del ZIP ni en una
+   unidad de red) y haz doble clic en `Iniciar.bat`.
+2. Si Windows muestra "Windows protegió su PC", pulsa **Más información → Ejecutar de todas formas** (pasa con
+   todo archivo `.bat` descargado).
+3. Si la red exige proxy o bloquea `pip`, la instalación falla con un aviso: usa el plan B.
+
+**Para conectar el celular de cada compañero**
+1. En su celular: **Ajustes → Acerca del teléfono** → tocar 7 veces **Número de compilación**. Luego
+   **Opciones de desarrollador → Depuración USB**.
+2. Conectarlo con un **cable de datos** (algunos solo cargan), elegir **Transferencia de archivos** y aceptar
+   **"¿Permitir depuración USB?"**.
+3. En la página, **Buscar mi celular** → elegir la app → se analiza. Para analizar otro celular, desconecta el
+   anterior y vuelve a buscar.
+4. Al terminar, cada uno puede desactivar la Depuración USB y quitar la autorización (Opciones de desarrollador →
+   **Revocar autorizaciones de depuración USB**).
+
+Notas:
+- Algunas marcas (Samsung, Xiaomi) pueden necesitar su controlador USB en Windows. Si el celular no aparece, prueba
+  otro cable o puerto, o la **depuración inalámbrica** (Android 11+, misma red Wi-Fi o el punto de acceso de tu
+  celular): ver "Analizar apps de tu celular".
+- Las apps grandes (TikTok, WhatsApp) tardan entre 10 y 20 minutos y usan varios GB de RAM. Para una demostración
+  en vivo conviene empezar por una app pequeña.
+- **Privacidad de tus compañeros:** el proyecto nunca guarda el APK, solo el resultado (permisos, rastreadores,
+  hallazgos), y **no lee mensajes, fotos ni datos personales**. Aun así, cada app analizada queda en "Mis apps" de esa
+  PC: pídeles permiso antes y, al final, quítalas con "Quitar de mi base" o borra la carpeta del proyecto.
+
+### Instalación manual (alternativa, Windows PowerShell)
+
+Necesitas **Python 3.11 o superior** (probado con 3.13: <https://www.python.org/downloads/>; marca "Add python.exe
+to PATH" al instalar).
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-Si PowerShell no deja ejecutar `Activate.ps1`, corre antes
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y vuelve a intentarlo.
-
-**3. Arrancar la aplicación** (cada vez que la uses, con el entorno activado)
-
-```powershell
 uvicorn backend.main:app --reload --reload-dir backend
 ```
 
-Abre <http://localhost:8000> en el navegador. Para detenerla: `Ctrl + C` en la consola.
+Si PowerShell no deja ejecutar `Activate.ps1`, corre antes `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+Luego abre <http://localhost:8000>. Para detenerla: `Ctrl + C`. En macOS o Linux los pasos son los mismos, con
+`source .venv/bin/activate`.
 
 **4. Probarla**
 
 1. En el inicio, haz clic en una de las **apps de ejemplo** (simuladas): verás el informe, la constelación
    "Qué sabe de ti" y la galaxia "Comparar".
 2. **Sube una APK real**: arrástrala a la zona punteada o usa "Elegir archivo". En "Categoría de la app" puedes
-   elegir su categoría o dejar "Detectar automáticamente". El análisis tarda entre 10 s y 1 min.
+   elegir su categoría o dejar "Detectar automáticamente". Una app pequeña tarda menos de un minuto; una grande, 10 minutos o más.
 3. **O analiza una app de tu celular sin sacar el APK a mano**: ver la sección siguiente.
 4. Con el selector **Comparar contra: Demostración | Mis apps** eliges contra qué grupo se compara.
    Toda APK que analices queda guardada en "Mis apps".
@@ -102,11 +140,9 @@ vinculación", y en la PC `adb pair IP:puerto` (pide el código) y `adb connect 
 
 ### Usarla desde el celular (misma red Wi-Fi)
 
-```powershell
-uvicorn backend.main:app --host 0.0.0.0 --port 8000
-```
-
-En el celular abre `http://<IP-de-tu-PC>:8000` (la IP sale con `ipconfig`, "Dirección IPv4").
+Arranca con `Iniciar.bat -Red`: la ventana muestra la dirección que hay que abrir en el celular
+(`http://<IP-de-tu-PC>:8000`). Si Windows pregunta por el firewall, permite el acceso en **redes privadas**. Las redes de
+universidades a veces aíslan los equipos entre sí; en ese caso usa el punto de acceso de tu celular.
 
 ## Pruebas
 
@@ -193,6 +229,7 @@ visual de la galaxia (`build_galaxy.py`).
 ## Estructura
 
 ```
+Iniciar.bat, iniciar.ps1  instalación y arranque con doble clic
 backend/
   main.py              rutas FastAPI + archivos estáticos
   store.py             dataset precalculado y caché por SHA-256

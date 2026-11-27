@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.png binary
 *.apk binary
+# scripts de Windows: CRLF (cmd y PowerShell 5.1 los esperan así)
+*.bat text eol=crlf
+*.ps1 text eol=crlf
