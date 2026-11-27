@@ -28,7 +28,7 @@
     <div class="drop" id="drop">
       <strong>Arrastra aquí tu archivo .apk</strong>
       <small>La app se abre por dentro sin ejecutarla (análisis estático). El archivo se borra al terminar: solo se guarda el resultado.</small>
-      <div class="row"><button id="pick">Elegir archivo</button><small>Hasta 200 MB · solo archivos .apk</small></div>
+      <div class="row"><button id="pick">Elegir archivo</button><small>Hasta <span id="maxSize">1 GB</span> · solo archivos .apk</small></div>
       <div class="row"><label class="k" for="upCat">Categoría de la app</label><select id="upCat" class="upcat"><option value="">Detectar automáticamente</option></select></div>
       <input type="file" id="file" accept=".apk,application/vnd.android.package-archive" hidden>
     </div>
