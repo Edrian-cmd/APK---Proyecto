@@ -64,21 +64,37 @@ function drawConst() {
   const ac = CATS[G.app.category.id] ? CATS[G.app.category.id].c : '#fff';
   ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillStyle = ac; ctx.shadowColor = ac; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(G.cx, G.cy, 14, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
   ctx.font = '700 12px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(G.app.name, G.cx, G.cy + 30);
+  const labels = [];
   for (const n of G.nodes) {
     const [x, y] = P(n.id), on = !lin || lin.has(n.id), c = n.pred ? '#C792FF' : LCOL[n.n.layer], r = n.n.layer === 3 ? 8 : 6.5; ctx.globalAlpha = on ? 1 : .15;
     if (n.pred) { ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, n.id === foc ? r + 3 : r, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     else { ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = n.id === foc ? 20 : 8; ctx.beginPath(); ctx.arc(x, y, n.id === foc ? r + 3 : r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
     if (n.id === kbdNode && document.activeElement === cv) { ctx.strokeStyle = '#4FD1FF'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.stroke(); }
-    if (e > .9 && (W > 760 || (lin ? lin.has(n.id) : n.n.layer === 3))) {
-      const ca = Math.cos(n.ang); ctx.textAlign = ca > .2 ? 'left' : ca < -.2 ? 'right' : 'center';
-      ctx.font = (n.pred ? 'italic ' : '') + (n.n.layer === 3 ? '700 ' : '500 ') + '12px Inter,sans-serif'; ctx.fillStyle = n.pred ? '#ddc4ff' : '#e9ecf5';
-      // la etiqueta no debe salirse del lienzo ni quedar debajo del panel derecho
-      let tx = x + Math.cos(n.ang) * 14; const tw = ctx.measureText(n.n.l).width, right = (W > 760 ? W - 360 : W) - 6;
-      if (ctx.textAlign === 'left' && tx + tw > right) tx = Math.max(6, right - tw);
-      else if (ctx.textAlign === 'right' && tx - tw < 6) tx = Math.min(right, 6 + tw);
-      else if (ctx.textAlign === 'center') tx = Math.min(right - tw / 2, Math.max(6 + tw / 2, tx));
-      ctx.fillText(n.n.l, tx, y + Math.sin(n.ang) * 14 + (Math.abs(ca) <= .2 ? (Math.sin(n.ang) > 0 ? 8 : -2) : 4));
-    }
+    if (e > .9 && (W > 760 || (lin ? lin.has(n.id) : n.n.layer === 3))) labels.push({n, x, y, on});
+  }
+  // Etiquetas sin solaparse (Fase 3, AUDITORIA.md): con apps reales hay 10+ permisos y datos y los textos
+  // se pisaban. Se colocan por prioridad (lo enfocado, luego capas altas) y se omite la que choca con otra;
+  // las omitidas aparecen al pasar el cursor, porque lo enfocado va primero.
+  const prio = l => (l.n.id === foc ? -2 : lin && lin.has(l.n.id) ? -1 : 0) * 10 + (3 - l.n.n.layer);
+  labels.sort((a, b) => prio(a) - prio(b));
+  const placed = [], right = (W > 760 ? W - 360 : W) - 6;
+  G.hidden = 0;
+  for (const {n, x, y, on} of labels) {
+    const ca = Math.cos(n.ang); ctx.textAlign = ca > .2 ? 'left' : ca < -.2 ? 'right' : 'center';
+    ctx.font = (n.pred ? 'italic ' : '') + (n.n.layer === 3 ? '700 ' : '500 ') + '12px Inter,sans-serif';
+    // la etiqueta no debe salirse del lienzo ni quedar debajo del panel derecho
+    let tx = x + Math.cos(n.ang) * 14; const tw = ctx.measureText(n.n.l).width;
+    if (ctx.textAlign === 'left' && tx + tw > right) tx = Math.max(6, right - tw);
+    else if (ctx.textAlign === 'right' && tx - tw < 6) tx = Math.min(right, 6 + tw);
+    else if (ctx.textAlign === 'center') tx = Math.min(right - tw / 2, Math.max(6 + tw / 2, tx));
+    const ty = y + Math.sin(n.ang) * 14 + (Math.abs(ca) <= .2 ? (Math.sin(n.ang) > 0 ? 8 : -2) : 4);
+    const x0 = ctx.textAlign === 'left' ? tx : ctx.textAlign === 'right' ? tx - tw : tx - tw / 2;
+    const box = [x0 - 2, ty - 11, x0 + tw + 2, ty + 3];
+    const forced = n.id === foc;
+    if (!forced && placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) { G.hidden++; continue; }
+    placed.push(box);
+    ctx.globalAlpha = on ? 1 : .15; ctx.fillStyle = n.pred ? '#ddc4ff' : '#e9ecf5';
+    ctx.fillText(n.n.l, tx, ty);
   }
   ctx.globalAlpha = 1;
 }

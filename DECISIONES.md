@@ -51,6 +51,17 @@ y el modo demostración); es un superconjunto de la versión suelta.
 - Galaxia con pocas categorías: los grupos se acercan (separación 0,22 con 2 categorías, 0,82 con 11) para que no
   queden en esquinas opuestas. La etiqueta de una categoría se corre hacia arriba si tapa el anillo de tu app.
 
+## Auditoría, Fase 3: puntaje y comparación
+
+- El puntaje ya no es `min(100, 15·excesivos + 8·rastreadores + …)`, que se saturaba con apps reales. Ahora es
+  `round(0.6·privacidad + 0.4·seguridad)`, con partidas de tope propio (`score.py`, pesos en `config.json → score`).
+  El 60/40 da más peso a lo que la app puede saber de la persona, que es el tema del proyecto.
+- Los caminos de datos no suman al puntaje. Los datos expuestos solo suman si su gravedad es media o alta. Los
+  análisis antiguos sin gravedad la toman del tipo de hallazgo.
+- `stats_valid`: los excesivos solo cuentan si la categoría tiene al menos `min_category_apps` apps y, para una app
+  real, si la base también es real. Con la demostración se muestran como ilustrativos.
+- Las etiquetas de la constelación se colocan sin solaparse, por prioridad.
+
 ## Auditoría, Fase 2: solidez de las inferencias
 
 - Cada nodo tiene un **nivel**: hecho (capa 0), capacidad (1), inferencia (2) y riesgo (3). Las reglas de capa 2 dicen
