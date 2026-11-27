@@ -1,61 +1,197 @@
 {
-  "_comment": "Capa 0 de la base de conocimiento: los 14 permisos sensibles que el proyecto muestra. 'android' es la lista de nombres reales del Manifest que se mapean a este id. 'data' es el nodo de capa 1 que el permiso entrega.",
+  "_comment": "Capa 0 de la base de conocimiento: los 14 permisos sensibles que el proyecto muestra. 'android' es la lista de nombres reales del Manifest que se mapean a este id. 'data' es el nodo de capa 1 que el permiso entrega. 'desc' describe una capacidad: declarar un permiso no significa que el usuario lo haya concedido ni que la app lo use.",
   "permissions": [
-    {"id": "LOC", "label": "Ubicación precisa", "api": "ACCESS_FINE_LOCATION",
-     "android": ["android.permission.ACCESS_FINE_LOCATION"],
-     "desc": "Sabe dónde estás con un margen de pocos metros.", "data": "gps",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#ACCESS_FINE_LOCATION"},
-    {"id": "LOC_BG", "label": "Ubicación en segundo plano", "api": "ACCESS_BACKGROUND_LOCATION",
-     "android": ["android.permission.ACCESS_BACKGROUND_LOCATION"],
-     "desc": "Sigue tu ubicación aunque no tengas la app abierta.", "data": "gpsh",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#ACCESS_BACKGROUND_LOCATION"},
-    {"id": "CONTACTS", "label": "Leer contactos", "api": "READ_CONTACTS",
-     "android": ["android.permission.READ_CONTACTS"],
-     "desc": "Ve los nombres y números de toda tu agenda.", "data": "cont",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#READ_CONTACTS"},
-    {"id": "CAMERA", "label": "Cámara", "api": "CAMERA",
-     "android": ["android.permission.CAMERA"],
-     "desc": "Puede tomar fotos y video.", "data": "foto",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#CAMERA"},
-    {"id": "MEDIA", "label": "Leer fotos y videos", "api": "READ_MEDIA_IMAGES",
-     "android": ["android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_EXTERNAL_STORAGE"],
-     "desc": "Accede a tu galería, incluida la ubicación guardada en cada foto.", "data": "gal",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#READ_MEDIA_IMAGES"},
-    {"id": "MIC", "label": "Micrófono", "api": "RECORD_AUDIO",
-     "android": ["android.permission.RECORD_AUDIO"],
-     "desc": "Puede grabar audio.", "data": "aud",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#RECORD_AUDIO"},
-    {"id": "CALLLOG", "label": "Registro de llamadas", "api": "READ_CALL_LOG",
-     "android": ["android.permission.READ_CALL_LOG"],
-     "desc": "Ve a quién llamas, cuándo y por cuánto tiempo.", "data": "llam",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#READ_CALL_LOG"},
-    {"id": "SMS", "label": "Leer SMS", "api": "READ_SMS",
-     "android": ["android.permission.READ_SMS", "android.permission.RECEIVE_SMS"],
-     "desc": "Lee tus mensajes de texto, incluidos códigos de verificación.", "data": "sms",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#READ_SMS"},
-    {"id": "PKGS", "label": "Ver apps instaladas", "api": "QUERY_ALL_PACKAGES",
-     "android": ["android.permission.QUERY_ALL_PACKAGES"],
-     "desc": "Conoce todas las demás apps de tu celular.", "data": "apps",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#QUERY_ALL_PACKAGES"},
-    {"id": "WIFI", "label": "Estado del Wi-Fi", "api": "ACCESS_WIFI_STATE",
-     "android": ["android.permission.ACCESS_WIFI_STATE"],
-     "desc": "Ve las redes Wi-Fi a tu alrededor.", "data": "wifi",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#ACCESS_WIFI_STATE"},
-    {"id": "BT", "label": "Buscar Bluetooth", "api": "BLUETOOTH_SCAN",
-     "android": ["android.permission.BLUETOOTH_SCAN"],
-     "desc": "Detecta dispositivos Bluetooth cercanos.", "data": "bt",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_SCAN"},
-    {"id": "SENS", "label": "Actividad física", "api": "ACTIVITY_RECOGNITION",
-     "android": ["android.permission.ACTIVITY_RECOGNITION", "com.google.android.gms.permission.ACTIVITY_RECOGNITION"],
-     "desc": "Sabe si caminas, corres o vas en vehículo.", "data": "act",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#ACTIVITY_RECOGNITION"},
-    {"id": "ACCOUNTS", "label": "Cuentas del equipo", "api": "GET_ACCOUNTS",
-     "android": ["android.permission.GET_ACCOUNTS"],
-     "desc": "Ve los correos de las cuentas configuradas.", "data": "cue",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#GET_ACCOUNTS"},
-    {"id": "CAL", "label": "Leer calendario", "api": "READ_CALENDAR",
-     "android": ["android.permission.READ_CALENDAR"],
-     "desc": "Lee tus eventos y citas.", "data": "age",
-     "source": "https://developer.android.com/reference/android/Manifest.permission#READ_CALENDAR"}
+    {
+      "id": "LOC",
+      "label": "Ubicación precisa",
+      "api": "ACCESS_FINE_LOCATION",
+      "android": [
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "desc": "Puede saber dónde estás con un margen de pocos metros, si le das el permiso.",
+      "data": "gps",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#ACCESS_FINE_LOCATION"
+    },
+    {
+      "id": "LOC_BG",
+      "label": "Ubicación en segundo plano",
+      "api": "ACCESS_BACKGROUND_LOCATION",
+      "android": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ],
+      "desc": "Puede seguir tu ubicación aunque no tengas la app abierta, si se lo permites expresamente.",
+      "data": "gpsh",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#ACCESS_BACKGROUND_LOCATION"
+    },
+    {
+      "id": "CONTACTS",
+      "label": "Leer contactos",
+      "api": "READ_CONTACTS",
+      "android": [
+        "android.permission.READ_CONTACTS"
+      ],
+      "desc": "Puede ver los nombres y números de tu agenda, si le das el permiso.",
+      "data": "cont",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#READ_CONTACTS"
+    },
+    {
+      "id": "CAMERA",
+      "label": "Cámara",
+      "api": "CAMERA",
+      "android": [
+        "android.permission.CAMERA"
+      ],
+      "desc": "Puede tomar fotos y video, si le das el permiso.",
+      "data": "foto",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#CAMERA"
+    },
+    {
+      "id": "MEDIA",
+      "label": "Leer fotos y videos",
+      "api": "READ_MEDIA_IMAGES",
+      "android": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "desc": "Puede ver las fotos y videos de tu galería (todos o solo los que elijas), si le das el permiso.",
+      "data": "gal",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#READ_MEDIA_IMAGES"
+    },
+    {
+      "id": "MIC",
+      "label": "Micrófono",
+      "api": "RECORD_AUDIO",
+      "android": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "desc": "Puede grabar audio, si le das el permiso.",
+      "data": "aud",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#RECORD_AUDIO"
+    },
+    {
+      "id": "CALLLOG",
+      "label": "Registro de llamadas",
+      "api": "READ_CALL_LOG",
+      "android": [
+        "android.permission.READ_CALL_LOG"
+      ],
+      "desc": "Puede ver a quién llamas, cuándo y por cuánto tiempo, si le das el permiso.",
+      "data": "llam",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#READ_CALL_LOG"
+    },
+    {
+      "id": "SMS",
+      "label": "Leer SMS",
+      "api": "READ_SMS",
+      "android": [
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS"
+      ],
+      "desc": "Puede leer tus mensajes de texto, incluidos códigos de verificación, si le das el permiso.",
+      "data": "sms",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#READ_SMS"
+    },
+    {
+      "id": "PKGS",
+      "label": "Ver apps instaladas",
+      "api": "QUERY_ALL_PACKAGES",
+      "android": [
+        "android.permission.QUERY_ALL_PACKAGES"
+      ],
+      "desc": "Puede ver la lista completa de apps de tu celular. Android lo concede sin preguntarte, pero Google Play solo lo admite en algunos tipos de apps.",
+      "data": "apps",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#QUERY_ALL_PACKAGES"
+    },
+    {
+      "id": "WIFI",
+      "label": "Estado del Wi-Fi",
+      "api": "ACCESS_WIFI_STATE",
+      "android": [
+        "android.permission.ACCESS_WIFI_STATE"
+      ],
+      "desc": "Ve a qué red Wi-Fi estás conectado. Android lo concede sin preguntarte. Para ver las redes cercanas necesita además tu ubicación precisa.",
+      "data": "wifi",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#ACCESS_WIFI_STATE"
+    },
+    {
+      "id": "BT",
+      "label": "Buscar Bluetooth",
+      "api": "BLUETOOTH_SCAN",
+      "android": [
+        "android.permission.BLUETOOTH_SCAN"
+      ],
+      "desc": "Puede detectar dispositivos Bluetooth cercanos, si le das el permiso.",
+      "data": "bt",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_SCAN"
+    },
+    {
+      "id": "SENS",
+      "label": "Actividad física",
+      "api": "ACTIVITY_RECOGNITION",
+      "android": [
+        "android.permission.ACTIVITY_RECOGNITION",
+        "com.google.android.gms.permission.ACTIVITY_RECOGNITION"
+      ],
+      "desc": "Puede saber si caminas, corres o vas en vehículo, si le das el permiso.",
+      "data": "act",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#ACTIVITY_RECOGNITION"
+    },
+    {
+      "id": "ACCOUNTS",
+      "label": "Cuentas del equipo",
+      "api": "GET_ACCOUNTS",
+      "android": [
+        "android.permission.GET_ACCOUNTS"
+      ],
+      "desc": "Desde Android 8 solo ve las cuentas que tú elijas compartir con ella o las que ella misma creó.",
+      "data": "cue",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#GET_ACCOUNTS"
+    },
+    {
+      "id": "CAL",
+      "label": "Leer calendario",
+      "api": "READ_CALENDAR",
+      "android": [
+        "android.permission.READ_CALENDAR"
+      ],
+      "desc": "Puede leer tus eventos y citas, si le das el permiso.",
+      "data": "age",
+      "source": "https://developer.android.com/reference/android/Manifest.permission#READ_CALENDAR"
+    },
+    {
+      "id": "LOC_COARSE",
+      "label": "Ubicación aproximada",
+      "api": "ACCESS_COARSE_LOCATION",
+      "android": [
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
+      "desc": "Puede saber en qué zona estás (unos 3 km a la redonda), si le das el permiso.",
+      "data": "zona",
+      "source": "https://developer.android.com/develop/sensors-and-location/location/permissions#approximate"
+    },
+    {
+      "id": "ADID",
+      "label": "Identificador publicitario",
+      "api": "AD_ID",
+      "android": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID"
+      ],
+      "desc": "Puede leer el identificador publicitario de tu celular, un código que comparten las apps y redes de anuncios para reconocerte. Android lo concede sin preguntarte; puedes borrarlo en Ajustes.",
+      "data": "adid",
+      "source": "https://support.google.com/googleplay/android-developer/answer/6048248"
+    },
+    {
+      "id": "MEDIA_LOC",
+      "label": "Ubicación de tus fotos",
+      "api": "ACCESS_MEDIA_LOCATION",
+      "android": [
+        "android.permission.ACCESS_MEDIA_LOCATION"
+      ],
+      "desc": "Le permite leer el lugar donde se tomó cada foto de tu galería. Sin este permiso, Android oculta ese dato (desde Android 10).",
+      "data": "galgeo",
+      "source": "https://developer.android.com/training/data-storage/shared/media#location-info-photos"
+    }
   ]
 }

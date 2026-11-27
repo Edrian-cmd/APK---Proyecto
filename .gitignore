@@ -4,6 +4,9 @@ apks/
 *.apks
 *.xapk
 
+# adb (platform-tools de Google): cada uno lo descarga
+tools/
+
 # resultados de APKs subidos por usuarios y resultados intermedios del lote
 backend/data/cache/
 backend/data/results/
