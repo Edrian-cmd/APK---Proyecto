@@ -51,6 +51,64 @@ y el modo demostración); es un superconjunto de la versión suelta.
 - Galaxia con pocas categorías: los grupos se acercan (separación 0,22 con 2 categorías, 0,82 con 11) para que no
   queden en esquinas opuestas. La etiqueta de una categoría se corre hacia arriba si tapa el anillo de tu app.
 
+## Auditoría, Fase 1: exactitud de la interpretación (ver `AUDITORIA.md`)
+
+La extracción cruda se validó con un **lector independiente** (`backend/tests/indep_apk.py`, sin androguard) y quedó
+como prueba automática (`test_validacion_independiente.py`). Las correcciones son de **interpretación**:
+
+- **Permisos según la versión de Android.** Se leen `maxSdkVersion` y `usesPermissionFlags`. Un permiso con
+  `maxSdkVersion` menor que `reference_api` (34, en `config.json`) no entra en P y se muestra aparte como "solo en
+  versiones antiguas". Caso real: Flashlight pide CAMERA solo hasta API 23.
+- **Mapeo ampliado:** ubicación aproximada (`LOC_COARSE`), identificador publicitario (`ADID`) y ubicación de las
+  fotos (`MEDIA_LOC`). Todos los permisos declarados se clasifican por nivel de protección según la lista oficial de
+  AOSP que trae androguard (la versión más nueva disponible): pide autorización, normal, especial, de sistema, de
+  Google, de otra empresa y propio.
+- **Capa 1 corregida según Android:** redes Wi-Fi cercanas = Wi-Fi **y** ubicación precisa (Android 10+); la
+  ubicación de las fotos exige `ACCESS_MEDIA_LOCATION` (nodo `galgeo`); GET_ACCOUNTS ya no da todas las cuentas
+  (Android 8+). Los textos de los permisos dicen "puede…, si le das el permiso": declarar no es conceder.
+- **Latentes:** se guarda qué clases usan la API. Se descartan si todo el código viene de librerías conocidas
+  (Glide, AppCompat…) o si, para su targetSdk, la API ya no depende del permiso (cuentas desde API 26 y apps
+  instaladas desde API 30). Se quitó Axplorer, porque androguard solo trae mapeos hasta la API 25 y fallaba en
+  silencio. Un latente solo **desempata** predicciones que ya superan el umbral; nunca se predice con probabilidad 0.
+- **Datos expuestos:** solo cuentan cadenas que son exactamente una URL o una IP. Se excluyen vocabularios
+  (IPTC, XMP), documentación, dominios de prueba, expresiones regulares y esquemas propios. También se excluyen las
+  IPs con el primer octeto menor que 10 (en WhatsApp eran OIDs X.509 y versiones) y los DNS públicos. Cada hallazgo
+  tiene gravedad: las claves `AIza` y las IPs de servidor son "baja" y no suman al puntaje. Se guardan los totales
+  por tipo.
+- **Configuración de red:** se interpreta `network_security_config`, que en Android 7+ manda sobre
+  `usesCleartextTraffic`. Las URLs http:// hacia dominios que la app obliga a usar con https no se cuentan. Se agrega
+  el hallazgo "confía en certificados del usuario". Casos reales: WhatsApp permite http:// en `base-config` (antes
+  no se detectaba) y TikTok permite http:// salvo en sus dominios.
+- **Componentes exportados:** no se cuentan los esperables (lanzador, widgets, eventos que solo envía el sistema,
+  enlaces BROWSABLE, compartir, ajustes). Flashlight pasa de 26 exportaciones a 1.
+- **Rastreadores:** las firmas aceptan `exclude`. AdMob ya no se detecta por `gms.ads.identifier` (falso positivo
+  en TikTok). Cada detección guarda cuántas clases la respaldan.
+- **Caminos de datos:** se renombraron (antes "posibles fugas") y ya no repiten métodos. Los sumideros de librerías
+  empaquetadas (OkHttp, Retrofit, Cronet/TTNet) ahora se reconocen: antes solo coincidían los del framework, así
+  que nunca se detectaban. Se guarda la cobertura; si no hay ningún sumidero, el informe dice "no se pudo evaluar".
+- `FACTS_VERSION = 3`: los análisis anteriores se recalculan al volver a subir el APK. Los datos de demostración y
+  los análisis viejos se leen igual (los campos nuevos son opcionales).
+
+## Apps del celular por adb (`backend/device.py`)
+
+- Sacar una APK del celular a mano (`adb shell pm path`, copiar la ruta, `adb pull`) era demasiado para un usuario.
+  La sección "O analiza una app instalada en tu celular" del inicio lo automatiza: el **servidor** (que corre en la
+  PC donde está conectado el celular) ejecuta adb, lista las apps instaladas por el usuario (`pm list packages -3`),
+  copia el `base.apk` de la elegida a una carpeta temporal, lo analiza con el mismo pipeline que una subida
+  (`_analyze_file` en `main.py`) y borra la carpeta. El resultado entra a Mis apps como cualquier APK subida.
+- De las APKs partidas (split APKs) se toma **solo `base.apk`**: tiene el Manifest y el código. Los
+  `split_config.*` traen librerías nativas, idiomas y densidades de imagen, que el análisis no usa.
+- **Nombres de las apps**: Android no da el nombre visible por adb sin abrir cada APK (sería lentísimo con 100 apps).
+  Se usa un diccionario de apps comunes (`KNOWN`), luego el nombre real si la app ya está en Mis apps y, si no, un
+  nombre armado desde el paquete (`guess_label`). Al analizarla se obtiene el nombre real del Manifest.
+- **Seguridad**: adb se llama con una lista de argumentos (sin shell en la PC). `adb shell` sí pasa el texto al
+  shell del celular, por eso el paquete y el número de serie se validan con expresiones regulares antes de usarlos
+  (hay pruebas con `com.x; rm -rf /`, `$(id)`, etc.).
+- adb no se incluye en el repositorio (son binarios de Google con su propia licencia): se busca en `QSTA_ADB`, el
+  PATH, `tools/platform-tools/` (ignorado por git), `C:\platform-tools`, el SDK de Android Studio y Descargas/Escritorio.
+- Las pruebas simulan adb (`test_device.py`); la de punta a punta "copia" desde el celular falso el APK real de
+  `apks/fdroid/`. **No se probó con un celular físico** desde el entorno de desarrollo.
+
 ## Arquitectura
 
 - Se agregaron módulos que la estructura de la sección 4.1 no listaba, para no repetir código:

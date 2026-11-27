@@ -133,11 +133,13 @@ def mask(value: str) -> str:
 def valid_public_ip(text: str) -> bool:
     host = text.split(":")[0]
     octs = host.split(".")
-    if len(octs) != 4 or any(int(o) > 255 for o in octs):
+    if len(octs) != 4 or any(int(o) > 255 for o in octs) or any(len(o) > 1 and o[0] == "0" for o in octs):
         return False
-    if all(int(o) < 10 for o in octs):          # parece un número de versión (1.0.0.2)
+    # Primer octeto < 10: en APKs reales son números de versión (2.25.11.10) u OIDs de certificados
+    # X.509 (2.5.29.14, 1.3.6.1), no servidores (verificado con WhatsApp, AUDITORIA.md E3).
+    if int(octs[0]) < 10:
         return False
-    if host in WELL_KNOWN_PUBLIC:
+    if host in WELL_KNOWN_PUBLIC or host in set(kb.secret_patterns().get("public_ips", [])):
         return False
     ip = ipaddress.ip_address(host)
     return not (ip.is_private or ip.is_loopback or ip.is_reserved or ip.is_multicast
@@ -146,6 +148,15 @@ def valid_public_ip(text: str) -> bool:
 
 def _http_allowed(url: str, exclude: list[str]) -> bool:
     rest = url[len("http://"):]
+    if "://" in rest:                       # http://hatch:// , http://meta-ai:// : esquemas propios, no web
+        return False
+    if "#" in rest:                         # http://www.xmlsecurity.org/NS/#configuration : identificador de vocabulario
+        return False
+    host_ = rest.split("/")[0].split(":")[0]
+    if host_.endswith(".") or ".." in host_ or host_.startswith("."):   # http://www. : fragmento, no dirección
+        return False
+    if any(c in rest for c in r"*$^|()[]\\"):  # http://tiny.jio.com/.*$ : es una expresión regular, no una URL
+        return False
     host = rest.split("/")[0].split(":")[0].lower()
     if not host or "." not in host and host != "localhost":
         return False
@@ -157,8 +168,14 @@ def _http_allowed(url: str, exclude: list[str]) -> bool:
     return True
 
 
-def find_secrets(strings: Iterable[tuple[str, str]]) -> list[dict]:
-    """strings: pares (texto, ubicación). Devuelve hallazgos enmascarados y sin duplicados."""
+def find_secrets(strings: Iterable[tuple[str, str]], totals: dict | None = None,
+                 url_ok: Callable[[str], bool] | None = None) -> list[dict]:
+    """strings: pares (texto, ubicación). Devuelve hallazgos enmascarados y sin duplicados.
+
+    Las URL e IP solo cuentan si la cadena ES exactamente una URL o una IP: dentro de un texto
+    (mensajes de error, User-Agent, documentación) no son conexiones. `totals`, si se pasa, recibe
+    cuántos hallazgos distintos hubo de cada tipo (se muestran como máximo `max_per_kind`).
+    `url_ok(url)` decide si Android dejaría usar esa URL http:// (network_security_config)."""
     cfg = kb.secret_patterns()
     meta = {p["kind"]: p for p in cfg["patterns"]}
     exclude = cfg["http_exclude"]
@@ -167,12 +184,16 @@ def find_secrets(strings: Iterable[tuple[str, str]]) -> list[dict]:
     seen: set[str] = set()
 
     def add(kind, value, loc):
-        if value in seen or len(found[kind]) >= limit:
+        if value in seen:
             return
         seen.add(value)
+        if totals is not None:
+            totals[kind] = totals.get(kind, 0) + 1
+        if len(found[kind]) >= limit:
+            return
         p = meta[kind]
-        found[kind].append({"kind": kind, "title": p["title"], "masked": mask(value) if kind != "cleartext_url" else _mask_url(value),
-                            "desc": p["desc"], "location": loc})
+        found[kind].append({"kind": kind, "title": p["title"], "masked": mask(value) if kind not in ("cleartext_url", "fixed_ip") else _mask_url(value),
+                            "desc": p["desc"], "location": loc, "severity": p.get("severity", "media")})
 
     for text, loc in strings:
         if not text or len(text) > 4000:
@@ -180,10 +201,14 @@ def find_secrets(strings: Iterable[tuple[str, str]]) -> list[dict]:
         if "AIza" in text:
             for _, v in AFD_GOOGLE_KEY.scan(text, "A"):
                 add("google_api_key", v, loc)
-        if "http://" in text:
+        if text.startswith("http://") and not any(c.isspace() for c in text):
             for _, v in AFD_HTTP.scan(text, "h"):
-                if _http_allowed(v, exclude):
-                    add("cleartext_url", v, loc)
+                if v == text and _http_allowed(v, exclude):
+                    if url_ok is None or url_ok(v):
+                        add("cleartext_url", v, loc)
+                    elif totals is not None and v not in seen:
+                        seen.add(v)
+                        totals["cleartext_url_blocked"] = totals.get("cleartext_url_blocked", 0) + 1
         if "sk_live_" in text:
             for m in RE_PAYMENT.finditer(text):
                 add("payment_token", m.group(0), loc)

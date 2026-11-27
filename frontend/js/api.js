@@ -23,6 +23,11 @@ const API = {
   removeMine: id => API.json('/api/mine/' + encodeURIComponent(id), {method: 'DELETE'}),
   compare: (a, b) => API.json('/api/compare?a=' + encodeURIComponent(a) + '&b=' + encodeURIComponent(b) + '&base=' + BASE),
   progress: job => API.json('/api/analyze/' + encodeURIComponent(job) + '/progress'),
+  deviceStatus: () => API.json('/api/device/status'),
+  deviceApps: serial => API.json('/api/device/apps?serial=' + encodeURIComponent(serial)),
+  deviceAnalyze: (serial, pkg, job) => API.json('/api/device/analyze', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({serial, package: pkg, job_id: job, base: BASE, category: ($('upCat') && $('upCat').value) || ''})}),
   analyze(file, job) {
     const fd = new FormData();
     fd.append('file', file);
