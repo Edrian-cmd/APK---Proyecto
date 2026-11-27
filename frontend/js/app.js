@@ -31,6 +31,7 @@ async function init() {
 async function refreshBase() {
   const [b, gal, list] = await Promise.all([API.bases(), API.galaxy(), API.demos()]);
   BASES = b;
+  if (b.max_upload_text) $('maxSize').textContent = b.max_upload_text;
   setGalaxy(gal);
   renderSwitches();
   renderHomeList(list);
@@ -102,7 +103,7 @@ function resetHome() {
 }
 function showError(code, msg, sub) {
   $('drop').hidden = true; $('phone').hidden = true; $('prog').hidden = true; $('err').hidden = false;
-  $('errMsg').textContent = msg || {invalid_apk: 'Ese archivo no es un APK válido', too_large: 'El archivo pesa más de 200 MB'}[code] || 'No pudimos analizar esta app (puede estar protegida u ofuscada)';
+  $('errMsg').textContent = msg || {invalid_apk: 'Ese archivo no es un APK válido', too_large: `El archivo pesa más de ${BASES.max_upload_text || '1 GB'}`}[code] || 'No pudimos analizar esta app (puede estar protegida u ofuscada)';
   $('errSub').textContent = sub || ERR_SUB[code] || '';
   busy = false;
 }
@@ -117,7 +118,7 @@ function setProgress(step, label) {
 async function upload(file) {
   if (busy) return;
   if (!/\.apk$/i.test(file.name)) return showError('invalid_apk');
-  if (file.size > 200 * 1024 * 1024) return showError('too_large');
+  if (file.size > (BASES.max_upload_mb || 1024) * 1024 * 1024) return showError('too_large');
   runJob(job => API.analyze(file, job), 1);
 }
 
