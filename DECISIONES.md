@@ -51,6 +51,18 @@ y el modo demostración); es un superconjunto de la versión suelta.
 - Galaxia con pocas categorías: los grupos se acercan (separación 0,22 con 2 categorías, 0,82 con 11) para que no
   queden en esquinas opuestas. La etiqueta de una categoría se corre hacia arriba si tapa el anillo de tu app.
 
+## Auditoría, Fase 2: solidez de las inferencias
+
+- Cada nodo tiene un **nivel**: hecho (capa 0), capacidad (1), inferencia (2) y riesgo (3). Las reglas de capa 2 dicen
+  qué más haría falta (`requires`). Las de capa 3 exigen evidencia del APK (`needs`: `net` = permiso INTERNET,
+  `trackers` = algún rastreador, `ads` = SDK de publicidad o atribución, o permiso AD_ID) y se filtran **antes**
+  del encadenamiento (`report.active_rules`), así que un riesgo sin evidencia no se deduce.
+- Si BLUETOOTH_SCAN tiene `neverForLocation`, las reglas de capa ≥ 2 que usan Bluetooth no se aplican.
+- Los riesgos alcanzables con un solo permiso están fijados en `test_auditoria_fase2.SINGLE_PERMISSION_RISKS`, con
+  su justificación. Ampliar esa lista exige justificarlo con una fuente.
+- Se quitaron `precio` y `supl`. Las fuentes de las reglas no pueden decir "a verificar" (lo comprueba una prueba).
+- Las predicciones ignoran los permisos limitados por `maxSdkVersion`, y la actualización 2 lleva `joint`.
+
 ## Auditoría, Fase 1: exactitud de la interpretación (ver `AUDITORIA.md`)
 
 La extracción cruda se validó con un **lector independiente** (`backend/tests/indep_apk.py`, sin androguard) y quedó

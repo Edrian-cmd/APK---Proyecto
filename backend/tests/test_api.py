@@ -23,7 +23,7 @@ def test_galaxia_devuelve_puntos():
 def test_categorias_y_conocimiento():
     assert len(client.get("/api/categories").json()) == 11
     kb = client.get("/api/knowledge").json()
-    assert len(kb["nodes"]) == 17 + 17 + 11 + 7   # permisos, datos, inferencias, consecuencias
+    assert len(kb["nodes"]) == 17 + 17 + 12 + 5   # permisos, datos, inferencias, riesgos
 
 
 def test_informe_de_una_app_del_dataset():

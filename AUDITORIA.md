@@ -275,3 +275,51 @@ Puntaje: TikTok **100 → 55**; Flashlight 16 → 16.
 - **Latentes ofuscados:** en Flashlight siguen 3 latentes de clases ofuscadas (`c8.f`, `b8.g`, `a8.j`) que probablemente son librerías. Se muestran como "origen no identificado", que es honesto, pero no se puede afinar sin desofuscar.
 - **Firebase Analytics en TikTok:** solo 2 clases la respaldan. Puede ser un resto de la librería y no un uso real. SOSPECHA.
 - **Trazabilidad (D2):** el APK sigue borrándose tras analizarlo desde la web. Los de `apks/` se conservan a mano.
+
+---
+
+## 10. Estado después de la Fase 2: solidez de las inferencias (2026-11-27)
+
+Pruebas: **108 pasan**. `test_auditoria_fase2.py` (13 pruebas) verifica **propiedades de toda la base de reglas**, no
+solo ejemplos: si alguien agrega una regla que vuelve a saltar de un permiso a un riesgo, la suite falla.
+
+### Cambios
+- **Modelo de cuatro niveles** en cada nodo del grafo (`level`) y en la interfaz (insignia, color y explicación):
+  1. **Hecho:** el permiso está declarado. Declararlo no significa tenerlo concedido.
+  2. **Capacidad técnica:** puede obtener el dato si el usuario concede el permiso.
+  3. **Inferencia posible:** cada regla dice qué más haría falta (`requires`).
+  4. **Riesgo:** depende de la empresa y solo se considera si el APK aporta evidencia (`needs`: internet, rastreadores
+     o SDK de anuncios). La evidencia concreta se muestra en el panel.
+- **Reglas reescritas** (B1):
+  - "con quién convives" exige Bluetooth **y** ubicación en segundo plano, y se anula si la app declara `neverForLocation`;
+  - "círculo cercano" sale de llamadas o SMS, no de la agenda;
+  - "datos de terceros" sale de la agenda o del registro de llamadas, ya no de "tu rostro";
+  - "vida sentimental" solo sale de las apps de citas;
+  - "perfil publicitario" ya no sale de la rutina;
+  - "venta a intermediarios" exige un rastreador detectado;
+  - nueva inferencia "tu actividad en otras apps", a partir del identificador publicitario (Binns et al. 2018).
+- **Se eliminaron** `precio` y `supl` (B3): sus fuentes estaban marcadas "a verificar" y nunca se verificaron.
+- **Predicciones** (B4):
+  - la actualización 2 muestra la probabilidad conjunta P(q₁)·P(q₂|q₁);
+  - no se predicen permisos que la app limitó a Android antiguo (la linterna ya no "podría pedir Cámara 90 %").
+- **Riesgos alcanzables con un solo permiso**: quedan fijados en una lista explícita, cada uno con su
+  justificación (`SINGLE_PERMISSION_RISKS`):
+  - ubicación en segundo plano;
+  - agenda y registro de llamadas (son datos de terceros);
+  - SMS;
+  - lista de apps;
+  - identificador publicitario.
+
+### Resultado con las apps reales
+
+| App | Antes de la auditoría | Después de la Fase 2 |
+|---|---|---|
+| Linterna | 1 permiso → … → "exposición de terceros (Cambridge Analytica)" | 0 permisos sensibles en Android actual: ningún dato, inferencia ni riesgo |
+| TikTok | 7 riesgos y consecuencias, todos "deducibles" | 2 riesgos con evidencia: perfil publicitario (AppsFlyer + AD_ID) y datos de terceros (agenda + INTERNET) |
+| WhatsApp | 6 consecuencias, incluida "precios a tu medida" | 2 riesgos: perfil publicitario (AD_ID) y datos de terceros. Ya no aparece "venta a intermediarios", porque no tiene rastreadores |
+
+### Sigue pendiente (Fase 3)
+- Juicios estadísticos contra datos simulados: los "excesivos" de WhatsApp y las predicciones (S1).
+- Puntaje saturado: WhatsApp sigue en 100 (C1).
+- Constellation saturada con apps reales (C).
+- Los caminos de datos siguen siendo alcanzabilidad: están bien rotulados, pero no se distingue la función normal de la dudosa.
