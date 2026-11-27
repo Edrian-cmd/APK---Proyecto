@@ -1,5 +1,5 @@
 {
-  "_comment": "Base de conocimiento (capas 1, 2 y 3). Cada nodo es una regla: id ⇐ from[0] op from[1] op ... con op ∈ {or, and}. Sembrada con los nodos del prototipo (SPEC 6). El equipo debe ampliarla a 50–100 reglas y revisar cada 'source'.",
+  "_comment": "Capas 1 a 3 de la base de conocimiento. Capa 1 = dato que la app puede obtener (capacidad técnica). Capa 2 = inferencia posible: 'requires' dice qué más haría falta. Capa 3 = riesgo que depende de lo que haga la empresa: solo se considera si el APK tiene la evidencia de 'needs' (net = permiso INTERNET, trackers = algún rastreador, ads = SDK de publicidad/atribución o identificador publicitario). Fase 2 de la auditoría: se quitaron los saltos de un solo eslabón hacia la capa 3 y las consecuencias 'precio' y 'supl', cuyas fuentes nunca se verificaron.",
   "nodes": [
     {
       "id": "gps",
@@ -198,10 +198,11 @@
       "from": [
         "gpsh",
         "galgeo",
-        "wifi"
+        "gps"
       ],
-      "desc": "Los lugares donde pasas la noche, la ubicación guardada en tus fotos o la red Wi-Fi de casa delatan tu domicilio.",
-      "source": "Krumm, J. (2007). Inference Attacks on Location Tracks. Pervasive Computing, LNCS 4480."
+      "desc": "El lugar donde pasas las noches se repite en tus ubicaciones y en tus fotos: con suficientes datos se puede deducir tu domicilio.",
+      "source": "Krumm, J. (2007). Inference Attacks on Location Tracks. Pervasive Computing, LNCS 4480.",
+      "requires": "Que la app registre tu ubicación varias veces, sobre todo de noche, o que lea fotos tomadas en casa, y que alguien procese esos datos."
     },
     {
       "id": "trab",
@@ -209,11 +210,11 @@
       "layer": 2,
       "op": "or",
       "from": [
-        "gpsh",
-        "age"
+        "gpsh"
       ],
       "desc": "El lugar donde estás de lunes a viernes de día.",
-      "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs. Pervasive Computing."
+      "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs. Pervasive Computing.",
+      "requires": "Ubicación en segundo plano durante días laborables: la app tiene que seguirte aunque no la uses."
     },
     {
       "id": "rut",
@@ -226,7 +227,8 @@
         "age"
       ],
       "desc": "A qué hora sales, cuándo vuelves, cuándo duermes.",
-      "source": "de Montjoye, Y.-A. et al. (2013). Unique in the Crowd: The privacy bounds of human mobility. Scientific Reports 3."
+      "source": "de Montjoye, Y.-A. et al. (2013). Unique in the Crowd: The privacy bounds of human mobility. Scientific Reports 3.",
+      "requires": "Datos acumulados durante días (ubicación, movimiento o agenda)."
     },
     {
       "id": "circ",
@@ -235,10 +237,11 @@
       "op": "or",
       "from": [
         "llam",
-        "cont"
+        "sms"
       ],
-      "desc": "Las personas con las que más hablas.",
-      "source": "Eagle, N., Pentland, A. y Lazer, D. (2009). Inferring friendship network structure by using mobile phone data. PNAS 106(36)."
+      "desc": "Las personas con las que más hablas o te escribes.",
+      "source": "Eagle, N., Pentland, A. y Lazer, D. (2009). Inferring friendship network structure by using mobile phone data. PNAS 106(36).",
+      "requires": "Contar cuántas llamadas o mensajes intercambias con cada persona."
     },
     {
       "id": "sal",
@@ -246,11 +249,11 @@
       "layer": 2,
       "op": "or",
       "from": [
-        "apps",
-        "act"
+        "apps"
       ],
-      "desc": "Una app de diabetes o de embarazo instalada, o tu nivel de actividad.",
-      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone. ACM SIGMOBILE MC2R 18(2)."
+      "desc": "Una app de diabetes, de embarazo o de salud mental instalada en tu celular.",
+      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone. ACM SIGMOBILE MC2R 18(2).",
+      "requires": "Interpretar qué apps tienes instaladas (por ejemplo, de diabetes o de embarazo)."
     },
     {
       "id": "fin",
@@ -262,7 +265,8 @@
         "sms"
       ],
       "desc": "Apps de préstamos o SMS de tu banco revelan si tienes deudas.",
-      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone."
+      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone.",
+      "requires": "Interpretar tus apps de préstamos o bancos, o los SMS de tu banco."
     },
     {
       "id": "cre",
@@ -274,7 +278,8 @@
         "apps"
       ],
       "desc": "Visitas frecuentes a un templo o a un local partidario, o las apps que usas.",
-      "source": "Kosinski, M., Stillwell, D. y Graepel, T. (2013). Private traits and attributes are predictable from digital records of human behavior. PNAS 110(15)."
+      "source": "Kosinski, M., Stillwell, D. y Graepel, T. (2013). Private traits and attributes are predictable from digital records of human behavior. PNAS 110(15).",
+      "requires": "Visitas repetidas a un templo o un local partidario (ubicación en segundo plano), o las apps que usas."
     },
     {
       "id": "amor",
@@ -282,11 +287,11 @@
       "layer": 2,
       "op": "or",
       "from": [
-        "apps",
-        "llam"
+        "apps"
       ],
-      "desc": "Apps de citas o una llamada nocturna diaria al mismo número.",
-      "source": "Seneviratne, S. et al. (2014); Eagle, N. et al. (2009)."
+      "desc": "Las apps de citas instaladas en tu celular.",
+      "source": "Seneviratne, S. et al. (2014). Predicting user traits from a snapshot of apps installed on a smartphone. ACM SIGMOBILE MC2R 18(2).",
+      "requires": "Interpretar las apps de citas que tienes instaladas."
     },
     {
       "id": "iden",
@@ -298,7 +303,20 @@
         "sms"
       ],
       "desc": "Tu correo y los códigos SMS vinculan el teléfono a tu nombre.",
-      "source": "https://developer.android.com/identity/user-data-ids"
+      "source": "https://developer.android.com/identity/user-data-ids",
+      "requires": "Cruzar el correo de tu cuenta o los SMS con otros registros."
+    },
+    {
+      "id": "xapp",
+      "layer": 2,
+      "op": "or",
+      "from": [
+        "adid"
+      ],
+      "requires": "Que la app comparta el identificador con redes de anuncios o de atribución (lo hacen los SDK de publicidad).",
+      "label": "Tu actividad en otras apps",
+      "desc": "Con el identificador publicitario, las redes de anuncios pueden unir lo que haces en esta app con lo que haces en otras que también lo usan.",
+      "source": "Binns, R. et al. (2018). Third Party Tracking in the Mobile Ecosystem. Proceedings of the 10th ACM Conference on Web Science."
     },
     {
       "id": "cara",
@@ -310,19 +328,21 @@
         "gal"
       ],
       "desc": "Las fotos permiten reconocer tu cara y la de otras personas.",
-      "source": "Acquisti, A., Gross, R. y Stutzman, F. (2014). Face Recognition and Privacy in the Age of Augmented Reality. Journal of Privacy and Confidentiality 6(2)."
+      "source": "Acquisti, A., Gross, R. y Stutzman, F. (2014). Face Recognition and Privacy in the Age of Augmented Reality. Journal of Privacy and Confidentiality 6(2).",
+      "requires": "Aplicar reconocimiento facial a tus fotos."
     },
     {
       "id": "conv",
       "label": "Con quién convives",
       "layer": 2,
-      "op": "or",
+      "op": "and",
       "from": [
         "bt",
-        "wifi"
+        "gpsh"
       ],
-      "desc": "Los dispositivos que ves cada noche revelan con quién vives.",
-      "source": "Eagle, N. y Pentland, A. (2006). Reality mining: sensing complex social systems. Personal and Ubiquitous Computing 10(4)."
+      "desc": "Los mismos dispositivos que aparecen cada noche donde duermes revelan con quién vives.",
+      "source": "Eagle, N. y Pentland, A. (2006). Reality mining: sensing complex social systems. Personal and Ubiquitous Computing 10(4).",
+      "requires": "Registrar cada noche, en el mismo lugar, qué dispositivos Bluetooth hay cerca: necesita Bluetooth Y ubicación en segundo plano."
     },
     {
       "id": "pub",
@@ -330,14 +350,20 @@
       "layer": 3,
       "op": "or",
       "from": [
-        "rut",
         "sal",
         "fin",
         "amor",
-        "cre"
+        "cre",
+        "xapp"
       ],
       "desc": "Anuncios basados en rasgos que nunca declaraste.",
-      "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability."
+      "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability.",
+      "needs": [
+        "ads"
+      ],
+      "needs_text": [
+        "La app incluye un SDK de publicidad o de atribución de anuncios, o lee el identificador publicitario."
+      ]
     },
     {
       "id": "broker",
@@ -349,18 +375,13 @@
         "casa"
       ],
       "desc": "Con nombre y dirección, el perfil puede revenderse.",
-      "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability."
-    },
-    {
-      "id": "precio",
-      "label": "Precios o créditos a tu medida",
-      "layer": 3,
-      "op": "or",
-      "from": [
-        "fin"
+      "source": "Federal Trade Commission (2014). Data Brokers: A Call for Transparency and Accountability.",
+      "needs": [
+        "trackers"
       ],
-      "desc": "Ofertas o tasas ajustadas a lo que creen que puedes pagar.",
-      "source": "Consumer Financial Protection Bureau / literatura sobre credit scoring con datos alternativos (a verificar por el equipo)."
+      "needs_text": [
+        "La app incluye librerías de otras empresas que reciben datos (rastreadores)."
+      ]
     },
     {
       "id": "track",
@@ -371,32 +392,32 @@
         "casa",
         "trab"
       ],
-      "desc": "Sabiendo dónde vives y trabajas, cualquiera puede encontrarte.",
-      "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs."
-    },
-    {
-      "id": "supl",
-      "label": "Riesgo de suplantación",
-      "layer": 3,
-      "op": "and",
-      "from": [
-        "iden",
-        "circ"
+      "desc": "Sabiendo dónde vives y dónde trabajas, quien tenga esos datos podría encontrarte.",
+      "source": "Golle, P. y Partridge, K. (2009). On the Anonymity of Home/Work Location Pairs.",
+      "needs": [
+        "net"
       ],
-      "desc": "Identidad más contactos cercanos: lo que necesita un estafador.",
-      "source": "INCIBE / guías de prevención de suplantación de identidad (a verificar por el equipo)."
+      "needs_text": [
+        "La app puede conectarse a internet (permiso INTERNET)."
+      ]
     },
     {
       "id": "terc",
-      "label": "Exposición de personas que no instalaron la app",
+      "label": "Datos de personas que no instalaron la app",
       "layer": 3,
       "op": "or",
       "from": [
-        "circ",
-        "cara"
+        "cont",
+        "llam"
       ],
-      "desc": "Tus contactos y las caras en tus fotos quedan expuestos sin haber aceptado nada (como en el caso Cambridge Analytica).",
-      "source": "Information Commissioner's Office (2018). Investigation into the use of data analytics in political campaigns."
+      "desc": "Los nombres y números de tus contactos, o con quién hablas, quedan al alcance de la app sin que esas personas hayan aceptado nada.",
+      "source": "Information Commissioner's Office (2018). Investigation into the use of data analytics in political campaigns.",
+      "needs": [
+        "net"
+      ],
+      "needs_text": [
+        "La app puede conectarse a internet (permiso INTERNET)."
+      ]
     },
     {
       "id": "psico",
@@ -408,7 +429,13 @@
         "cre"
       ],
       "desc": "Contenido pensado para convencer a alguien exactamente como tú.",
-      "source": "Matz, S. C. et al. (2017). Psychological targeting as an effective approach to digital mass persuasion. PNAS 114(48)."
+      "source": "Matz, S. C. et al. (2017). Psychological targeting as an effective approach to digital mass persuasion. PNAS 114(48).",
+      "needs": [
+        "ads"
+      ],
+      "needs_text": [
+        "La app incluye un SDK de publicidad o de atribución de anuncios, o lee el identificador publicitario."
+      ]
     }
   ]
 }
