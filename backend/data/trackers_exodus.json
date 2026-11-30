@@ -1,0 +1,5685 @@
+{
+ "_licencia": "Datos derivados de Exodus Privacy (https://reports.exodus-privacy.eu.org/api/trackers), publicados bajo la Open Database License (ODbL) 1.0; contenidos bajo la Database Contents License (DbCL) 1.0. Este archivo es una base derivada y se distribuye bajo ODbL 1.0.",
+ "_metodo": "Generado por backend/scripts/importar_firmas_exodus.py: expresiones regulares convertidas a prefijos de paquete, sin raíces de empresas, con correcciones revisadas (OVERRIDES).",
+ "total_exodus": 432,
+ "importadas": 424,
+ "trackers": [
+  {
+   "name": "360Dialog",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Identificación",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.threesixtydialog.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 323,
+   "website": "https://www.360dialog.com"
+  },
+  {
+   "name": "Aarki",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Identificación",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.aarki"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 326,
+   "website": "https://www.aarki.com"
+  },
+  {
+   "name": "ABTasty",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.abtasty"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 324,
+   "website": "https://www.abtasty.com"
+  },
+  {
+   "name": "AccountKit",
+   "type": "Identificación",
+   "categories": [
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.facebook.accountkit"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 91,
+   "website": "https://www.accountkit.com/"
+  },
+  {
+   "name": "ACRA",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "ch.acra",
+    "org.acra"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 444,
+   "website": "https://www.acra.ch/"
+  },
+  {
+   "name": "ACRCloud",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.acrcloud"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 325,
+   "website": "https://acrcloud.com/"
+  },
+  {
+   "name": "Actv8me",
+   "type": "Perfilado",
+   "categories": [
+    "Perfilado",
+    "Identificación",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "me.actv8"
+   ],
+   "desc": "Construye un perfil de tus intereses o comportamiento.",
+   "exodus_id": 327,
+   "website": "https://www.actv8me.com/"
+  },
+  {
+   "name": "Acuant",
+   "type": "Perfilado",
+   "categories": [
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.acuant.acuantcamera"
+   ],
+   "desc": "Construye un perfil de tus intereses o comportamiento.",
+   "exodus_id": 386,
+   "website": "https://www.acuantcorp.com"
+  },
+  {
+   "name": "Ad Generation",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.socdm.d.adgeneration"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 365,
+   "website": "https://supership.jp/business/adgeneration/"
+  },
+  {
+   "name": "AD(X)",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adxcorp.ads",
+    "com.adxcorp.nativead"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 424,
+   "website": "https://adxcorp.kr/"
+  },
+  {
+   "name": "Ad4Screen",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.ad4screen.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 4,
+   "website": "http://www.ad4screen.com"
+  },
+  {
+   "name": "AdAdapted",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adadapted.android.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 272,
+   "website": "https://www.adadapted.com"
+  },
+  {
+   "name": "Adbrix",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.igaworks.adbrix"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 256,
+   "website": "http://ad-brix.com/"
+  },
+  {
+   "name": "AdBuddiz",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.purplebrain.adbuddiz.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 216,
+   "website": "http://www.adbuddiz.com/abuse?hl=fr"
+  },
+  {
+   "name": "Adcash",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adcash.mobileads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 274,
+   "website": "https://adcash.com"
+  },
+  {
+   "name": "Adcenix",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adcenix"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 359,
+   "website": "http://adcenix.com"
+  },
+  {
+   "name": "AdColony",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adcolony",
+    "com.jirbo.adcolony"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 90,
+   "website": "http://adcolony.com/"
+  },
+  {
+   "name": "Add Apt Tr",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.intentsoftware.addapptr"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 36,
+   "website": "https://www.addapptr.com"
+  },
+  {
+   "name": "AdFalcon",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.noqoush.adfalcon.android.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 295,
+   "website": "http://adfalcon.com"
+  },
+  {
+   "name": "AdFit (Daum)",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.kakao.adfit"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 156,
+   "website": "https://www.daum.net"
+  },
+  {
+   "name": "Adform",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.adform.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 157,
+   "website": "https://site.adform.com"
+  },
+  {
+   "name": "Adfurikun",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.glossomads.sdk",
+    "jp.tjkapp.adfurikunsdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 158,
+   "website": "https://adfurikun.jp/adfurikun/"
+  },
+  {
+   "name": "AdGateMedia",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adgatemedia"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 425,
+   "website": "https://adgatemedia.com/"
+  },
+  {
+   "name": "AdGem",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adgem.android"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 437,
+   "website": "https://adgem.com/"
+  },
+  {
+   "name": "Adincube",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.adincube.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 165,
+   "website": "https://www.adincube.com/"
+  },
+  {
+   "name": "Adjoe",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "io.adjoe.protection",
+    "io.adjoe.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 366,
+   "website": "https://adjoe.io/"
+  },
+  {
+   "name": "Adjust",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.adjust.android.sdk",
+    "com.adjust.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 52,
+   "website": "https://www.adjust.com/"
+  },
+  {
+   "name": "Adjust Unbotify",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.unbotify.mobile.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 428,
+   "website": "https://www.adjust.com/product/unbotify/"
+  },
+  {
+   "name": "ADLIB",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.mocoplex.adlib"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 177,
+   "website": "https://adlibr.com"
+  },
+  {
+   "name": "AdLocus",
+   "type": "Perfilado",
+   "categories": [
+    "Perfilado",
+    "Identificación",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.adlocus"
+   ],
+   "desc": "Construye un perfil de tus intereses o comportamiento.",
+   "exodus_id": 358,
+   "website": "https://adlocus.com"
+  },
+  {
+   "name": "AdMarvel",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.admarvel"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 426,
+   "website": "https://www.crunchbase.com/organization/admarvel"
+  },
+  {
+   "name": "Admitad",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "ru.tachos.admitadstatisticsdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 360,
+   "website": "https://www.admitad.com"
+  },
+  {
+   "name": "Admixer",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.admixer",
+    "net.admixer.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 275,
+   "website": "http://admixer.co.kr/"
+  },
+  {
+   "name": "Admost",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "admost.adserver",
+    "admost.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 276,
+   "website": "https://admost.com/"
+  },
+  {
+   "name": "AdMuing",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.admuing.danmaku"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 273,
+   "website": "https://github.com/admuing"
+  },
+  {
+   "name": "Adobe Experience Cloud",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.adobe.marketing.mobile"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 229,
+   "website": "https://www.adobe.com/experience-cloud.html"
+  },
+  {
+   "name": "Adot",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.adotmob"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 161,
+   "website": "https://we-are-adot.com/"
+  },
+  {
+   "name": "adPOPcorn",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.igaworks.adpopcorn",
+    "com.igaworks.ssp"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 321,
+   "website": "https://adpopcorn.com/"
+  },
+  {
+   "name": "AdTiming",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adtiming",
+    "com.aiming.mdt"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 427,
+   "website": "https://www.adtiming.com/"
+  },
+  {
+   "name": "AdTrial",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adtrial.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 438,
+   "website": "https://adtrial.com/"
+  },
+  {
+   "name": "AerServ",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.aerserv.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 196,
+   "website": "https://www.aerserv.com/"
+  },
+  {
+   "name": "Airpush",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.airpush"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 337,
+   "website": "https://airpush.com/"
+  },
+  {
+   "name": "Akamai MAP",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.akamai.android.sdk.AkaMap"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 334,
+   "website": "https://www.akamai.com/"
+  },
+  {
+   "name": "Alimama (formerly AdsMogo)",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adsmogo",
+    "com.alimama"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 338,
+   "website": "https://www.alimama.com/"
+  },
+  {
+   "name": "Alohalytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "org.alohalytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 277,
+   "website": "https://github.com/biodranik/Alohalytics"
+  },
+  {
+   "name": "Alooma",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.github.aloomaio.androidsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 400,
+   "website": "https://www.alooma.com"
+  },
+  {
+   "name": "Alphonso",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "tv.alphonso.service"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 82,
+   "website": "http://alphonso.tv"
+  },
+  {
+   "name": "Altamob",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.altamob.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 269,
+   "website": "https://www.altamob.com/en/index.html"
+  },
+  {
+   "name": "AltBeacon",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.altbeacon.beacon",
+    "org.altbeacon.beacon",
+    "org.altbeacon.bluetooth"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 219,
+   "website": "https://altbeacon.org"
+  },
+  {
+   "name": "Amazon Advertisement",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.amazon.device.ads"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 92,
+   "website": "https://developer.amazon.com/public/apis/earn/mobile-ads/docs/quick-start"
+  },
+  {
+   "name": "Amazon Analytics (Amazon insights)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.amazon.insights",
+    "com.amazonaws.mobileconnectors.amazonmobileanalytics",
+    "com.amazonaws.mobileconnectors.pinpoint.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 95,
+   "website": "https://developer.amazon.com/docs/apps-and-games/sdk-downloads.html"
+  },
+  {
+   "name": "Amazon Mobile Analytics (Amplify)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.amplifyframework.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 423,
+   "website": "https://aws.amazon.com/amplify/"
+  },
+  {
+   "name": "Amazon Mobile Associates",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.amazon.device.associates"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 93,
+   "website": "https://developer.amazon.com/mobile-associates"
+  },
+  {
+   "name": "AMoAd",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.amoad"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 271,
+   "website": "https://www.amoad.com"
+  },
+  {
+   "name": "Amobee",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.amobee"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 278,
+   "website": "https://amobee.com"
+  },
+  {
+   "name": "Amplitude",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.amplitude"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 125,
+   "website": "http://www.amplitude.com"
+  },
+  {
+   "name": "Anagog",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.anagog.jedai"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 279,
+   "website": "https://anagog.com"
+  },
+  {
+   "name": "Analytics by NPAW (Youbora Suite)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.npaw.youbora"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 401,
+   "website": "https://nicepeopleatwork.com/"
+  },
+  {
+   "name": "Anvato (A Google Company)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Identificación",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.anvato.androidsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 387,
+   "website": "https://cloud.google.com/solutions/media-entertainment/?a=2"
+  },
+  {
+   "name": "AnySDK",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.anysdk.framework.AdsWrapper",
+    "com.anysdk.framework.AnalyticsWrapper"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 339,
+   "website": "http://www.anysdk.com/"
+  },
+  {
+   "name": "AppAnalytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "io.appanalytics.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 131,
+   "website": "http://appanalytics.io/"
+  },
+  {
+   "name": "AppBrain",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.appbrain"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 136,
+   "website": "https://www.appbrain.com/info/help/sdk/index.html"
+  },
+  {
+   "name": "Appcelerator Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.appcelerator.aps",
+    "org.appcelerator.titanium.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 255,
+   "website": "https://www.appcelerator.com"
+  },
+  {
+   "name": "Appdynamics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.appdynamics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 194,
+   "website": "https://www.appdynamics.com/"
+  },
+  {
+   "name": "Applause",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores",
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.applause.android"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 132,
+   "website": "http://www.applause.com"
+  },
+  {
+   "name": "AppLovin (MAX and SparkLabs)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Identificación",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.applovin"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 72,
+   "website": "https://www.applovin.com/"
+  },
+  {
+   "name": "AppMetrica",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.yandex.metrica"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 140,
+   "website": "https://tech.yandex.com/metrica-mobile-sdk/"
+  },
+  {
+   "name": "AppMonet",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.monet"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 163,
+   "website": "http://appmonet.com"
+  },
+  {
+   "name": "Appnext",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.appnext.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 184,
+   "website": "https://www.appnext.com/"
+  },
+  {
+   "name": "AppNexus",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.appnexus.opensdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 15,
+   "website": "https://www.appnexus.com/"
+  },
+  {
+   "name": "Appodeal",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.appodeal.ads",
+    "com.appodealx"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 162,
+   "website": "https://www.appodeal.com"
+  },
+  {
+   "name": "Appodeal Stack",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.explorestack"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 368,
+   "website": "https://appodealstack.com/about/"
+  },
+  {
+   "name": "AppSee",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.appsee"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 126,
+   "website": "https://www.appsee.com/"
+  },
+  {
+   "name": "AppsFlyer",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.appsflyer"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 12,
+   "website": "http://AppsFlyer.com"
+  },
+  {
+   "name": "AppsGeyser",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.appsgeyser.multiTabApp.VideoPlayerActivity",
+    "com.appsgeyser.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 369,
+   "website": "https://appsgeyser.com/"
+  },
+  {
+   "name": "Apptentive",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.apptentive"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 115,
+   "website": "https://www.apptentive.com/"
+  },
+  {
+   "name": "Apptimize",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.apptimize"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 135,
+   "website": "http://www.apptimize.com"
+  },
+  {
+   "name": "AppVador",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.appvador.ads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 367,
+   "website": "http://www.appvador.com/"
+  },
+  {
+   "name": "Apsalar",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.apsalar.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 260,
+   "website": "https://singular.net"
+  },
+  {
+   "name": "Apteligent by VMWare (formerly Crittercism)",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.crittercism.app.Crittercism"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 155,
+   "website": "http://www.apteligent.com"
+  },
+  {
+   "name": "Areametrics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.areametrics.areametricssdk",
+    "com.areametrics.nosdkandroid"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 55,
+   "website": "https://areametrics.com/"
+  },
+  {
+   "name": "ATInternet",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.atinternet"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 31,
+   "website": "https://www.atinternet.com/en/"
+  },
+  {
+   "name": "Audience Studio (Krux)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.krux.androidsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 3,
+   "website": "https://www.salesforce.com/products/marketing-cloud/data-management/?mc=DMP"
+  },
+  {
+   "name": "Auditude",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.auditude.ads"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 203,
+   "website": "https://www.adobe.com/privacy/policies/auditude.html"
+  },
+  {
+   "name": "AutoNavi / Amap",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.amap.api"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 361,
+   "website": "https://mobile.amap.com/"
+  },
+  {
+   "name": "Axonix",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.axonix.android.sdk",
+    "com.mobclix.android.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 226,
+   "website": "http://axonix.com/"
+  },
+  {
+   "name": "Backelite",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.backelite.android",
+    "com.backelite.bkdroid"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 54,
+   "website": "https://www.backelite.com/"
+  },
+  {
+   "name": "Backtrace",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "backtraceio.library"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 445,
+   "website": "https://backtrace.io"
+  },
+  {
+   "name": "Baidu APPX",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.baidu.appx"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 96,
+   "website": "https://app.baidu.com/"
+  },
+  {
+   "name": "Baidu Location",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.baidu.location"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 97,
+   "website": "https://developer.baidu.com/"
+  },
+  {
+   "name": "Baidu Map",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.baidu.mapapi"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 99,
+   "website": "http://lbsyun.baidu.com/"
+  },
+  {
+   "name": "Baidu Maps",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.baidu.BaiduMap"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 75,
+   "website": "https://map.baidu.com"
+  },
+  {
+   "name": "Baidu Mobile Ads",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.baidu.mobads"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 100,
+   "website": "https://developer.baidu.com/"
+  },
+  {
+   "name": "Baidu Mobile Stat",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.baidu.mobstat"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 101,
+   "website": "https://developer.baidu.com/"
+  },
+  {
+   "name": "Baidu Navigation",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.baidu.navi"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 103,
+   "website": "http://lbsyun.baidu.com/index.php?title=android-navsdk"
+  },
+  {
+   "name": "Batch",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.batch.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 23,
+   "website": "https://batch.com"
+  },
+  {
+   "name": "Bazaarvoice",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.bazaarvoice.bvandroidsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 280,
+   "website": "https://www.bazaarvoice.com/"
+  },
+  {
+   "name": "BeaconsInSpace (Fysical)",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.beaconsinspace.android.beacon.detector"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 281,
+   "website": "https://beaconsinspace.com"
+  },
+  {
+   "name": "Beintoo",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.beintoo.nucleon"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 402,
+   "website": "https://beintoo.com/"
+  },
+  {
+   "name": "BidMachine",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "io.bidmachine"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 370,
+   "website": "https://bidmachine.io/"
+  },
+  {
+   "name": "Bitly",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.bitly.Bitly"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 296,
+   "website": "https://bitly.com/"
+  },
+  {
+   "name": "Blesh",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.blesh.sdk"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 388,
+   "website": "https://www.blesh.com/"
+  },
+  {
+   "name": "Bluecats",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.bluecats.sdk"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 389,
+   "website": "https://www.bluecats.com/"
+  },
+  {
+   "name": "BlueConic",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.blueconic"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 154,
+   "website": "https://www.blueconic.com"
+  },
+  {
+   "name": "BlueKai (acquired by Oracle)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.bluekai.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 153,
+   "website": "http://bluekai.com/registry/"
+  },
+  {
+   "name": "Bolts",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.parse.bolts"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 403,
+   "website": "https://github.com/BoltsFramework/Bolts-Android"
+  },
+  {
+   "name": "Branch",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "io.branch"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 167,
+   "website": "https://branch.io/"
+  },
+  {
+   "name": "Braze (formerly Appboy)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.appboy",
+    "com.braze"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 17,
+   "website": "https://www.braze.com"
+  },
+  {
+   "name": "Brightcove",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.brightcove"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 178,
+   "website": "https://www.brightcove.com"
+  },
+  {
+   "name": "Bugfender",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores",
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.bugfender.sdk"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 233,
+   "website": "https://bugfender.com/"
+  },
+  {
+   "name": "Bugly",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.tencent.bugly"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 190,
+   "website": "https://bugly.qq.com/v2/"
+  },
+  {
+   "name": "Bugsee",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.bugsee.library.Bugsee"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 241,
+   "website": "https://www.bugsee.com/"
+  },
+  {
+   "name": "BugSense",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.bugsense.trace"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 371,
+   "website": "http://www.bugsense.com/"
+  },
+  {
+   "name": "Bugsnag",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.bugsnag"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 207,
+   "website": "https://www.bugsnag.com/"
+  },
+  {
+   "name": "Button",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.usebutton.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 340,
+   "website": "https://www.usebutton.com"
+  },
+  {
+   "name": "BuzzAd Benefit",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.buzzvil"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 372,
+   "website": "https://buzzvil.atlassian.net/wiki/spaces/BDG/pages/486834313/BuzzAd-Benefit+Android+SDK"
+  },
+  {
+   "name": "CallDorado",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.calldorado.android"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 252,
+   "website": "http://calldorado.com"
+  },
+  {
+   "name": "Carnival",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.carnival.sdk",
+    "com.carnivalmobile"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 111,
+   "website": "http://carnival.io/"
+  },
+  {
+   "name": "Carto (formerly Nutiteq)",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.carto",
+    "com.nutiteq"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 341,
+   "website": "https://carto.com"
+  },
+  {
+   "name": "Cauly",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.cauly.android.ad",
+    "com.fsn.cauly",
+    "com.trid.tridad"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 257,
+   "website": "https://www.cauly.net"
+  },
+  {
+   "name": "Cedexis Radar",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.cedexis"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 404,
+   "website": "https://www.cedexis.com/"
+  },
+  {
+   "name": "Chartbeat",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.chartbeat.androidsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 267,
+   "website": "https://chartbeat.com/"
+  },
+  {
+   "name": "ChartBoost",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.chartboost.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 53,
+   "website": "https://answers.chartboost.com/en-us/"
+  },
+  {
+   "name": "Cheetah Ads",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.cmcm"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 168,
+   "website": "https://www.cmcm.com/"
+  },
+  {
+   "name": "Cifrasoft",
+   "type": "Identificación",
+   "categories": [
+    "Identificación",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.cifrasoft"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 405,
+   "website": "http://cifrasoft.com"
+  },
+  {
+   "name": "CleverTap",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.clevertap"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 174,
+   "website": "https://clevertap.com/"
+  },
+  {
+   "name": "Cloudmobi",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.cloudtech"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 176,
+   "website": "http://www.cloudmobi.net/"
+  },
+  {
+   "name": "Colocator",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "net.crowdconnected.androidcolocator"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 64,
+   "website": "https://developers.colocator.net"
+  },
+  {
+   "name": "ComScore",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.comscore"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 56,
+   "website": "https://comscore.com/"
+  },
+  {
+   "name": "Conversant",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.conversantmedia",
+    "com.greystripe.android"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 282,
+   "website": "https://www.conversantmedia.com"
+  },
+  {
+   "name": "Conviva",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.conviva"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 202,
+   "website": "https://www.conviva.com/"
+  },
+  {
+   "name": "CoolaData",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.cooladata.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 390,
+   "website": "https://www.cooladata.com/"
+  },
+  {
+   "name": "Coulus Coelib",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "coelib.c.couluslibrary"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 443,
+   "website": "https://measurementsys.com/index.php#appdev"
+  },
+  {
+   "name": "Countly",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "ly.count.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 122,
+   "website": "https://count.ly/"
+  },
+  {
+   "name": "Criteo",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.criteo"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 170,
+   "website": "https://www.criteo.com/"
+  },
+  {
+   "name": "Cuebiq",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.cuebiq.cuebiqsdk.model.Collector",
+    "com.cuebiq.cuebiqsdk.receiver.CoverageReceiver"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 57,
+   "website": "http://www.cuebiq.com/"
+  },
+  {
+   "name": "deltaDNA",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.deltadna"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 187,
+   "website": "https://deltadna.com/"
+  },
+  {
+   "name": "Demdex",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.adobe.mobile.Analytics",
+    "com.adobe.mobile.Config"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 40,
+   "website": "https://www.adobe.com/data-analytics-cloud/audience-manager.html"
+  },
+  {
+   "name": "Didomi",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "io.didomi.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 342,
+   "website": "https://www.didomi.io/"
+  },
+  {
+   "name": "Display",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "io.display"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 188,
+   "website": "https://www.display.io/en/"
+  },
+  {
+   "name": "DOV-E",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.dv.DVSDK"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 179,
+   "website": "https://www.dov-e.com/"
+  },
+  {
+   "name": "Duapps",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.duapps"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 191,
+   "website": "http://ad.duapps.com/"
+  },
+  {
+   "name": "Dynamic Yield",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.dynamicyield"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 152,
+   "website": "https://www.dynamicyield.com"
+  },
+  {
+   "name": "Dynatrace",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.dynatrace.agent",
+    "com.dynatrace.android.app",
+    "com.dynatrace.tools"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 137,
+   "website": "https://www.dynatrace.com"
+  },
+  {
+   "name": "Emarsys Predict",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.emarsys.predict"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 264,
+   "website": "https://help.emarsys.com/hc/categories/115000670425-Predict"
+  },
+  {
+   "name": "Enhance",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "co.enhance.Enhance"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 297,
+   "website": "https://enhance.co"
+  },
+  {
+   "name": "Ensighten",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.ensighten"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 151,
+   "website": "https://www.ensighten.com"
+  },
+  {
+   "name": "Esri ArcGIS",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.esri.arcgisruntime"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 298,
+   "website": "https://www.arcgis.com/"
+  },
+  {
+   "name": "Estimote",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.estimote"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 102,
+   "website": "https://estimote.com/"
+  },
+  {
+   "name": "Eulerian",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.eulerian.android.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 51,
+   "website": "https://www.eulerian.com/en/"
+  },
+  {
+   "name": "ExactTarget",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.exacttarget"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 42,
+   "website": "http://help.exacttarget.com/en/technical_library/API_Overview/"
+  },
+  {
+   "name": "Exponea",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.exponea.sdk",
+    "com.infinario.android.infinariosdk",
+    "com.sygic.aura"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 350,
+   "website": "https://exponea.com"
+  },
+  {
+   "name": "Facebook Ads",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.facebook.ads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 65,
+   "website": "https://developers.facebook.com/docs/android"
+  },
+  {
+   "name": "Facebook Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.facebook.CampaignTrackingReceiver",
+    "com.facebook.appevents",
+    "com.facebook.marketing"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 66,
+   "website": "https://developers.facebook.com/docs/android"
+  },
+  {
+   "name": "Facebook Audience",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.facebook.audiencenetwork"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 47,
+   "website": "https://developers.facebook.com/docs/android/"
+  },
+  {
+   "name": "Facebook Flipper",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.facebook.flipper"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 392,
+   "website": "https://fbflipper.com"
+  },
+  {
+   "name": "Facebook Login",
+   "type": "Identificación",
+   "categories": [
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.facebook.login"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 67,
+   "website": "https://developers.facebook.com/docs/android"
+  },
+  {
+   "name": "Facebook Notifications",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.facebook.notifications"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 68,
+   "website": "https://developers.facebook.com/docs/android"
+  },
+  {
+   "name": "Facebook Places",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.facebook.places"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 69,
+   "website": "https://developers.facebook.com/docs/android"
+  },
+  {
+   "name": "Facebook Share",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.facebook.share"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 70,
+   "website": "https://developers.facebook.com/docs/android"
+  },
+  {
+   "name": "Factual",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.factual.Factual",
+    "com.factual.engine"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 314,
+   "website": "https://www.factual.com"
+  },
+  {
+   "name": "FidZup",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.fidzup"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 2,
+   "website": "https://www.fidzup.com"
+  },
+  {
+   "name": "Fiksu",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.fiksu.asotracking"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 150,
+   "website": "https://fiksu.com"
+  },
+  {
+   "name": "fineboost",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.fineboost"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 385,
+   "website": "http://www.yifants.cn/"
+  },
+  {
+   "name": "Flowsense",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.flowsense.flowsensesdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 406,
+   "website": "https://flowsense.com.br/"
+  },
+  {
+   "name": "Flurry",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad",
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.flurry"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 25,
+   "website": "http://www.flurry.com"
+  },
+  {
+   "name": "FLUZO",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.fluzo.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 391,
+   "website": "https://www.fluzo.com/"
+  },
+  {
+   "name": "flymob",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.flymob.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 294,
+   "website": "https://flymob.com/"
+  },
+  {
+   "name": "FollowAnalytics",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.followanalytics"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 266,
+   "website": "https://www.followanalytics.com"
+  },
+  {
+   "name": "Footmarks",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.footmarks.footmarkssdkm2"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 315,
+   "website": "https://www.footmarks.com"
+  },
+  {
+   "name": "Foresee",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.foresee.sdk.ForeSee"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 149,
+   "website": "https://www.foresee.com"
+  },
+  {
+   "name": "FreeWheel",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "tv.freewheel.ad"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 224,
+   "website": "http://freewheel.tv/"
+  },
+  {
+   "name": "fullstory",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.fullstory.FS",
+    "com.fullstory.FSSessionData",
+    "com.fullstory.instrumentation",
+    "com.fullstory.jni",
+    "com.fullstory.rust",
+    "com.fullstory.util"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 415,
+   "website": "https://www.fullstory.com/"
+  },
+  {
+   "name": "Fyber",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.fyber"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 104,
+   "website": "https://www.fyber.com/"
+  },
+  {
+   "name": "Fyber SponsorPay",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.sponsorpay"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 109,
+   "website": "http://www.sponsorpay.com"
+  },
+  {
+   "name": "GameAnalytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.gameanalytics.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 205,
+   "website": "https://gameanalytics.com/features"
+  },
+  {
+   "name": "Gemius HeatMap",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.gemius.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 227,
+   "website": "https://heatmap.gemius.com"
+  },
+  {
+   "name": "Geniee",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "jp.co.geniee.gnadsdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 407,
+   "website": "https://geniee.co.jp/"
+  },
+  {
+   "name": "Gimbal",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.gimbal.android"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 201,
+   "website": "https://gimbal.com/"
+  },
+  {
+   "name": "GIPHY Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.giphy.sdk.analytics",
+    "com.giphy.sdk.tracking"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 299,
+   "website": "https://giphy.com/"
+  },
+  {
+   "name": "Glispa Connect (Formerly Avocarrot)",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.avocarrot.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 73,
+   "website": "https://www.glispa.com"
+  },
+  {
+   "name": "Glympse",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.glympse.android"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 283,
+   "website": "https://glympse.com"
+  },
+  {
+   "name": "GOM Factory AdPie",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.gomfactory.adpie"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 373,
+   "website": "http://www.gomfactory.com"
+  },
+  {
+   "name": "Google AdMob",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.google.ads",
+    "com.google.android.ads",
+    "com.google.android.gms.admob",
+    "com.google.android.gms.ads.AdActivity",
+    "com.google.android.gms.ads.AdRequest",
+    "com.google.android.gms.ads.AdView",
+    "com.google.android.gms.ads.doubleclick",
+    "com.google.android.gms.ads.mediation",
+    "com.google.firebase.firebase_ads",
+    "com.google.unity.ads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 312,
+   "website": "https://admob.google.com"
+  },
+  {
+   "name": "Google Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.google.analytics",
+    "com.google.android.apps.analytics",
+    "com.google.android.gms.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 48,
+   "website": "http://www.google.com/analytics/"
+  },
+  {
+   "name": "Google Analytics Plugin (Cordova)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.danielcwilson.plugins.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 240,
+   "website": "https://analytics.withgoogle.com/"
+  },
+  {
+   "name": "Google CrashLytics",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.crashlytics",
+    "com.google.firebase.crash",
+    "com.google.firebase.crashlytics",
+    "io.fabric",
+    "io.invertase.firebase.crashlytics"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 27,
+   "website": "http://crashlytics.com"
+  },
+  {
+   "name": "Google Firebase Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.google.android.gms.measurement",
+    "com.google.firebase.analytics.FirebaseAnalytics",
+    "com.google.firebase.firebase_analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 49,
+   "website": "https://firebase.google.com/"
+  },
+  {
+   "name": "Google Tag Manager",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.google.android.gms.tagmanager",
+    "com.google.tagmanager"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 105,
+   "website": "https://www.google.com/analytics/tag-manager/"
+  },
+  {
+   "name": "GPShopper",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.gpshopper"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 393,
+   "website": "https://www.crunchbase.com/organization/gpshopper"
+  },
+  {
+   "name": "Heap",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.heapanalytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 300,
+   "website": "https://heap.io/"
+  },
+  {
+   "name": "HelpShift",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.helpshift"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 58,
+   "website": "https://www.helpshift.com"
+  },
+  {
+   "name": "Herow",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.connecthings.herow"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 284,
+   "website": "https://herow.io/"
+  },
+  {
+   "name": "Heyzap (bought by Fyber)",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.heyzap.mediation",
+    "com.heyzap.sdk.ads"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 147,
+   "website": "https://www.heyzap.com"
+  },
+  {
+   "name": "HockeyApp",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "net.hockeyapp"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 26,
+   "website": "http://hockeyapp.net"
+  },
+  {
+   "name": "Houndify",
+   "type": "Identificación",
+   "categories": [
+    "Identificación",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.hound"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 209,
+   "website": "https://www.houndify.com/"
+  },
+  {
+   "name": "Huawei Mobile Services (HMS) Core",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.huawei.agconnect",
+    "com.huawei.hms.analytics",
+    "com.huawei.hms.flutter.analytics",
+    "com.huawei.hms.location",
+    "com.huawei.hms.plugin.ads",
+    "com.huawei.hms.plugin.analytics",
+    "com.huawei.hms.support.api.push",
+    "com.huawei.updatesdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 333,
+   "website": "https://developer.huawei.com/consumer/en/hms"
+  },
+  {
+   "name": "Huq Sourcekit",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "io.huq.sourcekit"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 408,
+   "website": "https://huq.io/"
+  },
+  {
+   "name": "HyperTrack",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.hypertrack",
+    "com.hypertracklive",
+    "io.hypertrack"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 77,
+   "website": "http://hypertrack.com"
+  },
+  {
+   "name": "HyprMX",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.hyprmx.android.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 189,
+   "website": "https://www.hyprmx.com"
+  },
+  {
+   "name": "IAB Open Measurement",
+   "type": "Identificación",
+   "categories": [
+    "Identificación",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.iab.omid.library",
+    "com.prime31.IAB",
+    "com.prime31.util.IabHelperImpl"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 328,
+   "website": "https://iabtechlab.com/"
+  },
+  {
+   "name": "IBM Digital Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.digitalanalytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 362,
+   "website": "https://www.ibm.com/customer-engagement/coremetrics-software"
+  },
+  {
+   "name": "IBM Mobile Marketing (Acoustic)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "co.acoustic.mobile.push.sdk",
+    "com.ibm.mce.sdk",
+    "com.xtify.android.sdk",
+    "com.xtify.mce.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 420,
+   "website": "https://acoustic.co/"
+  },
+  {
+   "name": "In Loco",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.inlocomedia.android"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 231,
+   "website": "https://inloco.com.br"
+  },
+  {
+   "name": "IndoorAtlas",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.indooratlas.android.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 394,
+   "website": "http://www.indooratlas.com/"
+  },
+  {
+   "name": "INFOnline",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "de.infonline"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 197,
+   "website": "https://www.infonline.de"
+  },
+  {
+   "name": "InMarket",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.inmarket"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 180,
+   "website": "https://inmarket.com/"
+  },
+  {
+   "name": "Inmobi",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.inmobi",
+    "in.inmobi"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 106,
+   "website": "http://inmobi.com"
+  },
+  {
+   "name": "Inneractive",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.inneractive.api.ads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 301,
+   "website": "https://www.crunchbase.com/organization/inneractive"
+  },
+  {
+   "name": "Inrix",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.inrix.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 85,
+   "website": "http://inrix.com/"
+  },
+  {
+   "name": "Insider",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.useinsider.insider"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 409,
+   "website": "https://useinsider.com/"
+  },
+  {
+   "name": "Instabug",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.instabug"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 206,
+   "website": "https://instabug.com/crash-reporting"
+  },
+  {
+   "name": "Instreamatic (Adman)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.instreamatic"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 204,
+   "website": "http://instreamatic.com/"
+  },
+  {
+   "name": "Integral Ad Science",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.integralads.avid.library"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 218,
+   "website": "https://integralads.com"
+  },
+  {
+   "name": "IPQualityScore",
+   "type": "Perfilado",
+   "categories": [
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.ipqualityscore"
+   ],
+   "desc": "Construye un perfil de tus intereses o comportamiento.",
+   "exodus_id": 351,
+   "website": "https://www.ipqualityscore.com"
+  },
+  {
+   "name": "IQzone",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.iqzone"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 232,
+   "website": "https://iqzone.com"
+  },
+  {
+   "name": "ironSource",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.ironsource"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 146,
+   "website": "https://www.ironsrc.com"
+  },
+  {
+   "name": "Janrain",
+   "type": "Identificación",
+   "categories": [
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.janrain.android",
+    "com.janrain.android.capture",
+    "com.janrain.android.engage"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 395,
+   "website": "https://en.wikipedia.org/wiki/Janrain"
+  },
+  {
+   "name": "JiGuang Aurora Mobile JPush",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "cn.jpush.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 343,
+   "website": "https://ir.jiguang.cn/corporate-profile"
+  },
+  {
+   "name": "Jumio",
+   "type": "Identificación",
+   "categories": [
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.jumio.MobileSDK"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 344,
+   "website": "https://www.jumio.com/"
+  },
+  {
+   "name": "JumpTap",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.jumptap.adtag"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 374,
+   "website": "http://www.millennialmedia.com"
+  },
+  {
+   "name": "JW Player",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.longtailvideo.jwplayer"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 8,
+   "website": "https://jwplayer.com"
+  },
+  {
+   "name": "Keen",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "io.keen.client"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 262,
+   "website": "https://keen.io"
+  },
+  {
+   "name": "KIDOZ",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.kidoz.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 235,
+   "website": "https://kidoz.net/kidoz-sdk/"
+  },
+  {
+   "name": "Kiip",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "me.kiip.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 214,
+   "website": "https://www.ninthdecimal.com/"
+  },
+  {
+   "name": "Kissmetrics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.kissmetrics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 237,
+   "website": "https://www.kissmetricshq.com/"
+  },
+  {
+   "name": "Kochava",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.kochava.android.tracker",
+    "com.kochava.base"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 127,
+   "website": "https://www.kochava.com/"
+  },
+  {
+   "name": "Kontakt",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.kontakt.sdk.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 59,
+   "website": "https://kontakt.io/"
+  },
+  {
+   "name": "LeanPlum",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.leanplum"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 28,
+   "website": "https://www.leanplum.com/"
+  },
+  {
+   "name": "Lenddo",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Identificación",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.lenddo.mobile"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 345,
+   "website": "https://www.lenddo.com/"
+  },
+  {
+   "name": "Ligatus",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.ligatus.android.adframework"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 13,
+   "website": "http://ligatus.com"
+  },
+  {
+   "name": "Lisnr",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.lisnr"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 79,
+   "website": "http://lisnr.com"
+  },
+  {
+   "name": "Localytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.localytics.android",
+    "com.localytics.androidx",
+    "com.localytics.react"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 16,
+   "website": "http://localytics.com"
+  },
+  {
+   "name": "Locuslabs",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.locuslabs.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 60,
+   "website": "http://locuslabs.com"
+  },
+  {
+   "name": "Loggly",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.github.tony19.loggly",
+    "com.github.tony19.timber.loggly",
+    "com.visiware.sync2ad.logger.loggly"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 9,
+   "website": "http://loggly.com/"
+  },
+  {
+   "name": "LoopMe",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.loopme"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 375,
+   "website": "https://loopme.com/"
+  },
+  {
+   "name": "LotaData",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.lotadata.moments"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 429,
+   "website": "http://lotadata.com"
+  },
+  {
+   "name": "Lotame",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.lotame.android"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 265,
+   "website": "https://www.lotame.com/"
+  },
+  {
+   "name": "MAdvertise",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.mngads",
+    "com.mngads.sdk",
+    "com.mngads.views"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 89,
+   "website": "http://madvertise.com"
+  },
+  {
+   "name": "Mail.ru",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "ru.mail.mrgservice.advertising",
+    "ru.mail.mrgservice.analytics"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 336,
+   "website": "http://mail.ru"
+  },
+  {
+   "name": "maio by i-mobile",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "jp.maio.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 322,
+   "website": "https://adpf-info.i-mobile.co.jp/en/"
+  },
+  {
+   "name": "Mapbox",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.mapbox.android.telemetry",
+    "com.mapbox.mapboxsdk.maps.TelemetryDefinition",
+    "com.mapbox.mapboxsdk.module.telemetry"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 171,
+   "website": "https://www.mapbox.com/"
+  },
+  {
+   "name": "Marketo (an Adobe Company)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.marketo"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 430,
+   "website": "https://marketo.com"
+  },
+  {
+   "name": "Matomo (Piwik)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "org.matomo",
+    "org.piwik",
+    "org.piwik.mobile"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 138,
+   "website": "https://matomo.org/mobile"
+  },
+  {
+   "name": "MDOTM",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.mdotm.android"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 302,
+   "website": "http://mdotm.com/"
+  },
+  {
+   "name": "mediba",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.mediba.jp",
+    "mediba.ad.sdk.android.openx"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 311,
+   "website": "https://www.mediba.jp"
+  },
+  {
+   "name": "Metaps",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.metaps"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 303,
+   "website": "http://www.metaps.com"
+  },
+  {
+   "name": "Metrics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.codahale.metrics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 246,
+   "website": "https://metrics.dropwizard.io"
+  },
+  {
+   "name": "Microsoft Visual Studio App Center Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.microsoft.appcenter.analytics",
+    "com.microsoft.azure.mobile.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 243,
+   "website": "https://appcenter.ms/"
+  },
+  {
+   "name": "Microsoft Visual Studio App Center Crashes",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.microsoft.appcenter.crashes"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 238,
+   "website": "https://appcenter.ms/"
+  },
+  {
+   "name": "Millennial Media",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.millennialmedia"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 107,
+   "website": "https://www.millennialmedia.com/"
+  },
+  {
+   "name": "Mintegral",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.mbridge.msdk",
+    "com.mintegral"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 200,
+   "website": "https://www.mintegral.com/en/"
+  },
+  {
+   "name": "MixPanel",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.mixpanel"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 118,
+   "website": "https://mixpanel.com/"
+  },
+  {
+   "name": "Moat",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.moat.analytics.mobile"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 61,
+   "website": "https://moat.com/analytics"
+  },
+  {
+   "name": "MobFox",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.adsdk.sdk",
+    "com.mobfox"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 185,
+   "website": "https://www.mobfox.com/"
+  },
+  {
+   "name": "Mobile Engagement",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.microsoft.azure.engagement",
+    "com.ubikod.capptain"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 63,
+   "website": "https://docs.microsoft.com/en-us/azure/mobile-engagement/mobile-engagement-android-sdk-overview"
+  },
+  {
+   "name": "MobPower",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.mobpower"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 215,
+   "website": "https://home.mobpowertech.com/"
+  },
+  {
+   "name": "Mobvista",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.mobvista"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 159,
+   "website": "https://www.mobvista.com/"
+  },
+  {
+   "name": "MOCA",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.innoquant.moca"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 396,
+   "website": "https://www.mocaplatform.com/"
+  },
+  {
+   "name": "MoEngage",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.moengage"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 268,
+   "website": "https://www.moengage.com/"
+  },
+  {
+   "name": "Moodmedia",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.moodmedia"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 208,
+   "website": "https://us.moodmedia.com/"
+  },
+  {
+   "name": "Mopinion",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.mopinion.mopinionsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 410,
+   "website": "https://mopinion.com"
+  },
+  {
+   "name": "Mozilla Telemetry",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "mozilla.telemetry.glean",
+    "org.mozilla.fenix.GleanMetrics",
+    "org.mozilla.fenix.components.metrics",
+    "org.mozilla.gecko.telemetry",
+    "org.mozilla.telemetry"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 221,
+   "website": "https://wiki.mozilla.org/Telemetry"
+  },
+  {
+   "name": "mParticle",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.mparticle"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 18,
+   "website": "http://mparticle.com"
+  },
+  {
+   "name": "myTarget",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.my.target"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 198,
+   "website": "https://target.my.com/"
+  },
+  {
+   "name": "myTracker",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.my.tracker"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 175,
+   "website": "https://tracker.my.com/"
+  },
+  {
+   "name": "NativeX",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.nativex"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 74,
+   "website": "http://www.nativex.com/"
+  },
+  {
+   "name": "nend",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "net.nend.android",
+    "net.nend.unity"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 222,
+   "website": "https://nend.net/en/"
+  },
+  {
+   "name": "New Relic",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.newrelic.agent",
+    "com.newrelic.mobile"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 130,
+   "website": "http://www.newrelic.com"
+  },
+  {
+   "name": "Nexage",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.nexage.android",
+    "org.nexage"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 33,
+   "website": "http://nexage.com/"
+  },
+  {
+   "name": "Nielsen",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.nielsen.app"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 244,
+   "website": "https://www.nielsen.com"
+  },
+  {
+   "name": "OfferToro",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.offertoro.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 411,
+   "website": "http://www.offertoro.com/"
+  },
+  {
+   "name": "Ogury Presage",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "io.presage"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 34,
+   "website": "http://www.presage.io/"
+  },
+  {
+   "name": "Omniture",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.adobe.adms.measurement",
+    "com.omniture"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 43,
+   "website": "https://www.adobe.com/analytics/adobe-analytics-features.html"
+  },
+  {
+   "name": "OneAudience",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.oneaudience.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 355,
+   "website": "http://www.oneaudience.com/"
+  },
+  {
+   "name": "OneSignal",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.onesignal"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 193,
+   "website": "https://onesignal.com/"
+  },
+  {
+   "name": "Ooyala",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.ooyala"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 213,
+   "website": "https://www.ooyala.com/"
+  },
+  {
+   "name": "OpenBack",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.openback"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 356,
+   "website": "https://www.openback.com"
+  },
+  {
+   "name": "OpenLocate",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.openlocate",
+    "com.safegraph"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 44,
+   "website": "https://www.safegraph.com/"
+  },
+  {
+   "name": "Opensignal",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.opensignal.datacollection"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 352,
+   "website": "https://www.opensignal.com"
+  },
+  {
+   "name": "OpenTelemetry (OpenCensus, OpenTracing)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "io.opencensus",
+    "io.opentelemetry"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 412,
+   "website": "https://opentelemetry.io/"
+  },
+  {
+   "name": "OpenX",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.openx.android_sdk_openx",
+    "com.openx.view.plugplay"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 210,
+   "website": "https://www.openx.com/"
+  },
+  {
+   "name": "Optimizely",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.optimizely"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 172,
+   "website": "https://www.optimizely.com/"
+  },
+  {
+   "name": "OtherLevels",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.otherlevels"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 182,
+   "website": "https://www.otherlevels.com/"
+  },
+  {
+   "name": "OutBrain",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.outbrain"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 11,
+   "website": "http://www.outbrain.com/"
+  },
+  {
+   "name": "OzTAM",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "au.com.oztam"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 316,
+   "website": "https://oztam.com.au/"
+  },
+  {
+   "name": "Pangle",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.bytedance.sdk.openadsdk",
+    "com.pgl",
+    "com.pangle.global"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 363,
+   "website": "https://www.pangleglobal.com"
+  },
+  {
+   "name": "Parse.ly",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.parsely.parselyandroid"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 304,
+   "website": "https://www.parse.ly/"
+  },
+  {
+   "name": "Pendo",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "sdk.insert.io",
+    "sdk.pendo.io"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 416,
+   "website": "https://www.pendo.io"
+  },
+  {
+   "name": "Persona.ly",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "ly.persona.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 166,
+   "website": "http://persona.ly/"
+  },
+  {
+   "name": "Pilgrim by Foursquare",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.foursquare.pilgrim",
+    "com.foursquare.pilgrimsdk.android"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 181,
+   "website": "https://enterprise.foursquare.com/products/pilgrim"
+  },
+  {
+   "name": "Pincrux",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.pincrux"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 439,
+   "website": "https://www.pincrux.com/"
+  },
+  {
+   "name": "PingStart",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.pingstart.adsdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 261,
+   "website": "http://pingstart.com"
+  },
+  {
+   "name": "Placed",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.placed.client"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 160,
+   "website": "http://placed.com/"
+  },
+  {
+   "name": "Placer",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.placer.client.Placer"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 285,
+   "website": "https://placer.io/"
+  },
+  {
+   "name": "PlaytestCloud Event Tracking",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.playtestcloud.Analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 431,
+   "website": "https://www.playtestcloud.com"
+  },
+  {
+   "name": "Plexure",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "co.vmob.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 417,
+   "website": "https://www.plexure.com/"
+  },
+  {
+   "name": "Point Inside",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.pointinside"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 397,
+   "website": "https://www.pointinside.com/"
+  },
+  {
+   "name": "POKKT",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.pokkt.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 346,
+   "website": "https://www.pokkt.com"
+  },
+  {
+   "name": "Pollfish",
+   "type": "Perfilado",
+   "categories": [
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.pollfish"
+   ],
+   "desc": "Construye un perfil de tus intereses o comportamiento.",
+   "exodus_id": 305,
+   "website": "https://www.pollfish.com"
+  },
+  {
+   "name": "Prebid Mobile",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "org.prebid.mobile"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 347,
+   "website": "https://prebid.org"
+  },
+  {
+   "name": "PredicIO",
+   "type": "Identificación",
+   "categories": [
+    "Identificación",
+    "Ubicación",
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.telescope.android",
+    "io.predic.tracker"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 357,
+   "website": "https://www.predic.io/"
+  },
+  {
+   "name": "Proximi.io",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "io.proximi.proximiiolibrary"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 398,
+   "website": "https://proximi.io/"
+  },
+  {
+   "name": "PubMatic",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.pubmatic.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 236,
+   "website": "https://pubmatic.com/"
+  },
+  {
+   "name": "PubNative",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "net.pubnative"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 183,
+   "website": "https://pubnative.net/"
+  },
+  {
+   "name": "Pusher",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.pusher.client"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 223,
+   "website": "https://pusher.com/"
+  },
+  {
+   "name": "PushSpring",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.pushspring.sdk.PushSpring"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 286,
+   "website": "http://www.pushspring.com/"
+  },
+  {
+   "name": "Pushwoosh",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.pushwoosh"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 39,
+   "website": "https://www.pushwoosh.com/"
+  },
+  {
+   "name": "Pyze",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.pyze"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 287,
+   "website": "https://pyze.com/"
+  },
+  {
+   "name": "Qualtrics",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.qualtrics.digital"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 306,
+   "website": "http://www.qualtrics.com/"
+  },
+  {
+   "name": "Quantcast",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.quantcast.measurement.service"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 133,
+   "website": "http://www.quantcast.com"
+  },
+  {
+   "name": "Radar",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "io.radar.sdk.Radar"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 288,
+   "website": "https://radar.io/"
+  },
+  {
+   "name": "Radius Networks",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.radiusnetworks"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 94,
+   "website": "https://www.radiusnetworks.com/"
+  },
+  {
+   "name": "Raygun",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores",
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.mindscapehq.android.raygun4android"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 376,
+   "website": "https://raygun.com"
+  },
+  {
+   "name": "Receptiv (formerly Mediabrix)",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.mediabrix.android"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 317,
+   "website": "https://www.receptiv.com/"
+  },
+  {
+   "name": "Repro",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "io.repro.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 247,
+   "website": "https://repro.io/"
+  },
+  {
+   "name": "Retency",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.retency.sdk.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 88,
+   "website": "http://retency.com"
+  },
+  {
+   "name": "Reveal Mobile",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.stepleaderdigital.reveal"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 245,
+   "website": "https://revealmobile.com/"
+  },
+  {
+   "name": "Revmob",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.revmob.ads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 263,
+   "website": "https://www.crunchbase.com/organization/revmob"
+  },
+  {
+   "name": "RjFun",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.rjfun.cordova.ad",
+    "com.rjfun.cordova.admob"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 377,
+   "website": "https://rjfun.github.io/"
+  },
+  {
+   "name": "Rollbar",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.rollbar.android"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 432,
+   "website": "https://rollbar.com"
+  },
+  {
+   "name": "Roximity",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.roximity.sdk"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 289,
+   "website": "http://roximity.com/"
+  },
+  {
+   "name": "Rubicon Project",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.rfm.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 145,
+   "website": "https://rubiconproject.com"
+  },
+  {
+   "name": "S4M",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.sam4mobile"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 20,
+   "website": "http://www.s4m.io/"
+  },
+  {
+   "name": "Salesforce Marketing Cloud",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.salesforce.marketingcloud"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 220,
+   "website": "https://www.salesforce.com/products/marketing-cloud/"
+  },
+  {
+   "name": "SAP CDC (Gigya)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.gigya"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 148,
+   "website": "https://www.sap.com/products/crm/customer-data-management.html"
+  },
+  {
+   "name": "Scandit",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.scandit"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 84,
+   "website": "https://scandit.com"
+  },
+  {
+   "name": "ScoreLoop",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.scoreloop.client.android"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 399,
+   "website": "https://www.scoreloop.com"
+  },
+  {
+   "name": "Segment",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.segment.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 62,
+   "website": "https://segment.com/"
+  },
+  {
+   "name": "Sense360",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.sense360.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 144,
+   "website": "https://sense360.com/"
+  },
+  {
+   "name": "Sensoro",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.sensoro.beacon.kit",
+    "com.sensoro.cloud"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 143,
+   "website": "https://www.sensoro.com/"
+  },
+  {
+   "name": "Sensors Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.sensorsdata.analytics.android.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 248,
+   "website": "https://www.sensorsdata.cn"
+  },
+  {
+   "name": "Sentiance",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.sentiance.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 290,
+   "website": "https://www.sentiance.com/"
+  },
+  {
+   "name": "Sentry",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores"
+   ],
+   "prefixes": [
+    "com.joshdholtz.sentry",
+    "io.sentry"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 447,
+   "website": "https://sentry.io/"
+  },
+  {
+   "name": "ShallWeAD",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.co.shallwead.sdk",
+    "com.jm.co.shallwead.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 186,
+   "website": "http://www.shallwead.com"
+  },
+  {
+   "name": "Shopkick",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.shopkick.fetchers",
+    "com.shopkick.sdk.api"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 81,
+   "website": "https://shopkick.com"
+  },
+  {
+   "name": "Signal360",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.rnsignal360",
+    "com.signal360.sdk.core",
+    "com.sonicnotify.sdk.core"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 86,
+   "website": "http://www.signal360.com"
+  },
+  {
+   "name": "SignalFrame",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.wirelessregistry.observersdk"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 353,
+   "website": "https://signalframe.com/"
+  },
+  {
+   "name": "SilverPush",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.silverpush"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 80,
+   "website": "http://silverpush.co"
+  },
+  {
+   "name": "Singlespot",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.sptproximitykit"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 142,
+   "website": "https://www.singlespot.com/"
+  },
+  {
+   "name": "Singular",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.singular.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 251,
+   "website": "https://singular.net/"
+  },
+  {
+   "name": "SK planet Tad",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.skplanet.tad"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 348,
+   "website": "https://www.skplanet.com/eng"
+  },
+  {
+   "name": "Smaato",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.smaato"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 83,
+   "website": "https://smaato.com"
+  },
+  {
+   "name": "Smart",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.smartadserver"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 7,
+   "website": "http://smartadserver.com/"
+  },
+  {
+   "name": "SmartLook",
+   "type": "Perfilado",
+   "categories": [
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.smartlook.sdk.smartlook"
+   ],
+   "desc": "Construye un perfil de tus intereses o comportamiento.",
+   "exodus_id": 291,
+   "website": "https://www.smartlook.com/"
+  },
+  {
+   "name": "Snap Ad Kit",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.snap.adkit",
+    "com.snap.appadskit"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 433,
+   "website": "https://kit.snapchat.com/docs/ad-kit"
+  },
+  {
+   "name": "Snapchat Login Kit",
+   "type": "Identificación",
+   "categories": [
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.snapchat.kit.sdk.SnapLogin"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 413,
+   "website": "https://kit.snapchat.com/docs/login-kit"
+  },
+  {
+   "name": "Snowplow",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.snowplowanalytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 108,
+   "website": "https://snowplowanalytics.com/"
+  },
+  {
+   "name": "Solar2D (Corona)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.ansca.corona"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 422,
+   "website": "https://solar2d.com/"
+  },
+  {
+   "name": "Soomla",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.soomla"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 164,
+   "website": "https://soomla.com/"
+  },
+  {
+   "name": "Split",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "io.split.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 349,
+   "website": "https://www.split.io/"
+  },
+  {
+   "name": "Splunk MINT",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.splunk.mint"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 242,
+   "website": "https://mint.splunk.com/"
+  },
+  {
+   "name": "Square Metrics",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.beaconinside.proximitysdk.ProximityService"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 292,
+   "website": "https://www.squaremetrics.com"
+  },
+  {
+   "name": "Startapp",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.startapp"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 195,
+   "website": "https://www.startapp.com"
+  },
+  {
+   "name": "SuperAwesome",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "tv.superawesome.lib",
+    "tv.superawesome.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 378,
+   "website": "https://www.superawesome.com/"
+  },
+  {
+   "name": "Supersonic Ads",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.supersonic.adapters.supersonicads",
+    "com.supersonicads.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 110,
+   "website": "https://www.supersonic.com/"
+  },
+  {
+   "name": "Swirl",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.swirl"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 418,
+   "website": "http://swirl.com/"
+  },
+  {
+   "name": "Swrve",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.swrve.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 192,
+   "website": "https://www.swrve.com/"
+  },
+  {
+   "name": "Sync2Ad",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.visiware.sync2ad.dmp"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 24,
+   "website": "https://www.sync2ad.com/"
+  },
+  {
+   "name": "Synerise",
+   "type": "Perfilado",
+   "categories": [
+    "Perfilado",
+    "Identificación",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.synerise.sdk"
+   ],
+   "desc": "Construye un perfil de tus intereses o comportamiento.",
+   "exodus_id": 434,
+   "website": "https://synerise.com"
+  },
+  {
+   "name": "Taboola",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.taboola"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 173,
+   "website": "https://www.taboola.com/"
+  },
+  {
+   "name": "TagCommander (Commanders Act.)",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tagcommander"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 45,
+   "website": "https://www.commandersact.com/"
+  },
+  {
+   "name": "TalkingData",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.apptalkingdata.push",
+    "com.gametalkingdata.push",
+    "com.talkingdata.adtracking",
+    "com.talkingdata.appanalytics",
+    "com.talkingdata.sdk",
+    "com.tendcloud.appcpa",
+    "com.tendcloud.tenddata"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 293,
+   "website": "https://www.talkingdata.com/"
+  },
+  {
+   "name": "Tamoco",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación",
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tamoco.sdk"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 307,
+   "website": "https://www.tamoco.com/"
+  },
+  {
+   "name": "Tapdaq",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.tapdaq.adapters",
+    "com.tapdaq.sdk"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 258,
+   "website": "https://www.tapdaq.com/"
+  },
+  {
+   "name": "Tapjoy",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.tapjoy"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 199,
+   "website": "https://www.tapjoy.com/"
+  },
+  {
+   "name": "Taplytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.taplytics.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 211,
+   "website": "https://taplytics.com"
+  },
+  {
+   "name": "Tappx",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.tappx.sdk.android"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 380,
+   "website": "https://www.tappx.com/"
+  },
+  {
+   "name": "TapResearch",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.tapr.helpers",
+    "com.tapr.internal",
+    "com.tapr.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 379,
+   "website": "https://www.tapresearch.com/"
+  },
+  {
+   "name": "Tapstream",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tapstream.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 250,
+   "website": "https://www.tapstream.com/"
+  },
+  {
+   "name": "Teads",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "teads.tv",
+    "tv.teads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 230,
+   "website": "https://www.teads.tv"
+  },
+  {
+   "name": "Tealeaf",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tl.uic.Tealeaf"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 270,
+   "website": "https://acoustic.co/products/experience-analytics/"
+  },
+  {
+   "name": "Teemo",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.databerries",
+    "com.geolocstation"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 1,
+   "website": "https://www.teemo.co"
+  },
+  {
+   "name": "TeleQuid",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.telequid"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 87,
+   "website": "http://www.telequid.com/"
+  },
+  {
+   "name": "Tencent Map LBS",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.tencent.lbs"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 112,
+   "website": "https://lbs.qq.com/"
+  },
+  {
+   "name": "Tencent MobWin",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.tencent.mobwin"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 113,
+   "website": "https://www.tencent.com/en-us/"
+  },
+  {
+   "name": "Tencent MTA",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tencent.mta"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 114,
+   "website": "https://mta.qq.com/"
+  },
+  {
+   "name": "Tencent Stats",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tencent.stat",
+    "com.tencent.wxop.stat"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 116,
+   "website": "http://stat.qq.com/"
+  },
+  {
+   "name": "Tencent Weiyun",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.tencent.weiyun"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 117,
+   "website": "https://www.weiyun.com"
+  },
+  {
+   "name": "Tenjin",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tenjin.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 249,
+   "website": "https://www.tenjin.com/"
+  },
+  {
+   "name": "ThinkingData Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Identificación"
+   ],
+   "prefixes": [
+    "cn.thinkingdata"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 381,
+   "website": "http://www.thinkingdata.cn/"
+  },
+  {
+   "name": "Tinder Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.tinder.ads",
+    "com.tinder.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 29,
+   "website": "http://tinder.com"
+  },
+  {
+   "name": "TNK Factory",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.tnkfactory.ad"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 225,
+   "website": "http://www.tnkfactory.com"
+  },
+  {
+   "name": "Treasure Data",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.treasuredata"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 419,
+   "website": "https://www.treasuredata.com/product/"
+  },
+  {
+   "name": "Tune",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.mobileapptracker",
+    "com.tune"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 38,
+   "website": "https://www.tune.com"
+  },
+  {
+   "name": "Tutela",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.tutelatechnologies.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 318,
+   "website": "https://www.tutela.com/"
+  },
+  {
+   "name": "Tutucloud",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "org.lasque.tusdk.core",
+    "org.lasque.tusdkpulse.core"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 440,
+   "website": "https://tutucloud.com"
+  },
+  {
+   "name": "Twine Data",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.twine.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 319,
+   "website": "https://www.truedata.co/"
+  },
+  {
+   "name": "Twitter MoPub",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.mopub"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 35,
+   "website": "https://www.mopub.com/"
+  },
+  {
+   "name": "Uber Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.ubercab.analytics",
+    "com.ubercab.client.core.analytics",
+    "com.ubercab.library.metrics.analytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 78,
+   "website": "https://uber.com"
+  },
+  {
+   "name": "Umeng Analytics",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.umeng.analytics"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 119,
+   "website": "https://www.umeng.com/analytics"
+  },
+  {
+   "name": "Umeng Feedback",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.umeng.fb"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 120,
+   "website": "http://dev.umeng.com/feedback"
+  },
+  {
+   "name": "Unacast Pure",
+   "type": "Ubicación",
+   "categories": [
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.pure.internal",
+    "com.pure.sdk"
+   ],
+   "desc": "Recoge datos de ubicación para otra empresa.",
+   "exodus_id": 313,
+   "website": "https://www.unacast.com/"
+  },
+  {
+   "name": "Unity3d Ads",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.unity3d.ads",
+    "com.unity3d.services"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 121,
+   "website": "https://unity3d.com/"
+  },
+  {
+   "name": "Upsight",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.upsight.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 254,
+   "website": "https://www.upsight.com/"
+  },
+  {
+   "name": "Urbanairship",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.urbanairship"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 123,
+   "website": "https://www.urbanairship.com/"
+  },
+  {
+   "name": "UserExperior",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores",
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.userexperior"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 435,
+   "website": "https://www.userexperior.com/"
+  },
+  {
+   "name": "UXCam",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado"
+   ],
+   "prefixes": [
+    "com.uxcam"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 253,
+   "website": "https://uxcam.com/"
+  },
+  {
+   "name": "Vdopia",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.vdopia.ads",
+    "com.vdopia.client.android"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 436,
+   "website": "https://chocolateplatform.com/"
+  },
+  {
+   "name": "Vectaury",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "io.vectaury"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 37,
+   "website": "http://vectaury.io/"
+  },
+  {
+   "name": "Veloxity",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "net.veloxity"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 441,
+   "website": "http://www.veloxity.net/"
+  },
+  {
+   "name": "Verizon Ads",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Identificación",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.oath.mobile",
+    "com.verizon.ads",
+    "com.verizondigitalmedia.mobile"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 320,
+   "website": "https://www.verizonmedia.com/"
+  },
+  {
+   "name": "Verve",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.vervewireless.advert"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 259,
+   "website": "https://www.verve.com"
+  },
+  {
+   "name": "Virgo Mobile",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.virgo.ads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 383,
+   "website": "http://virgomobile.com/"
+  },
+  {
+   "name": "VKontakte SDK",
+   "type": "Identificación",
+   "categories": [
+    "Identificación"
+   ],
+   "prefixes": [
+    "com.vk.api.sdk",
+    "com.vk.sdk"
+   ],
+   "desc": "Identifica a la persona o al equipo entre distintas apps o servicios.",
+   "exodus_id": 382,
+   "website": "https://vksdk.github.io/vk-sdk-android/"
+  },
+  {
+   "name": "Vpon",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.vpadn.ads",
+    "com.vpadn.analytics",
+    "com.vpadn.widget",
+    "com.vpon.ads"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 308,
+   "website": "https://www.vpon.com/"
+  },
+  {
+   "name": "Vungle",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.vungle.publisher",
+    "com.vungle.warren"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 169,
+   "website": "https://vungle.com"
+  },
+  {
+   "name": "Weborama",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.weborama"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 6,
+   "website": "https://www.weborama.com"
+  },
+  {
+   "name": "Webtrekk",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.webtrekk.webtrekksdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 239,
+   "website": "https://www.webtrekk.com/"
+  },
+  {
+   "name": "Webtrends",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.webtrends.mobile.analytics",
+    "com.webtrends.mobile.android"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 129,
+   "website": "https://www.webtrends.com/"
+  },
+  {
+   "name": "WeChat Location",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.tencent.map.geolocation",
+    "com.tencent.mm.plugin.location",
+    "com.tencent.mm.plugin.location_google",
+    "com.tencent.mm.plugin.location_soso"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 76,
+   "website": "https://wechat.com"
+  },
+  {
+   "name": "Widespace",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.widespace"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 14,
+   "website": "http://widespace.com"
+  },
+  {
+   "name": "Wootric",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.wootric.androidsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 234,
+   "website": "http://wootric.com"
+  },
+  {
+   "name": "X-Mode",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "io.mysdk",
+    "io.xmode.BcnConfig",
+    "io.xmode.locationsdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 354,
+   "website": "https://xmode.io/"
+  },
+  {
+   "name": "Yandex Ad",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.yandex.mobile.ads"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 124,
+   "website": "https://www.yandex.com/"
+  },
+  {
+   "name": "Yinzcam Sobek",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.yinzcam.sobek"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 212,
+   "website": "http://www.yinzcam.com/"
+  },
+  {
+   "name": "Yoadx",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.yoadx.yoadx"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 442,
+   "website": "https://yoadx.com/"
+  },
+  {
+   "name": "YOC VIS.X",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.yoc.visx"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 364,
+   "website": "https://yoc.com"
+  },
+  {
+   "name": "YouAppi",
+   "type": "Otro",
+   "categories": [],
+   "prefixes": [
+    "com.youappi.sdk"
+   ],
+   "desc": "Librería de otra empresa que Exodus Privacy clasifica como rastreador.",
+   "exodus_id": 228,
+   "website": "https://www.youappi.com"
+  },
+  {
+   "name": "Yueying Crash SDK",
+   "type": "Reporte de errores",
+   "categories": [
+    "Reporte de errores",
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.uc.crashsdk",
+    "com.uc2.crashsdk"
+   ],
+   "desc": "Envía a otra empresa información técnica cuando la app falla.",
+   "exodus_id": 448,
+   "website": "https://yueying-docs.effirst.com/"
+  },
+  {
+   "name": "YuMe",
+   "type": "Publicidad",
+   "categories": [
+    "Publicidad"
+   ],
+   "prefixes": [
+    "com.yume.android"
+   ],
+   "desc": "Muestra anuncios y comparte datos de tu equipo con redes publicitarias.",
+   "exodus_id": 309,
+   "website": "https://www.appbrain.com/stats/libraries/details/yume/yume"
+  },
+  {
+   "name": "Zapr",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Publicidad",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.redbricklane.zapr"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 310,
+   "website": "https://www.zapr.in/"
+  },
+  {
+   "name": "Zendrive",
+   "type": "Analítica",
+   "categories": [
+    "Analítica",
+    "Perfilado",
+    "Ubicación"
+   ],
+   "prefixes": [
+    "com.zendrive.sdk"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 414,
+   "website": "https://www.zendrive.com/"
+  },
+  {
+   "name": "Zoho Analytics",
+   "type": "Analítica",
+   "categories": [
+    "Analítica"
+   ],
+   "prefixes": [
+    "com.zoho.zanalytics"
+   ],
+   "desc": "Registra cómo usas la app (pantallas, eventos, tiempo de uso) y lo envía a otra empresa.",
+   "exodus_id": 384,
+   "website": "http://analytics.zoho.com/"
+  }
+ ],
+ "informe": {
+  "descartadas": [
+   {
+    "tracker": "Google DoubleClick",
+    "alternativas": [
+     ""
+    ]
+   },
+   {
+    "tracker": "Xiti",
+    "alternativas": [
+     ""
+    ]
+   },
+   {
+    "tracker": "Ligatus",
+    "alternativas": [
+     ".LigatusManager",
+     ".LigatusViewClient"
+    ]
+   },
+   {
+    "tracker": "S4M",
+    "alternativas": [
+     ".S4MAnalytic"
+    ]
+   },
+   {
+    "tracker": "Sizmek",
+    "alternativas": [
+     ".sizmek."
+    ]
+   },
+   {
+    "tracker": "Schibsted",
+    "alternativas": [
+     ".schibsted."
+    ]
+   },
+   {
+    "tracker": "Tealium",
+    "alternativas": [
+     ".tealium."
+    ]
+   },
+   {
+    "tracker": "AdsWizz",
+    "alternativas": [
+     ".adswizz."
+    ]
+   },
+   {
+    "tracker": "CrowdTangle",
+    "alternativas": [
+     ""
+    ]
+   },
+   {
+    "tracker": "Google Ads",
+    "alternativas": [
+     ""
+    ]
+   },
+   {
+    "tracker": "Kochava",
+    "alternativas": [
+     ".kochavaccpa."
+    ]
+   },
+   {
+    "tracker": "Backtrace",
+    "alternativas": [
+     "com.github.backtrace-labs."
+    ]
+   }
+  ],
+  "sin_firma": [
+   "Google DoubleClick",
+   "Xiti",
+   "Sizmek",
+   "Schibsted",
+   "Tealium",
+   "AdsWizz",
+   "CrowdTangle",
+   "Google Ads"
+  ]
+ }
+}

@@ -36,9 +36,19 @@ def as_bool(v) -> bool | None:
     return str(v).strip().lower() in ("true", "1", "0xffffffff", "-1")
 
 
+def local_name(node) -> str:
+    """Nombre del elemento SIN espacio de nombres, como lo lee Android (XmlPullParser.getName()).
+
+    Un APK puede escribir <android:uses-permission …>: Android lo trata igual que <uses-permission>.
+    Comparar la etiqueta completa ('{…/android}uses-permission') hacía perder esos permisos
+    (InsecureBankv2: READ_PHONE_STATE, READ_EXTERNAL_STORAGE y READ_CALL_LOG; MobSF también los pierde)."""
+    tag = node.tag if isinstance(node.tag, str) else ""  # los comentarios XML no tienen tag de texto
+    return tag.rsplit("}", 1)[-1]
+
+
 def preorder(node, visit: Callable, parent=None, depth: int = 0) -> None:
     """Recorrido en preorden recursivo: primero el nodo, luego cada subárbol."""
-    tag = node.tag if isinstance(node.tag, str) else ""  # los comentarios XML no tienen tag de texto
+    tag = local_name(node)
     visit(node, tag, parent, depth)
     for child in node:
         preorder(child, visit, node, depth + 1)
@@ -55,6 +65,10 @@ class Component:
     has_launcher: bool = False
     actions: list[str] = field(default_factory=list)      # <action> de sus intent-filter
     categories: list[str] = field(default_factory=list)   # <category> de sus intent-filter
+    schemes: list[str] = field(default_factory=list)      # <data android:scheme> (deep links)
+    hosts: list[str] = field(default_factory=list)        # <data android:host>
+    read_permission: str | None = None                    # proveedores: android:readPermission
+    write_permission: str | None = None                   # proveedores: android:writePermission
 
     @property
     def is_launcher(self) -> bool:
@@ -69,6 +83,7 @@ class ManifestInfo:
     # detalle de cada <uses-permission>: {name, max_sdk, never_for_location}
     permission_details: list[dict] = field(default_factory=list)
     queries: int = 0                                           # paquetes declarados en <queries>
+    defined_permissions: dict = field(default_factory=dict)    # <permission> que define la app: nombre -> protectionLevel
     application: dict = field(default_factory=dict)            # debuggable, allowBackup, usesCleartextTraffic, networkSecurityConfig
     components: list[Component] = field(default_factory=list)
     min_sdk: int | None = None
@@ -96,7 +111,11 @@ def walk_manifest(root) -> ManifestInfo:
                     # usesPermissionFlags="neverForLocation" (0x10000): la app declara que no deduce la ubicación
                     "never_for_location": "neverForLocation" in flags or (_int(flags) or 0) & 0x10000 != 0,
                 })
-        elif tag == "package" and parent is not None and parent.tag == "queries":
+        elif tag == "permission":
+            name = a(node, "name")
+            if name:
+                info.defined_permissions[name] = a(node, "protectionLevel")
+        elif tag == "package" and parent is not None and local_name(parent) == "queries":
             info.queries += 1
         elif tag == "uses-sdk":
             info.min_sdk = _int(a(node, "minSdkVersion"))
@@ -115,11 +134,12 @@ def walk_manifest(root) -> ManifestInfo:
             }
         elif tag in COMPONENTS:
             c = Component(kind=tag, name=a(node, "name") or "", exported=as_bool(a(node, "exported")),
-                          permission=a(node, "permission"))
+                          permission=a(node, "permission"), read_permission=a(node, "readPermission"),
+                          write_permission=a(node, "writePermission"))
             info.components.append(c)
             del current[:]
             current.append(c)
-        elif tag == "intent-filter" and current and parent is not None and parent.tag in COMPONENTS:
+        elif tag == "intent-filter" and current and parent is not None and local_name(parent) in COMPONENTS:
             current[-1].has_intent_filter = True
         elif tag in ("action", "category") and current:
             v = a(node, "name") or ""
@@ -128,6 +148,11 @@ def walk_manifest(root) -> ManifestInfo:
                 current[-1].has_main = True
             elif v == "android.intent.category.LAUNCHER":
                 current[-1].has_launcher = True
+        elif tag == "data" and current:
+            for attr, dest in (("scheme", current[-1].schemes), ("host", current[-1].hosts)):
+                v = a(node, attr)
+                if v and v not in dest:
+                    dest.append(v)
 
     preorder(root, visit)
     return info

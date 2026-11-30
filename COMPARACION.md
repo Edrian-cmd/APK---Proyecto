@@ -153,3 +153,60 @@ tienen muchos más componentes y reglas que fallan.
 3. **Deep links:** mostrarlos como "entradas públicas por enlace", con su esquema, en lugar de ocultarlos.
 4. **Credenciales escritas a mano:** nombres sospechosos en `strings.xml` y en el código, con filtros.
 5. **`overridePins` en certificados del sistema** y `minSdkVersion` antiguo, como hallazgos de gravedad baja.
+
+## 8. Después de las mejoras (reanálisis de las 9 APKs)
+
+Se implementaron las mejoras 1, 2, 3, 5 (`overridePins`) y parte de la 4 (credenciales en formatos inequívocos), y se
+volvieron a analizar las 9 APKs con la versión 4 de los hechos. Detalle de cada decisión en `DECISIONES.md`.
+
+**Permisos.** Ahora leemos también las etiquetas escritas con espacio de nombres (`<android:uses-permission>`), igual
+que Android. En InsecureBankv2 aparecen 3 permisos que **MobSF y Exodus también pierden**: `READ_PHONE_STATE`,
+`READ_EXTERNAL_STORAGE` y `READ_CALL_LOG` (12 permisos frente a 9). En las otras 8 apps coincidimos al 100 % con MobSF.
+
+**Rastreadores** (mismos 11 rastreadores de terceros confirmados en el arbitraje):
+
+| | Encontró (correctos) | Falsos positivos | Precisión | Cobertura |
+|---|---|---|---|---|
+| Este proyecto, antes (16 firmas) | 9 | 0 | 100 % | 82 % |
+| **Este proyecto, ahora** (16 propias + 408 de Exodus convertidas a prefijos) | **11** | **0** | **100 %** | **100 %** |
+| Exodus / MobSF (432 firmas) | 10 | 2 | 83 % | 91 % |
+
+- Detectamos Tag Manager (InsecureBankv2) y Mapbox (Facebook), y mantenemos Braze en X, que Exodus pierde.
+- En TikTok **no** reportamos Pangle: las firmas importadas usan el paquete del SDK de anuncios, no `com.bytedance`.
+- En Facebook, los SDKs de Meta (Audience Network, Places, Share, Notifications, Flipper) se muestran marcados como
+  **de la misma empresa** y no suman al puntaje de privacidad. *Facebook Analytics* ya no aparece.
+- **Advertencia honesta:** las 9 APKs son las mismas con las que se encontraron los fallos, así que el 100 % es sobre
+  el conjunto de entrenamiento. Para una cifra justa habría que medir con apps nuevas.
+
+**Configuración.** Los deep links de OVAA (`oversecured://ovaa/…`) se muestran como entrada pública informativa
+(no suman puntos). Los componentes protegidos por un permiso débil o no definido se cuentan aparte: Facebook,
+WhatsApp, TikTok y Telegram tienen alguno. TikTok declara `overridePins` en los certificados del sistema.
+
+**Datos expuestos.** Encontramos las credenciales de `test_url` de OVAA (`url_credentials`, gravedad alta) y la clave
+de AWS de AndroGoat (documentada como *Cloud Service*), sin mostrar nunca la contraseña ni la clave completa. Al revisar
+los resultados apareció un falso positivo en WhatsApp: una «clave privada» que era solo el encabezado PEM, una
+constante para dar formato. El patrón ahora exige el cuerpo de la clave. La URL de Firebase que documenta AndroGoat
+no está en ningún archivo de su APK publicada. InsecureBankv2 sigue sin hallazgos de credenciales: las suyas no
+tienen un formato reconocible.
+
+**Puntajes nuevos** (0 = mejor):
+
+| App | Antes | Ahora (privacidad / seguridad) | MobSF (100 = mejor) |
+|---|---|---|---|
+| Linterna | 2 | 2 (0 / 6) | 33 |
+| OVAA | 18 | 28 (0 / 70) | 48 |
+| AndroGoat | 33 | 40 (0 / 100) | 39 |
+| Telegram | 43 | 44 (26 / 72) | 27 |
+| X | 50 | 50 (56 / 42) | 24 |
+| TikTok | 44 | 51 (44 / 62) | 21 |
+| WhatsApp | 46 | 52 (37 / 75) | 20 |
+| InsecureBankv2 | 51 | 57 (39 / 83) | 40 |
+| Facebook | 59 | 62 (48 / 84) | 16 |
+
+Con las mejoras, el **orden de las cinco apps comerciales coincide exactamente con el de MobSF** (Facebook, WhatsApp,
+TikTok, X, Telegram, de más a menos riesgo). Antes solo coincidían los extremos. La seguridad subió en las apps grandes
+porque ahora se cuentan los componentes con permisos débiles; la privacidad de Facebook bajó porque sus SDKs de Meta
+ya no se cuentan como de terceros.
+
+**Lo que sigue pendiente:** credenciales escritas a mano sin formato reconocible (InsecureBankv2, la clave AES de
+OVAA) y `minSdkVersion` antiguo.

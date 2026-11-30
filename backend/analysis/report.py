@@ -55,8 +55,8 @@ def summary_counts(base: dict, stats_cat: dict, store_synthetic: bool = False) -
     T = typical(stats_cat.get("freq", {})) if valid else []
     exc = excessive(judged(base["perms"], stats_cat), T) if valid else []
     data, risks = deduced(base)
-    n = {"excessive": len(exc), "trackers": len(base["trackers"]), "secrets": scored_secrets(base),
-         "leaks": len(base["leaks"]), "config": len(base["config"]), "risks": len(risks)}
+    n = {"excessive": len(exc), "trackers": sum(1 for t in base["trackers"] if not t.get("first_party")), "secrets": scored_secrets(base),
+         "leaks": len(base["leaks"]), "config": sum(1 for c in base["config"] if not c.get("info_only")), "risks": len(risks)}
     n["score"] = breakdown(base, len(exc), valid, risks, data)["value"]
     return n
 
@@ -80,6 +80,11 @@ def code_evidence(base: dict) -> dict[str, list[str]]:
     elif not raw:
         ev["net"].append("App de demostración: se supone acceso a internet.")
     for t in trk:
+        if t.get("first_party"):
+            # SDK de la misma empresa (Meta en Facebook): no es compartir con terceros, pero sí indica publicidad
+            if t["type"] in AD_TYPES:
+                ev["ads"].append(f"Incluye {t['name']} ({t['type'].lower()}, de la misma empresa: {t.get('owner')}).")
+            continue
         ev["trackers"].append(f"Incluye {t['name']} ({t['type'].lower()}).")
         if t["type"] in AD_TYPES:
             ev["ads"].append(f"Incluye {t['name']} ({t['type'].lower()}).")

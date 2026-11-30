@@ -22,6 +22,17 @@ TEXTS = {
     "user_certs": ("Confía en certificados instalados por el usuario",
                    "Si alguien logra instalar un certificado en tu celular (por ejemplo, un perfil de empresa o de una red pública), "
                    "podría leer el tráfico cifrado de esta app."),
+    "weak_permission": ("Componentes protegidos con un permiso débil o que la app no define",
+                        "Estos componentes exigen un permiso, pero cualquier app puede obtenerlo: o la app no lo define "
+                        "(otra app instalada antes puede definirlo y concedérselo a sí misma) o lo define con nivel normal o "
+                        "peligroso en lugar de 'signature'. En la práctica, quedan abiertos."),
+    "deeplinks": ("Entradas públicas por enlace (deep links)",
+                  "Cualquier enlace (en una web, un mensaje o un código QR) puede abrir directamente estas pantallas con "
+                  "datos elegidos por quien lo crea. Son normales en apps grandes, pero son una superficie de ataque si la "
+                  "pantalla no valida lo que recibe."),
+    "pins_override": ("Fijación de certificados desactivable",
+                      "La configuración de red marca los certificados del sistema con overridePins: cualquier autoridad "
+                      "de certificación que confíe el celular puede saltarse la fijación (pinning) de la app."),
     "exported": ("Componentes abiertos a otras apps",
                  "Otras apps de tu celular pueden iniciar estos componentes sin pedir permiso. Es un riesgo solo si alguno hace "
                  "algo sensible sin comprobar quién lo llama: no prueba una vulnerabilidad."),
@@ -73,6 +84,27 @@ def classify_export(c: Component) -> str | None:
     return None
 
 
+def protection(perm: str | None, info: ManifestInfo) -> str | None:
+    """'fuerte', 'debil' o None (sin permiso). Un permiso solo protege si otras apps NO pueden obtenerlo:
+    nivel 'signature' (o de sistema). Comparación con MobSF (COMPARACION.md): antes cualquier permiso bastaba."""
+    if not perm:
+        return None
+    if perm in info.defined_permissions:
+        lv = str(info.defined_permissions[perm] or "normal").lower()
+        try:
+            base = int(lv, 0) & 0xF                       # protectionLevel numérico: 0 normal, 1 peligroso, 2 signature, 3 signatureOrSystem
+            return "fuerte" if base in (2, 3) else "debil"
+        except ValueError:
+            return "fuerte" if "signature" in lv else "debil"
+    from .permissions import _aosp_levels
+    aosp = _aosp_levels().get(perm)
+    if aosp is not None:
+        return "fuerte" if "signature" in aosp or "privileged" in aosp else "debil"
+    if perm.startswith(("com.google.android.", "com.android.", "android.")):
+        return "fuerte"                                   # definidos por Google Play Services o el sistema
+    return "debil"                                        # nadie lo define: otra app puede definirlo primero
+
+
 def check_config(info: ManifestInfo, target_sdk: int | None = None, nsc: dict | None = None) -> list[dict]:
     """nsc: network_security_config ya interpretado ({found, base_cleartext, cleartext_domains,
     protected_domains, user_certs}) o None si la app no tiene uno."""
@@ -107,6 +139,8 @@ def check_config(info: ManifestInfo, target_sdk: int | None = None, nsc: dict | 
             doms = nsc["cleartext_domains"]
             add("cleartext", f"network_security_config: http:// permitido solo para {', '.join(doms[:5])}"
                 + (f" y {len(doms) - 5} más" if len(doms) > 5 else ""), scope="domains")
+        if nsc.get("system_override_pins"):
+            add("pins_override", 'network_security_config: <base-config> con <certificates src="system" overridePins="true">')
         if nsc.get("user_certs"):
             add("user_certs", 'network_security_config: <base-config> con <certificates src="user">'
                 + (' overridePins="true"' if nsc.get("user_certs_override_pins") else ""))
@@ -117,20 +151,41 @@ def check_config(info: ManifestInfo, target_sdk: int | None = None, nsc: dict | 
         elif clear is None and target is not None and target < 28:
             add("cleartext", f"targetSdk {target} < 28 sin networkSecurityConfig (http:// permitido por defecto)")
 
-    unexpected, expected = [], {}
+    unexpected, expected, weak, links = [], {}, [], []
     for c in info.components:
         if c.kind == "provider":
             # los content providers ya no se exportan por defecto desde API 17; solo cuenta el explícito
             explicit = c.exported is True
         else:
             explicit = c.exported is True or (c.exported is None and c.has_intent_filter)
-        if not explicit or c.permission or app.get("permission"):
+        if not explicit:
+            continue
+        perms = [c.permission or app.get("permission")]
+        if c.kind == "provider" and not perms[0]:
+            perms = [c.read_permission, c.write_permission] if (c.read_permission or c.write_permission) else [None]
+        strength = [protection(x, info) for x in perms]
+        if all(x == "fuerte" for x in strength):
+            continue
+        if any(x == "debil" for x in strength):
+            weak.append((c, next(x for x in perms if x and protection(x, info) == "debil")))
             continue
         why = classify_export(c)
         if why:
             expected[why] = expected.get(why, 0) + 1
+            if why.startswith("enlace"):
+                links.append(c)
         else:
             unexpected.append(c)
+    if links:
+        schemes = sorted({sch for c in links for sch in c.schemes})
+        custom = [x for x in schemes if x not in ("http", "https")]
+        add("deeplinks", f"{len(links)} pantallas abren enlaces · esquemas: {', '.join(schemes[:8]) or '—'}"
+            + (f" (propios: {', '.join(custom[:5])})" if custom else ""), info_only=True,
+            components=[{"name": c.name, "schemes": c.schemes, "hosts": c.hosts[:5]} for c in links[:20]])
+    if weak:
+        add("weak_permission", f"{len(weak)} componentes: " + ", ".join(f"{_short(c.name)} ({p.rsplit('.', 1)[-1]})" for c, p in weak[:4])
+            + (f" y {len(weak) - 4} más" if len(weak) > 4 else ""), n=len(weak),
+            components=[{"kind": c.kind, "name": c.name, "permission": p} for c, p in weak[:20]])
     if unexpected:
         kinds = {"activity": "pantallas", "activity-alias": "pantallas", "service": "servicios",
                  "receiver": "receptores", "provider": "proveedores de datos"}
