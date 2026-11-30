@@ -35,12 +35,12 @@ def _item(label: str, points: float, cap: float, detail: str) -> dict:
 def breakdown(base: dict, n_excessive: int, excessive_valid: bool, risks: list[str], data_nodes: list[str],
               weights: dict | None = None) -> dict:
     w = weights or kb.config()["score"]
-    trk = base.get("trackers", [])
+    trk = [t for t in base.get("trackers", []) if not t.get("first_party")]   # solo de otras empresas
     n_ads = sum(1 for t in trk if t.get("type") in AD_TYPES)
     sens = [d for d in data_nodes if d in set(w["sensitive_data"])]
     priv = [
         _item("Rastreadores", w["tracker_ad"] * n_ads + w["tracker"] * (len(trk) - n_ads), w["cap_trackers"],
-              f"{len(trk)}, {n_ads} de publicidad o atribución"),
+              f"{len(trk)} de otras empresas, {n_ads} de publicidad o atribución"),
         _item("Riesgos con evidencia", w["risk"] * len(risks), w["cap_risks"], f"{len(risks)}"),
         _item("Datos sensibles a su alcance", w["sensitive"] * len(sens), w["cap_sensitive"], f"{len(sens)}"),
         _item("Permisos fuera de lo común en su categoría", w["excessive"] * n_excessive if excessive_valid else 0,
@@ -65,6 +65,12 @@ def breakdown(base: dict, n_excessive: int, excessive_valid: bool, risks: list[s
             lo = counts.get("pantallas", 0) + counts.get("receptores", 0)
         sec_items.append(_item("Componentes abiertos a otras apps", w["exported_high"] * hi + w["exported_low"] * lo,
                                w["cap_exported"], f"{hi} servicios o proveedores, {lo} pantallas o receptores"))
+    if "weak_permission" in cfg:
+        n = cfg["weak_permission"].get("n", 1)
+        sec_items.append(_item("Componentes con un permiso débil o no definido", w["weak_permission"] * n,
+                               w["cap_weak_permission"], f"{n}"))
+    if "pins_override" in cfg:
+        sec_items.append(_item("Fijación de certificados desactivable", w["pins_override"], w["pins_override"], "overridePins"))
     if "backup" in cfg:
         sec_items.append(_item("Datos en copias de seguridad", w["backup"], w["backup"], "allowBackup"))
     sev = [severity(x) for x in base.get("secrets", [])]
