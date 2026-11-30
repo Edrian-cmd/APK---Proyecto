@@ -3,9 +3,9 @@
     python -m backend.scripts.comparar_herramientas analizar   # nuestro análisis de cada APK de apks/
     python -m backend.scripts.comparar_herramientas mobsf      # MobSF (servidor local en Docker)
     python -m backend.scripts.comparar_herramientas exodus     # Exodus (imagen Docker exodus-standalone)
-    python -m backend.scripts.comparar_herramientas tabla      # comparacion/resultados.json y .csv
+    python -m backend.scripts.comparar_herramientas tabla      # docs/tecnico/comparacion/resultados.json y .csv
 
-Los informes crudos de cada herramienta van a comparacion/crudo/ (ignorado por git: son grandes y de apps
+Los informes crudos de cada herramienta van a docs/tecnico/comparacion/crudo/ (ignorado por git: son grandes y de apps
 comerciales). La tabla final y COMPARACION.md sí se versionan. El método está en COMPARACION.md.
 
 Variables: MOBSF_URL (por defecto http://127.0.0.1:8010) y MOBSF_API_KEY (la que imprime el contenedor).
@@ -23,7 +23,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "comparacion"
+OUT = ROOT / "docs" / "tecnico" / "comparacion"
 RAW = OUT / "crudo"
 APKS = sorted(p for p in (ROOT / "apks").rglob("*.apk"))
 
@@ -169,7 +169,7 @@ def table():
             for tool in ("nuestro", "mobsf", "exodus"):
                 for k, v in (r.get(tool) or {}).items():
                     w.writerow([r["apk"], tool, k, json.dumps(v, ensure_ascii=False)])
-    print(f"{len(rows)} APKs → comparacion/resultados.json y resultados.csv")
+    print(f"{len(rows)} APKs → docs/tecnico/comparacion/resultados.json y resultados.csv")
 
 
 if __name__ == "__main__":

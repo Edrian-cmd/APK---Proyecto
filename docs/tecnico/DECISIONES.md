@@ -1,8 +1,7 @@
 # Decisiones y puntos sin verificar
 
 Registro de lo que la especificación no fijaba (o que hubo que ajustar) y de lo que no se pudo comprobar.
-Se usó como fuente de verdad la versión de `SPEC.md` que venía en el zip (con la sección 15 "construir todo de una vez"
-y el modo demostración); es un superconjunto de la versión suelta.
+La fuente de verdad es `docs/especificacion/SPEC.md`.
 
 ## Cambios pedidos por el equipo (captura de la conversación) — todos aplicados
 
@@ -290,3 +289,15 @@ como prueba automática (`test_validacion_independiente.py`). Las correcciones s
   para uso en productos finales. Queda como trabajo futuro, junto con AndroZoo.
 - **Mis apps** dejó de versionarse: es de cada PC (`backend/data/mine/` en `.gitignore`).
 - `FACTS_VERSION = 5`.
+- **Resultado con las 9 APKs (reanálisis con la versión 5):** los puntajes no cambiaron. Solo InsecureBankv2 muestra
+  SDKs de terceros que leen un dato (AdMob, Analytics y Tag Manager, el identificador publicitario). En Facebook, solo
+  Flipper (de Meta) lee el Wi-Fi; en X y TikTok ningún SDK llama directamente a una API protegida. Lo más probable es
+  que los SDK modernos reciban los datos de la propia app en lugar de pedirlos a Android, algo que el análisis
+  estático por alcanzabilidad no sigue. Se informa así, sin exagerar el alcance del aporte.
+
+## Organización del repositorio y arranque para exponer
+
+- La documentación vive en `docs/`: informe, presentación, guías de exposición y de estudio, manual de uso,
+  documentos técnicos (este archivo, la auditoría y la comparación) y la especificación.
+- `scripts/iniciar.ps1` contiene la lógica del arranque; en la raíz quedan solo `Iniciar.bat` y `Exposicion.bat`.
+  `Exposicion.bat` no hace preguntas (omite la descarga de adb) y abre la app con Edge o Chrome en modo aplicación.
