@@ -51,6 +51,35 @@ y el modo demostración); es un superconjunto de la versión suelta.
 - Galaxia con pocas categorías: los grupos se acercan (separación 0,22 con 2 categorías, 0,82 con 11) para que no
   queden en esquinas opuestas. La etiqueta de una categoría se corre hacia arriba si tapa el anillo de tu app.
 
+## Mejoras tras la comparación con MobSF y Exodus (ver `COMPARACION.md`)
+
+- **Firmas de rastreadores:** a las 16 propias, revisadas a mano, se suman ~408 de Exodus Privacy
+  (`trackers_exodus.json`, generado por `backend/scripts/importar_firmas_exodus.py`). Los datos de Exodus están bajo
+  la **Open Database License (ODbL) 1.0**: se cita la fuente y el archivo derivado conserva esa licencia.
+  - Sus expresiones regulares se convierten a **prefijos de paquete**; las que no son un paquete simple se descartan.
+  - Se quitan las **raíces de empresa** (`com.bytedance`, `com.google`…), porque marcaban como Pangle todo el código
+    de TikTok.
+  - Se corrigen a mano las firmas desactualizadas (Braze → `com.braze`).
+  - Las firmas propias tienen prioridad: una de Exodus se omite si repite su nombre o cae dentro de un prefijo propio.
+  - La detección usa un índice de prefijos (O(clases · profundidad)), así que 424 firmas no la vuelven lenta.
+- **SDKs de la misma empresa** (`trackers.OWNERS`): en Facebook, el código de Meta se muestra como "de la misma
+  empresa". No cuenta como rastreador de terceros en el puntaje ni para "venta a intermediarios", pero sí como
+  evidencia de publicidad.
+- **Etiquetas con espacio de nombres:** el Manifest se recorre por **nombre local**, como hace Android.
+  InsecureBankv2 declara `<android:uses-permission>` y androguard con lxml (y MobSF) perdía 3 permisos. Lo detectó el
+  lector independiente.
+- **Permisos de protección** (`config_checks.protection`): un componente solo está protegido si el permiso es
+  `signature` (definido por la app o por AOSP) o de Google/sistema. Si la app no lo define, o lo define como normal
+  o peligroso, se reporta como "permiso débil o no definido" (`weak_permission`).
+- **Deep links:** ya no se ocultan como exportaciones esperables. Se muestran como hallazgo **informativo** con sus
+  esquemas y hosts, y no suman al puntaje (OVAA los documenta como vulnerabilidad).
+- **`overridePins`** en certificados del sistema: hallazgo "fijación de certificados desactivable".
+- **Credenciales:** solo formatos inequívocos: URL con `usuario:clave@`, claves AWS `AKIA…`, bloques de clave privada
+  y URLs de Firebase (baja). Buscar por **nombre** de recurso (`password`, `secret`) se descartó: en las apps reales
+  son casi siempre textos de la interfaz. La clave privada exige el **cuerpo** (≥ 40 caracteres base64): WhatsApp
+  contiene solo el encabezado PEM como constante de formato, y se reportaba como clave. Se muestra solo el encabezado.
+- `FACTS_VERSION = 4`.
+
 ## Auditoría, Fase 3: puntaje y comparación
 
 - El puntaje ya no es `min(100, 15·excesivos + 8·rastreadores + …)`, que se saturaba con apps reales. Ahora es

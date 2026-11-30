@@ -38,7 +38,7 @@ STEPS = [
 
 
 # Sube cuando cambian los hechos que se extraen: los resultados en caché más viejos se recalculan.
-FACTS_VERSION = 3
+FACTS_VERSION = 4
 
 
 class ApkError(Exception):
@@ -269,7 +269,8 @@ def network_security(apk, ref: str | None, app: dict, target: int | None) -> dic
     Por defecto (sin atributo) Android permite texto plano solo si targetSdk < 28."""
     default = (target or 0) < 28
     out = {"found": False, "base_cleartext": app.get("usesCleartextTraffic") if app.get("usesCleartextTraffic") is not None else default,
-           "cleartext_domains": [], "protected_domains": [], "user_certs": False, "user_certs_override_pins": False}
+           "cleartext_domains": [], "protected_domains": [], "user_certs": False, "user_certs_override_pins": False,
+           "system_override_pins": False}
     if not ref:
         return out
     try:
@@ -289,9 +290,12 @@ def network_security(apk, ref: str | None, app: dict, target: int | None) -> dic
             if attr is not None:
                 out["base_cleartext"] = attr.lower() == "true"
             for cert in el.iter("certificates"):
+                over = cert.attrib.get("overridePins", "").lower() == "true"
                 if cert.attrib.get("src") == "user":
                     out["user_certs"] = True
-                    out["user_certs_override_pins"] = cert.attrib.get("overridePins", "").lower() == "true"
+                    out["user_certs_override_pins"] = over
+                elif cert.attrib.get("src") == "system" and over:
+                    out["system_override_pins"] = True
         elif tag == "domain-config" and attr is not None:
             doms = [(d.text or "").strip().lower() for d in el.iter("domain") if (d.text or "").strip()]
             (out["cleartext_domains"] if attr.lower() == "true" else out["protected_domains"]).extend(doms)
@@ -383,7 +387,7 @@ def analyze_apk(path: str | Path, filename: str, progress: Callable[[int, str], 
     class_names = [dalvik_to_java(str(c.name)) for c in dx.get_classes() if not c.is_external()]
     if not class_names:
         raise ApkError("analysis_failed", ERRORS["analysis_failed"])
-    trackers = detect_trackers(class_names)
+    trackers = detect_trackers(class_names, package=info.package)
 
     prog(4, STEPS[3])
     strings = [(str(s.get_value()), "classes.dex") for s in dx.get_strings()]

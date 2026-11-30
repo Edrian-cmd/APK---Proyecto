@@ -149,12 +149,20 @@
     "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE"
    ],
    "rastreadores": [
+    "Facebook Audience",
+    "Facebook Flipper",
+    "Facebook Notifications",
+    "Facebook Places",
+    "Facebook Share",
+    "Mapbox",
     "Meta Audience Network"
    ],
    "config": [
     "backup",
     "cleartext",
-    "exported"
+    "deeplinks",
+    "exported",
+    "weak_permission"
    ],
    "exportados": {
     "proveedores de datos": 12,
@@ -185,6 +193,10 @@
     ],
     [
      "fixed_ip",
+     "baja"
+    ],
+    [
+     "firebase_url",
      "baja"
     ]
    ]
@@ -497,6 +509,7 @@
    ],
    "config": [
     "cleartext",
+    "deeplinks",
     "exported"
    ],
    "exportados": {
@@ -523,6 +536,10 @@
     [
      "cleartext_url",
      "media"
+    ],
+    [
+     "firebase_url",
+     "baja"
     ]
    ]
   },
@@ -766,8 +783,10 @@
    "config": [
     "backup",
     "cleartext",
+    "deeplinks",
     "exported",
-    "user_certs"
+    "user_certs",
+    "weak_permission"
    ],
    "exportados": {
     "proveedores de datos": 9,
@@ -1074,7 +1093,10 @@
    "config": [
     "backup",
     "cleartext",
-    "exported"
+    "deeplinks",
+    "exported",
+    "pins_override",
+    "weak_permission"
    ],
    "exportados": {
     "pantallas": 17,
@@ -1097,6 +1119,10 @@
     ],
     [
      "fixed_ip",
+     "baja"
+    ],
+    [
+     "firebase_url",
      "baja"
     ]
    ]
@@ -1347,7 +1373,9 @@
    "config": [
     "backup",
     "cleartext",
-    "exported"
+    "deeplinks",
+    "exported",
+    "weak_permission"
    ],
    "exportados": {
     "servicios": 13,
@@ -1375,6 +1403,10 @@
     [
      "cleartext_url",
      "media"
+    ],
+    [
+     "firebase_url",
+     "baja"
     ]
    ]
   },
@@ -1571,6 +1603,10 @@
     [
      "cleartext_url",
      "media"
+    ],
+    [
+     "aws_access_key",
+     "alta"
     ]
    ]
   },
@@ -1624,7 +1660,10 @@
     "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.GET_ACCOUNTS",
     "android.permission.INTERNET",
+    "android.permission.READ_CALL_LOG",
     "android.permission.READ_CONTACTS",
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.READ_PHONE_STATE",
     "android.permission.READ_PROFILE",
     "android.permission.SEND_SMS",
     "android.permission.USE_CREDENTIALS",
@@ -1632,7 +1671,8 @@
    ],
    "rastreadores": [
     "Google AdMob",
-    "Google Analytics"
+    "Google Analytics",
+    "Google Tag Manager"
    ],
    "config": [
     "backup",
@@ -1721,6 +1761,7 @@
    "config": [
     "backup",
     "debuggable",
+    "deeplinks",
     "exported"
    ],
    "exportados": {
@@ -1728,7 +1769,12 @@
     "servicios": 1,
     "proveedores de datos": 1
    },
-   "secretos": []
+   "secretos": [
+    [
+     "url_credentials",
+     "alta"
+    ]
+   ]
   },
   "mobsf": {
    "permisos": [
