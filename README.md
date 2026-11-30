@@ -180,8 +180,9 @@ qué permisos son normales en la categoría, el puntaje, las predicciones, los v
 - **Pocos datos**: si una categoría tiene menos de 10 apps en la base activa, el informe no marca permisos excesivos
   ni predice permisos por estadística, y lo dice. Los permisos latentes sí se muestran, porque son evidencia del código.
 - Para quitar una app de Mis apps: botón "Quitar de mi base" al final de su informe.
-- Mis apps guarda solo el resultado del análisis (nunca el APK). Si quieren compartirla entre los dos integrantes,
-  basta con versionar `backend/data/mine/`.
+- Mis apps guarda solo el resultado del análisis (nunca el APK) y **es de cada PC**: `backend/data/mine/` no se sube
+  al repositorio, así que quien descarga el código empieza con Mis apps vacía y no ve las apps de nadie más. Para
+  pasarla a otra PC, copien esa carpeta.
 
 ### Regenerar la demostración
 

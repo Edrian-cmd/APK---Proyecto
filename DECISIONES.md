@@ -266,3 +266,27 @@ como prueba automática (`test_validacion_independiente.py`). Las correcciones s
 - La comparación visual se hizo a ojo contra `referencias/*.png` en 1440×900 y 390×844 con el navegador integrado;
   no se probó en Safari ni en un celular físico.
 - La licencia de las firmas de Exodus Privacy.
+
+## Qué datos lee el código de cada SDK (sdk_access)
+
+- **Idea:** en Android todo el código de un APK comparte los permisos de la app. Si le das la ubicación a TikTok,
+  también la tiene el SDK de AppsFlyer que va dentro. Exodus y MobSF dicen *qué* SDKs hay; aquí se dice **qué dato
+  lee cada uno**, con la evidencia del código: Lee(r) = { p : alguna clase del SDK r llama a la API que exige p }.
+- **Cómo:** el grafo de llamadas ya registraba qué clases llaman a cada API protegida; cada clase se atribuye a su
+  rastreador con el mismo índice de prefijos de la detección (`trackers.sdk_data_access`).
+- **Corrección de paso:** las fuentes de Google Play Services (`FusedLocationProviderClient`, `GeofencingClient`,
+  `ActivityRecognitionClient`) van empaquetadas en el APK y solo se buscaban llamadas a clases externas, así que
+  nunca se detectaban. Ahora se busca la clase llamada sea externa o no (excepto la propia clase fuente).
+- **Nueva fuente:** `AdvertisingIdClient.getAdvertisingIdInfo` (identificador publicitario). `AD_ID` solo se exige
+  con targetSdk ≥ 33: antes el identificador se entrega sin permiso, así que no se marca como latente y, si un SDK lo
+  lee, el dato aparece en el grafo con esa explicación (InsecureBankv2: AdMob, Analytics y Tag Manager lo leen).
+- **Qué se muestra:** en la constelación, un nodo naranja por SDK en la capa de riesgos, unido a los datos que lee,
+  **solo si la app puede obtenerlos** (sin el permiso, Android también bloquea al SDK; eso se lista aparte en el
+  informe). En la lista de rastreadores, "Su código lee: …". Los SDK de la misma empresa se muestran en gris.
+- **Qué no se afirma:** que la llamada se ejecute siempre o que el dato se envíe; eso depende de la configuración
+  del SDK. Por eso no suma al puntaje (los rastreadores ya cuentan) y el panel lo dice.
+- **Por qué no la historia de versiones de Exodus para las predicciones:** su API sí tiene los permisos de cada
+  versión de Play Store, pero exige una clave que se pide por correo (api@exodus-privacy.eu.org) y no se entrega
+  para uso en productos finales. Queda como trabajo futuro, junto con AndroZoo.
+- **Mis apps** dejó de versionarse: es de cada PC (`backend/data/mine/` en `.gitignore`).
+- `FACTS_VERSION = 5`.

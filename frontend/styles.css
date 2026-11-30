@@ -152,6 +152,8 @@ h2.sub{font-size:15px;font-weight:500;color:var(--mute);margin:0 0 -12px}
 .phone-help a{color:var(--cy)}
 .phone-help code{background:#151a2a;border-radius:6px;padding:1px 5px;font-size:13px}
 .evid{display:block;margin-top:4px;color:var(--mute);font-size:13px}
+.reads{margin-top:6px;padding:6px 9px;border-radius:8px;background:rgba(255,159,67,.10);color:var(--ink);font-size:13px}
+.reads b{display:inline;color:#FF9F43;font-weight:600}
 .tag.sev-alta{color:var(--red)}
 .tag.sev-media{color:var(--amb)}
 .tag.sev-baja{color:var(--mute)}

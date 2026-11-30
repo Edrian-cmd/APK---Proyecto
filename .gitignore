@@ -11,6 +11,8 @@ tools/
 backend/data/cache/
 backend/data/results/
 backend/data/failed.csv
+# Mis apps: es de cada PC (cada uno arma la suya con sus APKs); nunca se sube
+backend/data/mine/
 
 # Python
 .venv/
