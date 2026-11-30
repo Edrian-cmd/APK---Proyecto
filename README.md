@@ -8,15 +8,10 @@ Aplicación web que abre un archivo `.apk` **sin ejecutarlo** (análisis estáti
 
 Proyecto del curso Matemática Discreta (202SW0404), UNMSM, 2026-I.
 
-## Documentos del proyecto
+## Documentación técnica
 
 | Carpeta | Contenido |
 |---|---|
-| [`docs/informe/`](docs/informe/) | Informe final según la rúbrica (PDF y Word editable) |
-| [`docs/presentacion/`](docs/presentacion/) | Diapositivas de la exposición (`.pptx`, importable en Canva) |
-| [`docs/exposicion/`](docs/exposicion/) | Guía de exposición de cada integrante, diapositiva por diapositiva |
-| [`docs/estudio/`](docs/estudio/) | Guía de estudio de cada integrante |
-| [`docs/manual/`](docs/manual/) | Manual de uso: qué significa cada parte del programa |
 | [`docs/tecnico/`](docs/tecnico/) | Decisiones de diseño, auditoría técnica y comparación con MobSF y Exodus Privacy |
 | [`docs/especificacion/`](docs/especificacion/) | Especificación, prototipo y capturas de referencia |
 
@@ -257,7 +252,7 @@ backend/
   scripts/             datasets, galaxia, firmas de Exodus y comparación con MobSF/Exodus
   tests/               pytest
 frontend/              index.html, styles.css, js/ (api, report, constellation, galaxy, app)
-docs/                  informe, presentación, guías, manual, documentos técnicos y especificación
+docs/                  documentos técnicos y especificación
 apks/                  APKs de prueba (ignorado por git)
 ```
 
