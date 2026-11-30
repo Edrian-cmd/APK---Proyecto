@@ -1,0 +1,34 @@
+{
+  "_comment": "Vulnerabilidades DOCUMENTADAS por los autores de cada app de práctica (README de cada repositorio, consultado el 2026-11-28), limitadas a las categorías que cubre nuestro análisis estático: debuggable, backup, cleartext (tráfico sin cifrar / network_security_config), exported (componentes abiertos) y secrets (credenciales o claves en el código). 'documentado' = texto del README; 'esperado' = lo que un análisis estático correcto debería reportar. Lo que es solo de ejecución (root, memoria, parches) o de categorías que no cubrimos (almacenamiento, criptografía, WebView, logs) se lista aparte en 'no_cubierto'.",
+  "fuentes": {
+    "InsecureBankv2.apk": "https://github.com/dineshshetty/Android-InsecureBankv2 (README.markdown, release 2.3.1)",
+    "ovaa.apk": "https://github.com/oversecured/ovaa (README.md, release 1.0.0 app-debug.apk)",
+    "AndroGoat.apk": "https://github.com/satishpatnayak/AndroGoat (README.md, release v2.0.1)"
+  },
+  "apps": {
+    "InsecureBankv2.apk": {
+      "debuggable": ["Application Debuggable"],
+      "backup": ["Android Backup vulnerability"],
+      "cleartext": ["Insecure HTTP connections"],
+      "exported": ["Flawed Broadcast Receivers", "Vulnerable Activity Components", "Insecure Content Provider access", "Intent Sniffing and Injection"],
+      "secrets": ["Hardcoded secrets", "Developer Backdoors (posibles credenciales)"],
+      "no_cubierto": ["Weak Authorization mechanism", "Local Encryption issues", "Root Detection and Bypass", "Emulator Detection and Bypass", "Insecure Webview implementation", "Weak Cryptography implementation", "Application Patching", "Sensitive Information in Memory", "Insecure Logging mechanism", "Android Pasteboard vulnerability", "Android keyboard cache issues", "Runtime Manipulation", "Insecure SDCard storage", "Parameter Manipulation", "Username Enumeration issue", "Weak change password implementation"]
+    },
+    "ovaa.apk": {
+      "debuggable": ["app-debug.apk: compilación de depuración (no figura en el README como vulnerabilidad, pero el archivo publicado es debug)"],
+      "backup": [],
+      "cleartext": [],
+      "exported": ["Deeplink oversecured://ovaa/login?url=…", "Deeplink oversecured://ovaa/webview?url=…", "LoginActivity con redirect_intent arbitrario", "Broadcast inseguro oversecured.ovaa.action.UNPROTECTED_CREDENTIALS_DATA", "Activity con acción oversecured.ovaa.action.WEBVIEW", "TheftOverwriteProvider (path traversal)", "InsecureLoggerService"],
+      "secrets": ["Hardcoded credentials to a dev environment endpoint in strings.xml (test_url)", "Hardcoded AES key in WeakCrypto"],
+      "no_cubierto": ["setAllowFileAccessFromFileURLs(true) en WebView", "Deserialización insegura (DeleteFilesSerializable)", "Memory corruption (Parcelable/Serializable)", "Ejecución de código de terceros en OversecuredApplication", "FileProvider con ruta root", "DEX en directorio world-readable", "Log.d con credenciales"]
+    },
+    "AndroGoat.apk": {
+      "debuggable": ["Android Debuggable"],
+      "backup": ["Android allowBackup"],
+      "cleartext": ["Network intercepting – HTTP", "Misconfigured Network_Security_Config.xml"],
+      "exported": ["Unprotected Android Components – Activity", "– Service", "– Broadcast Receivers", "– Content Providers", "Custom URL Scheme"],
+      "secrets": ["Hardcoding issues - Shopping Cart", "Hardcoding issues - AI", "Hardcoding issues - Cloud Service", "Misconfigured Firebase DB (URL)"],
+      "no_cubierto": ["Root/Emulator Detection", "Insecure Data Storage (Shared Prefs, SQLite, Temp Files, SD Card)", "Keyboard Cache", "Insecure Logging", "Input Validations (XSS, SQLi, WebView, QR)", "Insecure Clipboard Usage", "Certificate Pinning", "Broken Cryptography", "Binary Patching", "Biometric Authentication"]
+    }
+  }
+}
