@@ -2,13 +2,18 @@
 // los nodos, aristas, cadenas y predicciones vienen del backend (graph y predictions del AnalysisResult).
 'use strict';
 const LCOL = ['#4FD1FF', '#7CFF6B', '#FFC857', '#FF5C8A'];
+const SDKCOL = '#FF9F43';   // código de otra empresa dentro de la app (sdk_access)
+const col = n => n.pred ? '#C792FF' : n.kind === 'sdk' ? (n.firstParty ? '#8b93a7' : SDKCOL) : LCOL[n.n.layer];
 
 function build(R) {
   const pred = R.predictions.map(x => ({p: x.perm, prob: x.prob, step: x.step, given: x.given, latent: x.latent, unlocks: x.unlocks, joint: x.joint}));
+  // nodos que solo existen en esta app (un SDK que lee datos): no están en la base de conocimiento
+  R.graph.nodes.filter(n => n.kind === 'sdk' && !N[n.id]).forEach(n => N[n.id] = {id: n.id, l: n.label, layer: 3, from: n.from, op: 'or', d: ''});
   const nodes = R.graph.nodes.filter(n => N[n.id]).map(n => {
     const isPred = n.status === 'predicted';
     return {id: n.id, n: N[n.id], pred: isPred, step: isPred ? n.step : 0, chain: n.chain || [n.id],
-      status: n.status, level: n.level, requires: n.requires, evidence: n.evidence || [],
+      status: n.status, level: n.level, requires: n.requires, evidence: n.evidence || [], note: n.note,
+      kind: n.kind, reads: n.reads || [], firstParty: n.first_party, owner: n.owner, type: n.type,
       pr: isPred && n.layer === 0 ? pred.find(x => x.p === n.id) : null};
   });
   const idx = {};
@@ -58,7 +63,7 @@ function drawConst() {
   [.3, .55, .78, 1].forEach(f => { ctx.beginPath(); ctx.arc(G.cx, G.cy, Math.max(.01, G.R * f * e + .01), 0, 7); ctx.stroke(); });
   for (const [a, b] of G.edges) {
     const [x1, y1] = P(a), [x2, y2] = P(b), on = !lin || (lin.has(b) && (a === 'APP' || lin.has(a))), pr = G.idx[b].pred;
-    ctx.globalAlpha = on ? (lin ? .9 : .35) : .05; ctx.strokeStyle = pr ? '#C792FF' : LCOL[G.idx[b].n.layer]; ctx.lineWidth = lin && on ? 1.8 : 1; ctx.setLineDash(pr ? [4, 4] : []);
+    ctx.globalAlpha = on ? (lin ? .9 : .35) : .05; ctx.strokeStyle = col(G.idx[b]); ctx.lineWidth = lin && on ? 1.8 : 1; ctx.setLineDash(pr ? [4, 4] : []);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2 + (G.cy - (y1 + y2) / 2) * .12, (y1 + y2) / 2 - (G.cx - (x1 + x2) / 2) * .12, x2, y2); ctx.stroke();
   }
   const ac = CATS[G.app.category.id] ? CATS[G.app.category.id].c : '#fff';
@@ -66,9 +71,15 @@ function drawConst() {
   ctx.font = '700 12px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(G.app.name, G.cx, G.cy + 30);
   const labels = [];
   for (const n of G.nodes) {
-    const [x, y] = P(n.id), on = !lin || lin.has(n.id), c = n.pred ? '#C792FF' : LCOL[n.n.layer], r = n.n.layer === 3 ? 8 : 6.5; ctx.globalAlpha = on ? 1 : .15;
+    const [x, y] = P(n.id), on = !lin || lin.has(n.id), c = col(n), r = n.n.layer === 3 ? 8 : 6.5; ctx.globalAlpha = on ? 1 : .15;
     if (n.pred) { ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, n.id === foc ? r + 3 : r, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
-    else { ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = n.id === foc ? 20 : 8; ctx.beginPath(); ctx.arc(x, y, n.id === foc ? r + 3 : r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
+    else {
+      ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = n.id === foc ? 20 : 8; ctx.beginPath();
+      const rr = n.id === foc ? r + 3 : r;
+      if (n.kind === 'sdk') { const d = rr * 1.25; ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath(); }  // rombo: código de una empresa
+      else ctx.arc(x, y, rr, 0, 7);
+      ctx.fill(); ctx.shadowBlur = 0;
+    }
     if (n.id === kbdNode && document.activeElement === cv) { ctx.strokeStyle = '#4FD1FF'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.stroke(); }
     if (e > .9 && (W > 760 || (lin ? lin.has(n.id) : n.n.layer === 3))) labels.push({n, x, y, on});
   }
@@ -109,11 +120,13 @@ function startAnim() {
 // ================= Panel de la constelación (4 estados) =================
 function appPanel() {
   const a = G.app, cnt = L => G.nodes.filter(n => n.n.layer === L && !n.pred).length;
+  const sdks = G.nodes.filter(n => n.kind === 'sdk'), nSdk = sdks.length;
   const why = x => x.step === 1
     ? `El ${pct(x.prob)} de las apps de su categoría ya lo pide${cur.dataset_synthetic ? ' (datos simulados)' : ''}.${x.latent ? ' Además, la app ya contiene código que usa esa función (sin el permiso, Android la bloquea).' : ''}`
     : `El ${pct(x.prob)} de las apps de su categoría que piden ${esc(pl(x.given))} también piden este.`;
   panel.innerHTML = `<h3>${esc(a.name)}</h3><div class="k">Haz clic en cualquier círculo para ver por qué la app podría saberlo.</div>
-  <h4>Con los permisos que ya tiene</h4><div class="math">${cnt(0)} permisos declarados → ${cnt(1)} datos que podría obtener → ${cnt(2)} inferencias posibles → ${cnt(3)} riesgos</div>
+  <h4>Con los permisos que ya tiene</h4><div class="math">${cnt(0)} permisos declarados → ${cnt(1)} datos que podría obtener → ${cnt(2)} inferencias posibles → ${cnt(3) - nSdk} riesgos</div>
+  ${nSdk ? `<h4>Código de otras empresas que lee tus datos</h4><div class="k">Todo el código de una app comparte sus permisos: lo que le das a la app también lo tienen los SDKs que lleva dentro. En el mapa son los rombos naranjas.</div>${sdks.map(n => `<div class="item" style="border-left-color:${col(n)}"><b>${esc(n.n.l)}</b>${n.firstParty ? `<span class="tag">de la misma empresa: ${esc(n.owner)}</span>` : `<span class="tag">${esc(n.type || '')}</span>`}<div class="k">Lee: ${n.reads.map(r => esc(r.label.toLowerCase())).join(', ')}.</div><button class="lnk" data-go="${esc(n.id)}">Ver en el mapa</button></div>`).join('')}` : ''}
   <div class="k" style="margin-top:6px">Cada nivel es menos seguro que el anterior: los permisos están en el APK; los datos dependen de que se los des; las inferencias requieren procesar datos durante tiempo; los riesgos dependen de lo que haga la empresa.</div>
   <h4>Lo que podría pedirte en próximas actualizaciones</h4>
   ${G.pred.length ? G.pred.map(x => `<div class="item" style="border-left-color:var(--vi)"><b>Actualización ${x.step}: ${esc(pl(x.p))}</b><div class="k">${why(x)} ${(n => n ? `Le permitiría saber ${n} ${n === 1 ? 'cosa nueva' : 'cosas nuevas'} sobre ti.` : '')(unlocks(x.p).length)}</div><button class="lnk" data-go="${x.p}">Ver en el mapa</button></div>`).join('') : (a.insufficient ? `<span class="k">Aún no hay suficientes apps de ${esc(a.category.name.toLowerCase())} en tu base para calcular probabilidades (${a.insufficient.n} de ${a.insufficient.min}).</span>` : '<span class="k">No se esperan nuevos permisos para esta app.</span>')}
@@ -129,6 +142,15 @@ function nodePanel(id) {
   const chainH = L ? `<h4>${n.pred ? 'Cómo lo deduciría' : 'Cómo lo deduce'}</h4><ol class="chain">${n.chain.map(c => `<li>${esc(pl(c))}</li>`).join('')}</ol>` : '';
   const lnk = arr => arr.map(u => `<button class="lnk" data-go="${u}">${esc(pl(u))}</button>`).join('');
   let head, body;
+  if (n.kind === 'sdk') {
+    head = `<span class="badge" style="background:${col(n)}22;color:${col(n)}">Código de ${n.firstParty ? `la misma empresa (${esc(n.owner)})` : 'otra empresa'} · ${esc(n.type || 'SDK')}</span>
+      <div class="k" style="margin-top:6px">Es un SDK que va dentro de ${esc(G.app.name)}. En Android todo el código de una app comparte sus permisos: si le das un permiso a la app, este SDK también puede usarlo.</div>`;
+    body = `<h4>Qué datos lee su código</h4>${n.reads.map(r => `<div class="item" style="border-left-color:${col(n)}"><b>${esc(r.label)}</b><div class="k">${r.n_classes} ${r.n_classes === 1 ? 'clase' : 'clases'} de este SDK llaman a la función que lo lee, p. ej. <code>${esc(r.examples[0])}</code>.</div><div class="chips">${lnk(r.data)}</div></div>`).join('')}
+      <h4>Qué significa y qué no</h4><div class="k">Es evidencia del código: la llamada existe en el APK. No prueba que se ejecute siempre ni que el dato se envíe a la empresa; eso depende de cómo la app configure el SDK y de su política de privacidad.${n.firstParty ? '' : ' Lo que sí muestra es que una empresa distinta de la que publica la app tiene acceso técnico a ese dato en tu teléfono.'}</div>`;
+    panel.innerHTML = `<button id="pa">← Resumen</button><h3 style="margin-top:14px">${esc(n.n.l)}</h3>${head}${body}`;
+    $('pa').onclick = () => { selNode = null; openPanel(appPanel); draw(); };
+    wire(); return;
+  }
   if (n.pred && L === 0) {
     const x = n.pr, un = unlocks(id), nxt = G.pred.find(y => y.given === id);
     head = `<span class="badge">Predicho · posible actualización ${x.step}</span>`;
@@ -153,6 +175,8 @@ function nodePanel(id) {
       'No depende solo de la app: depende de lo que la empresa haga con los datos. El APK solo muestra que es posible.'][L];
     head = `<span class="badge lvl${L}">${tipo}</span><div class="k" style="margin-top:6px">${what}</div>`;
     body = `<h4>Qué significa</h4><div>${esc(k.d)}</div>`
+      + (n.note ? `<div class="warn" style="margin-top:10px">${esc(n.note)}</div>` : '')
+      + (G.nodes.some(m => m.kind === 'sdk' && m.n.from.includes(id)) ? `<h4>También lo lee el código de</h4><div class="chips">${lnk(G.nodes.filter(m => m.kind === 'sdk' && m.n.from.includes(id)).map(m => m.id))}</div>` : '')
       + (n.requires ? `<h4>Qué haría falta además</h4><div>${esc(n.requires)}</div>` : '')
       + (L === 3 ? `<h4>Evidencia en el APK</h4><ul class="evlist">${n.evidence.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
       + chainH;
