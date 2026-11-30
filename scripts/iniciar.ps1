@@ -1,6 +1,7 @@
 ﻿# Qué sabe tu APK: prepara y arranca el proyecto en cualquier PC con Windows.
 #
-#   Doble clic en Iniciar.bat   (o:  powershell -ExecutionPolicy Bypass -File iniciar.ps1)
+#   Doble clic en Iniciar.bat      uso normal
+#   Doble clic en Exposicion.bat   para exponer: sin preguntas y en una ventana propia, sin barras del navegador
 #
 # La primera vez: busca Python 3.11+ (si no hay, ofrece instalarlo solo para tu usuario), crea el
 # entorno .venv, instala las dependencias y, si no encuentra adb, ofrece descargar las platform-tools
@@ -10,10 +11,12 @@
 #   -Puerto 8000    puerto inicial (si está ocupado, usa el siguiente libre)
 #   -Red            acepta conexiones de otros equipos de la misma red (para abrirlo desde un celular)
 #   -SinNavegador   no abre el navegador automáticamente
-param([switch]$SoloPreparar, [int]$Puerto = 8000, [switch]$Red, [switch]$SinNavegador)
+#   -Exposicion     no hace preguntas y abre la app en una ventana propia (Edge o Chrome en modo aplicación)
+param([switch]$SoloPreparar, [int]$Puerto = 8000, [switch]$Red, [switch]$SinNavegador, [switch]$Exposicion)
 
 $ErrorActionPreference = 'Stop'
-Set-Location -Path $PSScriptRoot
+$Raiz = Split-Path -Parent $PSScriptRoot   # este script vive en scripts\
+Set-Location -Path $Raiz
 $Host.UI.RawUI.WindowTitle = 'Qué sabe tu APK'
 
 function Paso($t) { Write-Host ''; Write-Host "==> $t" -ForegroundColor Cyan }
@@ -70,14 +73,14 @@ if (-not $py) {
 Ok "Python $($py.Ver)"
 
 # ---------------------------------------------------------------- 2. Entorno y dependencias
-$vpy = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+$vpy = Join-Path $Raiz '.venv\Scripts\python.exe'
 if (-not (Test-Path $vpy)) {
     Paso 'Creando el entorno .venv (solo la primera vez)'
     & $py.Cmd @($py.Args) -m venv .venv
     if ($LASTEXITCODE -ne 0) { Aviso 'No se pudo crear el entorno .venv.'; exit 1 }
 }
 $hash = (Get-FileHash requirements.txt -Algorithm SHA256).Hash
-$marca = Join-Path $PSScriptRoot '.venv\requirements.sha256'
+$marca = Join-Path $Raiz '.venv\requirements.sha256'
 if (-not (Test-Path $marca) -or (Get-Content $marca -Raw).Trim() -ne $hash) {
     Paso 'Instalando dependencias (unos minutos, necesita internet)'
     & $vpy -m pip install --disable-pip-version-check -q --upgrade pip
@@ -97,7 +100,7 @@ if (-not $adb) {
     Aviso 'No se encontró adb. Sin él puedes subir archivos .apk, pero no leer apps del celular.'
     Aviso 'Las platform-tools son de Google (~8 MB). Al descargarlas aceptas sus términos:'
     Aviso 'https://developer.android.com/tools/releases/platform-tools'
-    if (Pregunta '¿Descargarlas en tools\platform-tools?') {
+    if (-not $Exposicion -and (Pregunta '¿Descargarlas en tools\platform-tools?')) {
         $zip = Join-Path $env:TEMP 'platform-tools-latest-windows.zip'
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip -UseBasicParsing
@@ -123,6 +126,24 @@ if ($Red) {
     foreach ($ip in $ips) { Write-Host "    Desde otro equipo de la misma red: http://${ip}:$Puerto" -ForegroundColor Gray }
 }
 # abre el navegador cuando el servidor ya responde
-if (-not $SinNavegador) { Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', `
-    "for (`$i = 0; `$i -lt 60; `$i++) { try { Invoke-WebRequest '$url/api/categories' -UseBasicParsing -TimeoutSec 1 | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } }; Start-Process '$url'" }
+$abrir = "Start-Process '$url'"
+if ($Exposicion) {
+    $nav = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+             "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($nav) { $abrir = "Start-Process '$nav' -ArgumentList '--app=$url', '--start-maximized', '--new-window'" }
+    Write-Host ''
+    Write-Host '    Durante la exposición:' -ForegroundColor White
+    Write-Host '      F11            pantalla completa' -ForegroundColor Gray
+    Write-Host '      Tecla M        muestra u oculta las fórmulas (modo exposición)' -ForegroundColor Gray
+    Write-Host '      Ctrl + / -     acercar o alejar si el proyector es pequeño' -ForegroundColor Gray
+}
+if (-not $SinNavegador) {
+    # Espera hasta ~90 s (la primera carga de androguard es lenta). Se consulta 127.0.0.1 y no localhost: localhost
+    # prueba primero IPv6 (::1) y supera el segundo de espera. El comando va codificado para que las rutas con
+    # espacios y paréntesis, como "Program Files (x86)", lleguen intactas al otro PowerShell.
+    $espera = "for (`$i = 0; `$i -lt 120; `$i++) { try { Invoke-WebRequest 'http://127.0.0.1:$Puerto/api/categories' -UseBasicParsing -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } }; $abrir"
+    $cod = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($espera))
+    Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-EncodedCommand', $cod
+}
 & $vpy -m uvicorn backend.main:app --host $hostIp --port $Puerto

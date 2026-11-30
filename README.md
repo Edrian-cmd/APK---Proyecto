@@ -6,14 +6,21 @@ Aplicación web que abre un archivo `.apk` **sin ejecutarlo** (análisis estáti
 2. **Qué sabe de ti**: ¿qué puede saber de mí y qué podría saber después? (constelación de deducciones + predicciones)
 3. **Comparar**: ¿es normal o rara frente a apps parecidas? (galaxia de apps)
 
-Proyecto del curso Matemática Discreta (202SW0404), UNMSM, 2026-I. La especificación completa está en
-[`especificacion/SPEC.md`](especificacion/SPEC.md); las decisiones tomadas al construirlo, en [`DECISIONES.md`](DECISIONES.md).
+Proyecto del curso Matemática Discreta (202SW0404), UNMSM, 2026-I.
+
+## Documentación técnica
+
+| Carpeta | Contenido |
+|---|---|
+| [`docs/tecnico/`](docs/tecnico/) | Decisiones de diseño, auditoría técnica y comparación con MobSF y Exodus Privacy |
+| [`docs/especificacion/`](docs/especificacion/) | Especificación, prototipo y capturas de referencia |
 
 ## Inicio rápido (cualquier PC con Windows): doble clic
 
 1. **Descarga el proyecto.** En GitHub, botón verde **Code → Download ZIP**, y descomprímelo. Con Git:
    `git clone https://github.com/Edrian-cmd/APK---Proyecto.git`.
-2. **Doble clic en `Iniciar.bat`.**
+2. **Doble clic en `Iniciar.bat`** (o en `Exposicion.bat` para exponer: no hace preguntas y abre la app en una
+   ventana propia, sin barras del navegador).
 
 La **primera vez** (unos 2 minutos, necesita internet) el script:
 - busca Python 3.11 o superior; si no hay, ofrece instalarlo **solo para tu usuario** con `winget`, sin pedir
@@ -180,8 +187,9 @@ qué permisos son normales en la categoría, el puntaje, las predicciones, los v
 - **Pocos datos**: si una categoría tiene menos de 10 apps en la base activa, el informe no marca permisos excesivos
   ni predice permisos por estadística, y lo dice. Los permisos latentes sí se muestran, porque son evidencia del código.
 - Para quitar una app de Mis apps: botón "Quitar de mi base" al final de su informe.
-- Mis apps guarda solo el resultado del análisis (nunca el APK). Si quieren compartirla entre los dos integrantes,
-  basta con versionar `backend/data/mine/`.
+- Mis apps guarda solo el resultado del análisis (nunca el APK) y **es de cada PC**: `backend/data/mine/` no se sube
+  al repositorio, así que quien descarga el código empieza con Mis apps vacía y no ve las apps de nadie más. Para
+  pasarla a otra PC, copien esa carpeta.
 
 ### Regenerar la demostración
 
@@ -209,7 +217,10 @@ python -m backend.scripts.build_dataset apks etiquetas.csv
 
 ## Modo exposición
 
-En el informe, la tecla **M** muestra/oculta las fórmulas (P, T, P \ T, puntaje). Apagado por defecto.
+- `Exposicion.bat`: arranca sin preguntas y abre la app en una ventana propia (Edge o Chrome en modo aplicación).
+- En el informe, la tecla **M** muestra u oculta las fórmulas (P, T, P \ T, puntaje). Apagado por defecto.
+- **F11** pantalla completa; **Ctrl +** / **Ctrl −** para ajustar el tamaño al proyector.
+- Las apps grandes tardan en analizarse: llévalas ya analizadas en «Mis apps» y sube en vivo solo apps pequeñas.
 
 ## Temas del sílabo → archivo
 
@@ -229,17 +240,19 @@ visual de la galaxia (`build_galaxy.py`).
 ## Estructura
 
 ```
-Iniciar.bat, iniciar.ps1  instalación y arranque con doble clic
+Iniciar.bat            instalación y arranque con doble clic
+Exposicion.bat         arranque para exponer (ventana propia, sin preguntas)
+scripts/iniciar.ps1    lógica del arranque (Python, dependencias, adb, servidor)
 backend/
   main.py              rutas FastAPI + archivos estáticos
   store.py             dataset precalculado y caché por SHA-256
   device.py            apps del celular por adb
   analysis/            un módulo por paso del pipeline (SPEC 5)
   data/                base de conocimiento, firmas, dataset, galaxia
-  scripts/             build_demo_dataset.py, build_dataset.py, build_galaxy.py
+  scripts/             datasets, galaxia, firmas de Exodus y comparación con MobSF/Exodus
   tests/               pytest
 frontend/              index.html, styles.css, js/ (api, report, constellation, galaxy, app)
-especificacion/        SPEC.md, prototipo y capturas de referencia
+docs/                  documentos técnicos y especificación
 apks/                  APKs de prueba (ignorado por git)
 ```
 
@@ -277,4 +290,4 @@ código nativo pueden ocultar fugas, y las predicciones dependen del tamaño del
   [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). El archivo derivado
   `backend/data/trackers_exodus.json` conserva esa licencia. Para regenerarlo:
   `python -m backend.scripts.importar_firmas_exodus`.
-- **Comparación con otras herramientas:** ver [COMPARACION.md](COMPARACION.md) (MobSF y Exodus Privacy).
+- **Comparación con otras herramientas:** ver [docs/tecnico/COMPARACION.md](docs/tecnico/COMPARACION.md) (MobSF y Exodus Privacy).

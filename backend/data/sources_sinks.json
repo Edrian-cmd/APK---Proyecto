@@ -178,6 +178,12 @@
       "data_label": "Tu calendario",
       "class": "android.provider.CalendarContract$Instances",
       "methods": []
+    },
+    {
+      "perm": "ADID",
+      "data_label": "Tu identificador publicitario",
+      "class": "com.google.android.gms.ads.identifier.AdvertisingIdClient",
+      "methods": ["getAdvertisingIdInfo"]
     }
   ],
   "sinks": [

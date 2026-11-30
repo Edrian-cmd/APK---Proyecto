@@ -23,7 +23,7 @@ from .config_checks import check_config
 from .manifest_tree import walk_manifest
 from .permissions import classify, effective, map_permissions
 from .secrets_fsm import find_secrets
-from .trackers import dalvik_to_java, detect_trackers, tracker_for_class
+from .trackers import dalvik_to_java, detect_trackers, sdk_data_access, tracker_for_class
 
 log = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ STEPS = [
 
 
 # Sube cuando cambian los hechos que se extraen: los resultados en caché más viejos se recalculan.
-FACTS_VERSION = 4
+FACTS_VERSION = 5
 
 
 class ApkError(Exception):
@@ -148,6 +148,10 @@ def build_callgraph(dx, dex_list) -> tuple[CallGraph, set[str]]:
         return i
 
     used_perms: dict[str, set[str]] = {}   # permiso -> clases que llaman a la API
+    # Clases fuente. Las de Android son externas, pero las de Google Play Services (FusedLocationProviderClient,
+    # AdvertisingIdClient…) van EMPAQUETADAS en el APK: antes solo se buscaban llamadas a clases externas y
+    # esas fuentes nunca se detectaban (verificado con InsecureBankv2: AdMob y Tag Manager leen el AD_ID).
+    src_classes = {c for c, _ in src_methods} | set(src_any)
     for ma in dx.get_methods():
         if ma.is_external():
             continue
@@ -155,8 +159,8 @@ def build_callgraph(dx, dex_list) -> tuple[CallGraph, set[str]]:
         for _, callee, _ in ma.get_xref_to():
             b = node(callee)
             g.add_edge(a, b)
-            if callee.is_external():
-                cls = dalvik_to_java(str(callee.get_method().get_class_name()))
+            cls = g.classes[b]
+            if cls in src_classes and g.classes[a].split("$")[0] != cls.split("$")[0]:  # no la propia clase fuente
                 mname = str(callee.get_method().get_name())
                 hit = src_methods.get((cls, mname)) or src_any.get(cls)
                 if hit:
@@ -216,6 +220,9 @@ LIBRARY_PREFIXES = ("androidx.", "android.support.", "com.google.android.materia
 #  - PKGS: desde Android 11 (API 30) getInstalledPackages() funciona sin QUERY_ALL_PACKAGES y devuelve
 #    solo las apps visibles (las de <queries>) (developer.android.com/training/package-visibility).
 NOT_GATED_SINCE = {"ACCOUNTS": 26, "PKGS": 30}
+# Y al revés: AD_ID solo se exige a apps con targetSdk ≥ 33; antes el identificador se entrega sin permiso
+# (support.google.com/googleplay/android-developer/answer/6048248).
+GATED_SINCE = {"ADID": 33}
 
 
 def code_origin(cls: str, package: str | None) -> str:
@@ -250,6 +257,8 @@ def latent_permissions(used: dict[str, set[str]], P: list[str], target: int | No
             continue
         since = NOT_GATED_SINCE.get(pid)
         if since and (target or 0) >= since:
+            continue
+        if pid in GATED_SINCE and (target or 0) < GATED_SINCE[pid]:
             continue
         origins = {c: code_origin(c, package) for c in classes}
         relevant = sorted(c for c, o in origins.items() if o != "libreria")
@@ -437,6 +446,8 @@ def analyze_apk(path: str | Path, filename: str, progress: Callable[[int, str], 
         "latent": latent,
         # evidencia de cada latente: qué clases del APK usan la API y de quién parece ser ese código
         "latent_detail": latent_detail,
+        # qué datos lee el código de cada rastreador dentro de la app (todo el APK comparte los permisos)
+        "sdk_access": sdk_data_access(used, trackers),
         "stats": {"classes": len(class_names), "methods": len(g.names), "edges": sum(len(v) for v in g.adj.values()),
                   "seconds": round(time.time() - t0, 1)},
         "components": [c.name for c in info.components][:400],

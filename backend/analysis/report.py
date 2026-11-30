@@ -90,7 +90,74 @@ def code_evidence(base: dict) -> dict[str, list[str]]:
             ev["ads"].append(f"Incluye {t['name']} ({t['type'].lower()}).")
     if "ADID" in base.get("perms", []):
         ev["ads"].append("Declara el permiso del identificador publicitario (AD_ID).")
+    labels = data_labels()
+    for s in sdk_access(base):
+        if s["first_party"]:
+            continue
+        readable = [d for d in s["data"] if d["available"]]
+        if readable:
+            ev["trackers"].append(f"El código de {s['name']} lee: " + ", ".join(
+                f"{labels.get(d['perm'], d['perm']).lower()} ({d['n_classes']} {'clase' if d['n_classes'] == 1 else 'clases'})" for d in readable) + ".")
+            if any(d["perm"] == "ADID" for d in readable):
+                ev["ads"].append(f"El código de {s['name']} lee el identificador publicitario.")
     return ev
+
+
+def data_labels() -> dict[str, str]:
+    """Permiso → dato que protege, en palabras ("Tu ubicación")."""
+    return {x["perm"]: x["data_label"] for x in kb.sources_sinks()["sources"]}
+
+
+def data_available(perm: str, base: dict) -> bool:
+    """¿El código de la app (y de sus SDKs) puede leer ese dato? Si la app tiene el permiso; el identificador
+    publicitario, además, se entrega sin permiso a las apps con targetSdk < 33."""
+    if perm in base.get("perms", []):
+        return True
+    return perm == "ADID" and (base.get("target_sdk") or 0) < 33
+
+
+def sdk_access(base: dict) -> list[dict]:
+    """sdk_access de los hechos base, con 'available' en cada dato (Android lo deja leer o lo bloquea)."""
+    labels = data_labels()
+    return [{**s, "data": [{**d, "available": data_available(d["perm"], base), "label": labels.get(d["perm"], d["perm"])}
+                           for d in s["data"]]}
+            for s in base.get("sdk_access", [])]
+
+
+def add_sdk_nodes(graph: dict, base: dict) -> None:
+    """Agrega al grafo un nodo por cada SDK de otra empresa (o de la misma) cuyo código lee datos que la app
+    PUEDE obtener. Va en la capa de riesgos, unido a los datos que lee: es evidencia concreta del APK (la
+    llamada existe en el código de ese SDK), no una regla general. No suma al puntaje (los rastreadores ya
+    cuentan en él)."""
+    kb_nodes = kb.nodes()
+    present = {n["id"] for n in graph["nodes"] if n["status"] != "predicted" and n["layer"] == 1}
+    for s in sdk_access(base):
+        targets, ev = [], []
+        for d in s["data"]:
+            if not d["available"]:
+                continue
+            ds = [nid for nid in present if d["perm"] in kb_nodes[nid]["from"]]
+            if not ds and d["perm"] == "ADID" and "adid" in kb_nodes:
+                # targetSdk < 33: el identificador se entrega sin permiso, así que el dato existe aunque no lo declare
+                graph["nodes"].append({"id": "adid", "layer": 1, "label": kb_nodes["adid"]["label"], "level": LEVELS[1],
+                                       "status": "deducible", "because": [], "chain": ["adid"],
+                                       "note": "La app no declara el permiso AD_ID, pero no lo necesita: apunta a Android 12 "
+                                               "o anterior (targetSdk < 33), y ahí el identificador se entrega sin pedirlo."})
+                graph["edges"].append(["APP", "adid"])
+                present.add("adid")
+                ds = ["adid"]
+            if not ds:
+                continue
+            targets += [x for x in ds if x not in targets]
+            ev.append({"perm": d["perm"], "label": data_labels().get(d["perm"], d["perm"]), "data": ds,
+                       "n_classes": d["n_classes"], "examples": d["examples"]})
+        if not targets:
+            continue
+        nid = "sdk:" + s["name"]
+        graph["nodes"].append({"id": nid, "layer": 3, "label": s["name"], "level": "sdk", "status": "deducible",
+                               "kind": "sdk", "from": targets, "op": "or", "type": s["type"],
+                               "first_party": s["first_party"], "owner": s["owner"], "reads": ev})
+        graph["edges"] += [[t, nid] for t in targets]
 
 
 def active_rules(evidence: dict[str, list[str]], never_for_location: list[str]) -> list[dict]:
@@ -206,6 +273,7 @@ def assemble(base: dict, store, category_id: str | None = None, suggested: bool 
     today = [n for n in graph["nodes"] if n["status"] != "predicted"]
     score = breakdown(base, len(exc), valid, [n["id"] for n in today if n["layer"] == 3],
                       [n["id"] for n in today if n["layer"] == 1])
+    add_sdk_nodes(graph, base)          # después del puntaje: los SDKs ya cuentan como rastreadores
 
     nb = knn(F, store.apps, cfg["neighbors_k"], exclude_id=base["id"])
     if base["id"] in store.by_id and "x" in store.by_id[base["id"]]:
@@ -243,6 +311,8 @@ def assemble(base: dict, store, category_id: str | None = None, suggested: bool 
             "never_for_location": base.get("never_for_location", []),
         },
         "trackers": base["trackers"],
+        # qué datos lee el código de cada SDK dentro de la app ('available' = Android lo deja leer)
+        "sdk_access": sdk_access(base),
         "secrets": base["secrets"],
         "secrets_total": base.get("secrets_total", {}),
         "leaks": base["leaks"],

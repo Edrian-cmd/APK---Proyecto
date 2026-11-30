@@ -127,3 +127,32 @@ def tracker_for_class(java_class: str, signatures: list[dict] | None = None) -> 
 def third_party(trackers: list[dict]) -> list[dict]:
     """Rastreadores de OTRA empresa (los que cuentan en el puntaje)."""
     return [t for t in trackers if not t.get("first_party")]
+
+
+def sdk_data_access(used: dict[str, Iterable[str]], trackers: list[dict], signatures: list[dict] | None = None) -> list[dict]:
+    """Qué datos lee el código de cada rastreador DENTRO de esta app.
+
+    En Android todo el código de un APK comparte los permisos de la app: si le das la ubicación, también la
+    tiene el SDK de AppsFlyer que va dentro. `used` = {permiso: clases que llaman a la API que lo exige}
+    (grafo de llamadas). Aquí se atribuye cada clase a su rastreador por prefijo de paquete:
+
+        Lee(r) = { p : ∃ c ∈ used[p], c ∈ Firma(r) }
+
+    Es evidencia de código (la llamada existe en el APK), no prueba de que se ejecute ni de que se envíe."""
+    idx = _default_index() if signatures is None else Index(signatures)
+    meta = {t["name"]: t for t in trackers}
+    acc: dict[int, dict[str, list[str]]] = {}
+    for pid, classes in used.items():
+        for c in classes:
+            r = idx.tracker_of(c)
+            if r:
+                acc.setdefault(r[0], {}).setdefault(pid, []).append(c)
+    out = []
+    for i, per in acc.items():
+        sig = idx.sigs[i]
+        t = meta.get(sig["name"], {})
+        out.append({"name": sig["name"], "type": sig["type"],
+                    "first_party": bool(t.get("first_party")), "owner": t.get("owner"),
+                    "data": [{"perm": p, "n_classes": len(cs), "examples": sorted(cs)[:3]} for p, cs in sorted(per.items())]})
+    out.sort(key=lambda x: (x["first_party"], -len(x["data"]), x["name"]))
+    return out
