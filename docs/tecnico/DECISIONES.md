@@ -297,7 +297,6 @@ como prueba automática (`test_validacion_independiente.py`). Las correcciones s
 
 ## Organización del repositorio y arranque para exponer
 
-- La documentación vive en `docs/`: informe, presentación, guías de exposición y de estudio, manual de uso,
-  documentos técnicos (este archivo, la auditoría y la comparación) y la especificación.
+- La documentación técnica vive en `docs/`: este archivo, la auditoría, la comparación y la especificación.
 - `scripts/iniciar.ps1` contiene la lógica del arranque; en la raíz quedan solo `Iniciar.bat` y `Exposicion.bat`.
   `Exposicion.bat` no hace preguntas (omite la descarga de adb) y abre la app con Edge o Chrome en modo aplicación.
