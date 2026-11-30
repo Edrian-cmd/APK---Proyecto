@@ -23,4 +23,4 @@ __pycache__/
 *.tmp
 
 # informes crudos de MobSF y Exodus (grandes, de apps comerciales)
-comparacion/crudo/
+docs/tecnico/comparacion/crudo/
