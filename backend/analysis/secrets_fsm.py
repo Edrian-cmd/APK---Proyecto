@@ -119,6 +119,16 @@ RE_GOOGLE_KEY = re.compile(r"AIza[0-9A-Za-z_\-]{35}")
 RE_HTTP = re.compile(r"http://[^\s\"']+")
 RE_PAYMENT = re.compile(r"sk_live_[0-9A-Za-z]{10,}")
 RE_IP = re.compile(r"\b(\d{1,3}\.){3}\d{1,3}(:\d+)?\b")
+# Formatos inequívocos de credenciales (comparación con MobSF: buscar por NOMBRE de recurso, como
+# "password", encuentra sobre todo textos de la interfaz: "Show password", "Password:")
+RE_URL_CRED = re.compile(r"\b[a-z][a-z0-9+.\-]*://([^/\s:@\"']+):([^/\s@\"']+)@([^/\s\"']+)", re.I)
+RE_AWS = re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b")
+# Solo con el CUERPO de la clave (≥ 40 caracteres base64): el encabezado suelto es una constante para
+# dar formato PEM (WhatsApp tiene "-----BEGIN PRIVATE KEY-----\r\n" seguido de otro encabezado, sin clave).
+RE_PRIVKEY = re.compile(r"-----BEGIN (RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----\s*[A-Za-z0-9+/]{40}")
+RE_FIREBASE = re.compile(r"https://[a-z0-9-]+\.(firebaseio\.com|firebasedatabase\.app)", re.I)
+# usuario:clave que son solo ejemplos o plantillas, no credenciales
+PLACEHOLDER = re.compile(r"^(user(name)?|pass(word)?|login|name|x{3,}|\*+|%s|\$\{?\w*\}?|\{\w*\}|<\w*>|test|demo|example)$", re.I)
 
 WELL_KNOWN_PUBLIC = {"8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9", "208.67.222.222", "208.67.220.220"}
 
@@ -192,7 +202,7 @@ def find_secrets(strings: Iterable[tuple[str, str]], totals: dict | None = None,
         if len(found[kind]) >= limit:
             return
         p = meta[kind]
-        found[kind].append({"kind": kind, "title": p["title"], "masked": mask(value) if kind not in ("cleartext_url", "fixed_ip") else _mask_url(value),
+        found[kind].append({"kind": kind, "title": p["title"], "masked": _masked(kind, value),
                             "desc": p["desc"], "location": loc, "severity": p.get("severity", "media")})
 
     for text, loc in strings:
@@ -212,6 +222,22 @@ def find_secrets(strings: Iterable[tuple[str, str]], totals: dict | None = None,
         if "sk_live_" in text:
             for m in RE_PAYMENT.finditer(text):
                 add("payment_token", m.group(0), loc)
+        if "@" in text and "://" in text:
+            for m in RE_URL_CRED.finditer(text):
+                user, pwd, host = m.group(1), m.group(2), m.group(3).lower()
+                if PLACEHOLDER.match(user) and PLACEHOLDER.match(pwd) or "example" in host or "localhost" in host:
+                    continue
+                add("url_credentials", m.group(0), loc)
+        if "AKIA" in text or "ASIA" in text:
+            for m in RE_AWS.finditer(text):
+                if not m.group(0).endswith("EXAMPLE"):       # AKIAIOSFODNN7EXAMPLE: la de la documentación de AWS
+                    add("aws_access_key", m.group(0), loc)
+        if "PRIVATE KEY-----" in text:
+            for m in RE_PRIVKEY.finditer(text):
+                add("private_key", m.group(0), loc)
+        if "firebase" in text:
+            for m in RE_FIREBASE.finditer(text):
+                add("firebase_url", m.group(0), loc)
         if text.count(".") >= 3 and len(text) <= 64:
             for m in RE_IP.finditer(text):
                 v = m.group(0)
@@ -224,6 +250,17 @@ def find_secrets(strings: Iterable[tuple[str, str]], totals: dict | None = None,
     for k in meta:
         out.extend(found[k])
     return out
+
+
+def _masked(kind: str, value: str) -> str:
+    if kind in ("cleartext_url", "fixed_ip", "firebase_url"):
+        return _mask_url(value)
+    if kind == "url_credentials":            # se muestra el servidor, nunca la contraseña
+        m = RE_URL_CRED.match(value)
+        return f"{m.group(0).split('://')[0]}://{m.group(1)[:2]}…:•••@{m.group(3)}" if m else mask(value)
+    if kind == "private_key":
+        return value[:value.index("KEY-----") + 8] + "…"      # solo el encabezado, nunca la clave
+    return mask(value)
 
 
 def _mask_url(url: str) -> str:

@@ -269,3 +269,12 @@ Este análisis muestra lo que la app **puede** hacer según su código y sus per
 Analiza solo apps propias, de código abierto o instaladas por ti, con fines educativos. Los APKs subidos se borran
 al terminar el análisis; solo se guarda el resultado, identificado por su SHA-256. La ofuscación, la reflexión y el
 código nativo pueden ocultar fugas, y las predicciones dependen del tamaño del dataset.
+
+## Créditos y licencias de datos
+
+- **Firmas de rastreadores:** además de las 16 propias, el proyecto usa unas 400 firmas derivadas de
+  [Exodus Privacy](https://reports.exodus-privacy.eu.org/), publicadas bajo la
+  [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). El archivo derivado
+  `backend/data/trackers_exodus.json` conserva esa licencia. Para regenerarlo:
+  `python -m backend.scripts.importar_firmas_exodus`.
+- **Comparación con otras herramientas:** ver [COMPARACION.md](COMPARACION.md) (MobSF y Exodus Privacy).

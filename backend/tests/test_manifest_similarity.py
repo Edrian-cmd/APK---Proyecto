@@ -47,10 +47,12 @@ def test_manifest_extrae_permisos_y_componentes():
 def test_configuracion_insegura():
     info = walk_manifest(ET.fromstring(MANIFEST))
     cfg = {c["id"]: c for c in check_config(info)}
-    assert set(cfg) == {"debuggable", "backup", "cleartext", "exported"}
-    # Secret (explícito) y Svc (intent-filter sin exported) cuentan; Main (launcher), Safe y Hidden no
+    assert set(cfg) == {"debuggable", "backup", "cleartext", "exported", "weak_permission"}
+    # Secret (explícito) y Svc (intent-filter sin exported) cuentan; Main (launcher) y Hidden no
     assert "Secret" in cfg["exported"]["evidence"] and "Svc" in cfg["exported"]["evidence"]
     assert "Safe" not in cfg["exported"]["evidence"] and "Main" not in cfg["exported"]["evidence"]
+    # Safe exige el permiso "x.y", que nadie define: otra app puede definirlo y concedérselo (COMPARACION.md)
+    assert "Safe" in cfg["weak_permission"]["evidence"]
 
 
 def test_configuracion_segura():

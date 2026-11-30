@@ -10,7 +10,8 @@
     "excessive": 6, "cap_excessive": 22,
     "debuggable": 30, "cleartext": 15, "cleartext_domains": 5, "user_certs": 15,
     "exported_high": 4, "exported_low": 1, "cap_exported": 25,
-    "backup": 5, "secret_high": 25, "secret_medium": 8, "cap_secrets": 25
+    "backup": 5, "secret_high": 25, "secret_medium": 8, "cap_secrets": 25,
+    "weak_permission": 3, "cap_weak_permission": 15, "pins_override": 5
   },
   "score_levels": [
     {"min": 60, "level": "alto", "label": "Riesgo alto", "color": "#FF5C8A"},

@@ -79,7 +79,22 @@ def nodes() -> dict[str, dict]:
 
 @lru_cache(maxsize=None)
 def trackers() -> list[dict]:
-    return load_json("trackers.json")["trackers"]
+    """Firmas propias (revisadas a mano, prioridad) + las de Exodus Privacy (ODbL 1.0, trackers_exodus.json).
+
+    Una firma de Exodus se omite si repite el nombre o algún prefijo de una propia, o si cae dentro de un
+    prefijo propio: así nuestras exclusiones (p. ej. gms.ads.identifier) no quedan anuladas."""
+    own = [{**t, "source": "proyecto"} for t in load_json("trackers.json")["trackers"]]
+    norm = lambda s: "".join(ch for ch in s.lower().replace("google", "").replace("firebase", "") if ch.isalnum())
+    names = {norm(t["name"]) for t in own}
+    pref = [p for t in own for p in t["prefixes"]]
+    inside = lambda p: any(p == q or p.startswith(q + ".") for q in pref)
+    try:
+        ext = load_json("trackers_exodus.json")["trackers"]
+    except FileNotFoundError:
+        ext = []
+    extra = [{**t, "source": "exodus"} for t in ext
+             if norm(t["name"]) not in names and not any(inside(p) for p in t["prefixes"])]
+    return own + extra
 
 
 @lru_cache(maxsize=None)
