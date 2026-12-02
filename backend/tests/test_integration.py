@@ -1,4 +1,4 @@
-"""Pruebas de regresión con APKs reales (SPEC 12, integración).
+"""Pruebas de regresión con APKs reales.
 
 Coloca APKs de F-Droid en  apks/fdroid/  (la carpeta apks/ no se sube al repositorio).
 La primera vez, guarda los resultados esperados con:

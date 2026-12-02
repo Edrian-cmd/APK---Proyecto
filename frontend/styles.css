@@ -1,4 +1,4 @@
-/* Estilos del prototipo (idénticos) + lo que el prototipo no tenía: subida real, progreso, errores,
+/* Estilos de la interfaz: subida real, progreso, errores,
    selector de categoría, nota de datos de demostración, pie de ética y modo exposición. */
 :root{color-scheme:dark;--bg:#05060a;--ink:#e9ecf5;--mute:#8f95ab;--line:#1c2030;--card:#0b0e18;--panel:#0c0e16;--red:#FF5C8A;--amb:#FFC857;--cy:#4FD1FF;--gr:#7CFF6B;--vi:#C792FF;--org:#ffb36b}
 *{box-sizing:border-box;min-width:0}
@@ -81,7 +81,7 @@ ol.chain{margin:0;padding-left:20px;font-size:14px}
 #tip b{display:block;font-size:14px}
 .note{font-size:12px;color:var(--mute)}
 
-/* ---------- añadidos al prototipo ---------- */
+/* ---------- componentes adicionales ---------- */
 .drop.over-drop{border-color:var(--cy);background:#0d1424}
 .drop .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
 .drop .row .k{color:var(--mute);font-size:14px}

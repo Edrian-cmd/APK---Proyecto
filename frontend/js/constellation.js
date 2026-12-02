@@ -1,4 +1,4 @@
-// Pestaña 2 · Qué sabe de ti (SPEC 9.4). Geometría, dibujo y animación idénticos al prototipo;
+// Pestaña 2 · Qué sabe de ti. Geometría, dibujo y animación;
 // los nodos, aristas, cadenas y predicciones vienen del backend (graph y predictions del AnalysisResult).
 'use strict';
 const LCOL = ['#4FD1FF', '#7CFF6B', '#FFC857', '#FF5C8A'];
@@ -54,7 +54,7 @@ function lineage(id) {
 }
 
 function drawConst() {
-  // ⚠ el progreso se limita a [0, 1]: un valor negativo daría un radio negativo en ctx.arc (error del prototipo)
+  // ⚠ el progreso se limita a [0, 1]: un valor negativo daría un radio negativo en ctx.arc
   const t = Math.max(0, Math.min(1, anim));
   const e = RM ? 1 : Math.max(0, Math.min(1, 1 - Math.pow(1 - t, 3)));
   const P = n => n === 'APP' ? [G.cx, G.cy] : [G.cx + (G.idx[n].x - G.cx) * e, G.cy + (G.idx[n].y - G.cy) * e];
@@ -83,7 +83,7 @@ function drawConst() {
     if (n.id === kbdNode && document.activeElement === cv) { ctx.strokeStyle = '#4FD1FF'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.stroke(); }
     if (e > .9 && (W > 760 || (lin ? lin.has(n.id) : n.n.layer === 3))) labels.push({n, x, y, on});
   }
-  // Etiquetas sin solaparse (Fase 3, AUDITORIA.md): con apps reales hay 10+ permisos y datos y los textos
+  // Etiquetas sin solaparse: con apps reales hay 10+ permisos y datos y los textos
   // se pisaban. Se colocan por prioridad (lo enfocado, luego capas altas) y se omite la que choca con otra;
   // las omitidas aparecen al pasar el cursor, porque lo enfocado va primero.
   const prio = l => (l.n.id === foc ? -2 : lin && lin.has(l.n.id) ? -1 : 0) * 10 + (3 - l.n.n.layer);

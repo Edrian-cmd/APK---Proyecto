@@ -1,4 +1,4 @@
-"""Fase 3 de la auditoría (AUDITORIA.md, S1 y C1): el puntaje no se satura ni mezcla datos simulados
+"""El puntaje no se satura ni mezcla datos simulados
 con apps reales."""
 from backend.analysis.report import stats_valid, summary_counts
 from backend.analysis.score import breakdown, severity

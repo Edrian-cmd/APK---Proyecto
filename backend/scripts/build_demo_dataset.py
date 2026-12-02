@@ -1,4 +1,4 @@
-"""Genera un dataset SINTÉTICO de ~800 apps con la misma lógica del prototipo (SPEC 15.1, punto 6).
+"""Genera un dataset SINTÉTICO de ~800 apps.
 
 Sirve para que la app funcione completa mientras el equipo junta los APKs reales.
 Todas las apps llevan "synthetic": true y la interfaz muestra "Comparación con datos de demostración".
@@ -18,7 +18,7 @@ from backend.analysis.prediction import build_stats
 
 SEED = 20261121
 
-# categoría: (probabilidades de permisos, probabilidades de los 7 rastreadores, nombres base)  — del prototipo
+# categoría: (probabilidades de permisos, probabilidades de los 7 rastreadores, nombres base)
 CATS = {
     "linternas": ({"CAMERA": .95, "LOC": .3, "PKGS": .35, "WIFI": .5, "CONTACTS": .15, "ACCOUNTS": .15, "MIC": .08}, [.6, .4, .2, .3, 0, 0, .1], ["Linterna", "Brillo", "Lumen", "Faro"]),
     "juegos": ({"LOC": .25, "PKGS": .3, "WIFI": .6, "ACCOUNTS": .4, "MIC": .1, "BT": .1, "MEDIA": .2}, [.7, .4, .3, .6, .2, .7, .3], ["Candy", "Bloques", "Burbuja", "Granja"]),

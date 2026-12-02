@@ -51,7 +51,7 @@ def test_configuracion_insegura():
     # Secret (explícito) y Svc (intent-filter sin exported) cuentan; Main (launcher) y Hidden no
     assert "Secret" in cfg["exported"]["evidence"] and "Svc" in cfg["exported"]["evidence"]
     assert "Safe" not in cfg["exported"]["evidence"] and "Main" not in cfg["exported"]["evidence"]
-    # Safe exige el permiso "x.y", que nadie define: otra app puede definirlo y concedérselo (COMPARACION.md)
+    # Safe exige el permiso "x.y", que nadie define: otra app puede definirlo y concedérselo
     assert "Safe" in cfg["weak_permission"]["evidence"]
 
 

@@ -1,4 +1,4 @@
-"""Carga del APK con androguard y extracción de los hechos estáticos (SPEC 5.1 a 5.7).
+"""Carga del APK con androguard y extracción de los hechos estáticos.
 
 El resultado ("hechos base") no depende de la categoría: con ellos, report.assemble()
 calcula excesivos, puntaje, inferencias, predicciones y vecinos para cualquier categoría.

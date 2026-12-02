@@ -1,6 +1,5 @@
 """Lector INDEPENDIENTE (sin androguard) del AndroidManifest.xml binario (formato AXML) y de la tabla de
-clases de los DEX. Sirve para validar la extracción del proyecto con una segunda implementación
-(AUDITORIA.md): si androguard o nuestro recorrido del Manifest se equivocan, las pruebas lo detectan.
+clases de los DEX. Sirve para validar la extracción del proyecto con una segunda implementación: si androguard o nuestro recorrido del Manifest se equivocan, las pruebas lo detectan.
 
 Uso: python -I backend/tests/indep_apk.py ruta.apk  -> JSON por stdout."""
 import json, struct, sys, zipfile

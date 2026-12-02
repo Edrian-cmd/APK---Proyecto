@@ -1,5 +1,5 @@
 {
-  "_comment": "Fuentes: APIs de Android que leen un dato sensible, ligadas al permiso que necesitan. Se usan para (a) las posibles fugas (SPEC 5.6) y (b) los permisos latentes (SPEC 5.10): si el código llama a una de estas APIs y el Manifest no declara su permiso. 'class' en formato Java; 'methods' vacío = cualquier método o campo de la clase. Mapeo construido a mano a partir de la documentación de Android (inspirado en las tablas de PScout/Axplorer).",
+  "_comment": "Fuentes: APIs de Android que leen un dato sensible, ligadas al permiso que necesitan. Se usan para (a) las posibles fugas y (b) los permisos latentes: si el código llama a una de estas APIs y el Manifest no declara su permiso. 'class' en formato Java; 'methods' vacío = cualquier método o campo de la clase. Mapeo construido a mano a partir de la documentación de Android (inspirado en las tablas de PScout/Axplorer).",
   "sources": [
     {
       "perm": "LOC",
@@ -274,5 +274,5 @@
     "PKGS": "PackageManager.getInstalledPackages()",
     "MEDIA": "MediaStore.Images.query()"
   },
-  "_sinks": "Sumideros de red. Los de librerías (OkHttp, Retrofit, Volley, Cronet/TTNet) van DENTRO del APK, así que se reconocen también en métodos internos (antes solo en los del framework: AUDITORIA.md E4). Cronet renombrado (com.ttnet…) y Retrofit de ByteDance verificados en TikTok 48.0.3."
+  "_sinks": "Sumideros de red. Los de librerías (OkHttp, Retrofit, Volley, Cronet/TTNet) van DENTRO del APK, así que se reconocen también en métodos internos (antes solo en los del framework). Cronet renombrado (com.ttnet…) y Retrofit de ByteDance verificados en TikTok 48.0.3."
 }

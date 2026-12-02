@@ -1,4 +1,4 @@
-"""Puntaje de riesgo (SPEC 5.8), rediseñado en la Fase 3 de la auditoría (AUDITORIA.md, C1).
+"""Puntaje de riesgo.
 
 Antes: min(100, 15·excesivos + 8·rastreadores + 10·datos + 10·fugas + 8·config). Con apps reales se
 saturaba (TikTok y WhatsApp = 100) y no distinguía entre ellas. Ahora hay DOS dimensiones, cada una con
@@ -21,7 +21,7 @@ AD_TYPES = {"Publicidad", "Atribución de anuncios"}
 
 
 def severity(secret: dict) -> str:
-    """Gravedad de un dato expuesto; los análisis anteriores a la Fase 1 no la traen y se toma la del tipo."""
+    """Gravedad de un dato expuesto; los análisis antiguos no la traen y se toma la del tipo."""
     if secret.get("severity"):
         return secret["severity"]
     meta = {x["kind"]: x for x in kb.secret_patterns()["patterns"]}
@@ -58,7 +58,7 @@ def breakdown(base: dict, n_excessive: int, excessive_valid: bool, risks: list[s
         sec_items.append(_item("Confía en certificados del usuario", w["user_certs"], w["user_certs"], "network_security_config"))
     if "exported" in cfg:
         counts = cfg["exported"].get("counts")
-        if counts is None:   # análisis anterior a la Fase 1 o datos de demostración: sin desglose
+        if counts is None:   # análisis antiguo o datos de demostración: sin desglose
             hi, lo = 1, 0
         else:
             hi = counts.get("servicios", 0) + counts.get("proveedores de datos", 0)

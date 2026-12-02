@@ -1,4 +1,4 @@
-"""Validación con una segunda implementación (AUDITORIA.md): para cada APK de apks/ (F-Droid y del
+"""Validación con una segunda implementación: para cada APK de apks/ (F-Droid y del
 celular, ignorados por git), el lector independiente indep_apk.py (sin androguard) debe extraer lo
 mismo que el proyecto: permisos con maxSdkVersion, SDK, componentes y clases de los DEX.
 

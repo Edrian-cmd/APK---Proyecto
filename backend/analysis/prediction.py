@@ -1,4 +1,4 @@
-"""PROBABILIDAD DISCRETA — próximas actualizaciones (SPEC 5.10).
+"""PROBABILIDAD DISCRETA — próximas actualizaciones.
 
 Con frecuencias del dataset (stats.json):
 
@@ -11,7 +11,7 @@ Con frecuencias del dataset (stats.json):
 
 Permisos latentes (código presente para una API cuyo permiso no se declara): solo DESEMPATAN entre
 los candidatos que ya superan el umbral estadístico. Un latente con probabilidad baja o nula NO se
-predice: que exista código no indica que la app vaya a pedir el permiso (auditoría, E2).
+predice: que exista código no indica que la app vaya a pedir el permiso.
 """
 from __future__ import annotations
 

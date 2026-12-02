@@ -1,4 +1,4 @@
-"""Galaxia (SPEC 5.11): clústeres y posiciones x, y de un conjunto de apps.
+"""Galaxia: clústeres y posiciones x, y de un conjunto de apps.
 
 1. Fichas F(a) = P(a) ∪ rastreadores(a).
 2. Clústeres: clases de equivalencia del cierre transitivo (Warshall) de S_θ.
@@ -24,7 +24,7 @@ from . import knowledge as kb
 from .sets import jaccard
 from .similarity import clusters, features
 
-# punto de partida de cada categoría (el mismo mapa mental del prototipo)
+# punto de partida de cada categoría
 ANCHORS = {"linternas": (-.62, -.46), "juegos": (-.12, -.72), "redes": (.04, -.08), "mensajeria": (.33, -.36),
            "banca": (.66, .12), "prestamos": (.56, .54), "salud": (-.56, .36), "mapas": (-.22, .64),
            "fotos": (-.48, -.04), "citas": (.18, .4), "compras": (.6, -.66)}
