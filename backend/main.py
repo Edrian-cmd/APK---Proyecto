@@ -1,4 +1,4 @@
-"""FastAPI: rutas de la API (SPEC 8) y archivos estáticos del frontend.
+"""FastAPI: rutas de la API y archivos estáticos del frontend.
 
     uvicorn backend.main:app --reload --reload-dir backend
 

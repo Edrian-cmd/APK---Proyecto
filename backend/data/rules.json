@@ -1,5 +1,5 @@
 {
-  "_comment": "Capas 1 a 3 de la base de conocimiento. Capa 1 = dato que la app puede obtener (capacidad técnica). Capa 2 = inferencia posible: 'requires' dice qué más haría falta. Capa 3 = riesgo que depende de lo que haga la empresa: solo se considera si el APK tiene la evidencia de 'needs' (net = permiso INTERNET, trackers = algún rastreador, ads = SDK de publicidad/atribución o identificador publicitario). Fase 2 de la auditoría: se quitaron los saltos de un solo eslabón hacia la capa 3 y las consecuencias 'precio' y 'supl', cuyas fuentes nunca se verificaron.",
+  "_comment": "Capas 1 a 3 de la base de conocimiento. Capa 1 = dato que la app puede obtener (capacidad técnica). Capa 2 = inferencia posible: 'requires' dice qué más haría falta. Capa 3 = riesgo que depende de lo que haga la empresa: solo se considera si el APK tiene la evidencia de 'needs' (net = permiso INTERNET, trackers = algún rastreador, ads = SDK de publicidad/atribución o identificador publicitario). Se quitaron los saltos de un solo eslabón hacia la capa 3 y las consecuencias 'precio' y 'supl', cuyas fuentes nunca se verificaron.",
   "nodes": [
     {
       "id": "gps",

@@ -8,13 +8,6 @@ Aplicación web que abre un archivo `.apk` **sin ejecutarlo** (análisis estáti
 
 Proyecto del curso Matemática Discreta (202SW0404), UNMSM, 2026-I.
 
-## Documentación técnica
-
-| Carpeta | Contenido |
-|---|---|
-| [`docs/tecnico/`](docs/tecnico/) | Decisiones de diseño, auditoría técnica y comparación con MobSF y Exodus Privacy |
-| [`docs/especificacion/`](docs/especificacion/) | Especificación, prototipo y capturas de referencia |
-
 ## Inicio rápido (cualquier PC con Windows): doble clic
 
 1. **Descarga el proyecto.** En GitHub, botón verde **Code → Download ZIP**, y descomprímelo. Con Git:
@@ -157,7 +150,7 @@ universidades a veces aíslan los equipos entre sí; en ese caso usa el punto de
 pytest backend/tests
 ```
 
-- Una prueba por módulo matemático (sección 12 de la especificación), más pruebas de la API y de "Mis apps".
+- Una prueba por módulo matemático, más pruebas de la API y de "Mis apps".
 - **Regresión con APKs reales**: coloca APKs de F-Droid en `apks/fdroid/`. La primera ejecución guarda el resultado
   esperado en `backend/tests/regression/`; las siguientes lo comparan. Para regenerarlo:
 
@@ -202,7 +195,7 @@ python -m backend.scripts.build_galaxy
 
 Lo mismo que subirlas una por una, pero desde la consola y con la categoría puesta a mano.
 
-1. Junta los APKs en `apks/` (F-Droid y apps de sus propios celulares con `adb`, ver SPEC 7.1). **No se suben al repositorio.**
+1. Junta los APKs en `apks/` (F-Droid y apps de sus propios celulares con `adb`). **No se suben al repositorio.**
 2. Crea `etiquetas.csv` con dos columnas (`category` es un id de `backend/data/categories.json`):
 
    ```
@@ -247,12 +240,11 @@ backend/
   main.py              rutas FastAPI + archivos estáticos
   store.py             dataset precalculado y caché por SHA-256
   device.py            apps del celular por adb
-  analysis/            un módulo por paso del pipeline (SPEC 5)
+  analysis/            un módulo por paso del pipeline
   data/                base de conocimiento, firmas, dataset, galaxia
-  scripts/             datasets, galaxia, firmas de Exodus y comparación con MobSF/Exodus
+  scripts/             datasets, galaxia y firmas de Exodus
   tests/               pytest
 frontend/              index.html, styles.css, js/ (api, report, constellation, galaxy, app)
-docs/                  documentos técnicos y especificación
 apks/                  APKs de prueba (ignorado por git)
 ```
 
@@ -290,4 +282,3 @@ código nativo pueden ocultar fugas, y las predicciones dependen del tamaño del
   [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). El archivo derivado
   `backend/data/trackers_exodus.json` conserva esa licencia. Para regenerarlo:
   `python -m backend.scripts.importar_firmas_exodus`.
-- **Comparación con otras herramientas:** ver [docs/tecnico/COMPARACION.md](docs/tecnico/COMPARACION.md) (MobSF y Exodus Privacy).

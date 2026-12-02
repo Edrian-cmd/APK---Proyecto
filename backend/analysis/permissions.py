@@ -1,4 +1,4 @@
-"""TEORÍA DE CONJUNTOS — permisos excesivos (SPEC 5.3).
+"""TEORÍA DE CONJUNTOS — permisos excesivos.
 
     P = permisos sensibles que pide la app
     T = { p : freq[cat][p] ≥ 0.5 }      permisos típicos de su categoría

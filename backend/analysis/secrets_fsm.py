@@ -1,4 +1,4 @@
-"""MÁQUINAS DE ESTADO FINITO — datos expuestos en el código (SPEC 5.5).
+"""MÁQUINAS DE ESTADO FINITO — datos expuestos en el código.
 
 Se implementan a mano dos AFD (autómatas finitos deterministas) como tablas de
 transiciones:
@@ -146,7 +146,7 @@ def valid_public_ip(text: str) -> bool:
     if len(octs) != 4 or any(int(o) > 255 for o in octs) or any(len(o) > 1 and o[0] == "0" for o in octs):
         return False
     # Primer octeto < 10: en APKs reales son números de versión (2.25.11.10) u OIDs de certificados
-    # X.509 (2.5.29.14, 1.3.6.1), no servidores (verificado con WhatsApp, AUDITORIA.md E3).
+    # X.509 (2.5.29.14, 1.3.6.1), no servidores (verificado con WhatsApp).
     if int(octs[0]) < 10:
         return False
     if host in WELL_KNOWN_PUBLIC or host in set(kb.secret_patterns().get("public_ips", [])):

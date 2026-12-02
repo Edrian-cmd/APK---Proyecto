@@ -1,4 +1,4 @@
-// Pestaña 3 · Comparar (SPEC 9.5). Galaxia en lienzo, como en el prototipo, con posiciones reales
+// Pestaña 3 · Comparar. Galaxia en lienzo, con posiciones reales
 // (layout por fuerzas calculado offline) y comparación calculada en el backend (Jaccard y conjuntos).
 'use strict';
 let GAL = {points: [], labels: [], synthetic: false};
@@ -52,7 +52,7 @@ function drawGal() {
   }
 }
 
-// Panel de comparación: se llena primero y solo se muestra si tiene contenido (error del prototipo)
+// Panel de comparación: se llena primero y solo se muestra si tiene contenido
 let cmpToken = 0;
 async function openCompare(b) {
   const token = ++cmpToken;

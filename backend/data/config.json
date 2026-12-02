@@ -1,5 +1,5 @@
 {
-  "_comment": "Parámetros calibrables. La fórmula del puntaje NO se muestra al usuario (SPEC 5.8).",
+  "_comment": "Parámetros calibrables. La fórmula del puntaje NO se muestra al usuario.",
   "score": {
     "_": "Puntaje por dimensiones (score.py). Cada partida tiene tope para que ninguna sola lleve el total a 100.",
     "privacy_weight": 0.6,

@@ -1,4 +1,4 @@
-"""Agrega una carpeta de APKs REALES a "Mi base", en lote (SPEC 7.3).
+"""Agrega una carpeta de APKs REALES a "Mi base", en lote.
 
     python -m backend.scripts.build_dataset apks/ etiquetas.csv
 

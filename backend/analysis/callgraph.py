@@ -1,4 +1,4 @@
-"""TEORÍA DE GRAFOS + RELACIONES — posibles fugas de datos (SPEC 5.6).
+"""TEORÍA DE GRAFOS + RELACIONES — posibles fugas de datos.
 
 Grafo de llamadas dirigido G = (V, E): V = métodos, (A, B) ∈ E si A llama a B.
 
@@ -125,7 +125,7 @@ def class_closure_filter(g: CallGraph, start_methods: set[int], max_nodes: int) 
 def simple_path(chain: list[int], path: list[int]) -> list[int]:
     """Une la cadena hacia los llamadores (fuente → … → inicio) con el camino BFS (inicio → … → sumidero)
     sin repetir vértices: si el BFS vuelve a pasar por un método de la cadena, se toma el atajo.
-    (Corrige caminos como A5q → onCreate → A5q que aparecían en WhatsApp, AUDITORIA.md E4.)"""
+    (Corrige caminos como A5q → onCreate → A5q que aparecían en WhatsApp)"""
     full = list(chain) + list(path[1:])
     changed = True
     while changed:

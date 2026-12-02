@@ -7,7 +7,7 @@ Genera backend/data/trackers_exodus.json. Licencia de los datos: Open Database L
 atribución a Exodus Privacy; el archivo generado es una base derivada y conserva esa licencia.
 
 Exodus usa expresiones regulares sin anclar sobre los nombres de clase. Eso produjo falsos positivos en la
-comparación (COMPARACION.md): "com.facebook.marketing." (el punto es comodín) coincidió con
+comparación: "com.facebook.marketing." (el punto es comodín) coincidió con
 "com.facebook.marketingdeeplinks…", y "com.bytedance" marcó como Pangle todo el código de TikTok. Aquí:
 - cada alternativa se convierte en un PREFIJO DE PAQUETE (se descartan las que tienen otros metacaracteres);
 - se descartan los prefijos demasiado amplios (la raíz de una empresa: com.google, com.bytedance, …);
@@ -29,7 +29,7 @@ PKG = re.compile(r"^[A-Za-z_][\w$]*(\.[\w$]+)+$")
 TOO_BROAD = {"com.google", "com.google.android", "com.google.android.gms", "com.google.firebase", "com.bytedance",
              "com.facebook", "com.amazon", "com.microsoft", "com.huawei", "com.samsung", "com.tencent", "com.alibaba",
              "com.baidu", "com.yandex", "com.android", "android", "androidx", "com.twitter", "com.meta", "io.sentry.android"}
-# Correcciones verificadas en COMPARACION.md
+# Correcciones verificadas con APKs reales
 OVERRIDES = {
     "Pangle": ["com.bytedance.sdk.openadsdk", "com.pgl", "com.pangle.global"],
     "Braze (formerly Appboy)": ["com.appboy", "com.braze"],

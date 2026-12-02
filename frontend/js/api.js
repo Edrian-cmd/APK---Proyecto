@@ -1,4 +1,4 @@
-// Comunicación con el backend (SPEC 8). El frontend no inventa textos: todo sale de la API.
+// Comunicación con el backend. El frontend no inventa textos: todo sale de la API.
 'use strict';
 const API = {
   async json(url, opts) {

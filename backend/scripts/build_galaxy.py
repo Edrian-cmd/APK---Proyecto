@@ -1,4 +1,4 @@
-"""Calcula clústeres y posiciones de la galaxia (SPEC 5.11) → galaxy.json.
+"""Calcula clústeres y posiciones de la galaxia → galaxy.json.
 
 El algoritmo está en backend/analysis/galaxy_layout.py. "Mi base" se recalcula sola cada vez que
 cambia; este script sirve para el dataset de demostración (o para recalcular Mi base a mano).

@@ -16,7 +16,7 @@ def test_regla_or_basta_una_premisa():
 
 
 def test_wifi_cercano_requiere_ubicacion_precisa():
-    """Android 10+: los resultados del escaneo Wi-Fi exigen ACCESS_FINE_LOCATION (auditoría B2)."""
+    """Android 10+: los resultados del escaneo Wi-Fi exigen ACCESS_FINE_LOCATION."""
     assert "wifi" not in closure(["WIFI"]) and "casa" not in closure(["WIFI"])
     assert {"wifi", "casa"} <= closure(["WIFI", "LOC"])
 
@@ -96,7 +96,7 @@ def test_latente_desempata_entre_candidatos_que_superan_el_umbral():
 
 
 def test_latente_sin_respaldo_estadistico_no_se_predice():
-    """Auditoría E2: TikTok mostraba 'SMS' como predicción con probabilidad 0 %."""
+    """TikTok mostraba 'SMS' como predicción con probabilidad 0 %."""
     s = build_stats(mini_dataset(), U)["x"]       # P(D)=0
     out = predict(["A", "B", "C"], s, latent=["D"], params={"q1_min_prob": 0.2, "q2_min_prob": 0.25, "q2_min_support": 1}, universe=U)
     assert out == []

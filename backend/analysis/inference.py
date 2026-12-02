@@ -1,4 +1,4 @@
-"""LÓGICA PROPOSICIONAL — encadenamiento hacia adelante (SPEC 5.9).
+"""LÓGICA PROPOSICIONAL — encadenamiento hacia adelante.
 
 Cada regla es una implicación   premisa₁ op premisa₂ op …  →  conclusión,
 con op = ∨ (or) o ∧ (and). Partiendo de los hechos K = P (permisos confirmados)

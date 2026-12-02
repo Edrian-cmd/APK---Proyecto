@@ -1,4 +1,4 @@
-"""Fase 1 de la auditoría (AUDITORIA.md): cada prueba fija un error confirmado con datos reales
+"""Permisos y configuración: cada prueba fija un error confirmado con datos reales
 para que no vuelva. Los casos vienen de Simple Flashlight, TikTok 48.0.3 y WhatsApp 2.26.46.82."""
 import xml.etree.ElementTree as ET
 

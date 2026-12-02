@@ -1,4 +1,4 @@
-"""CONJUNTOS + RELACIONES + GRAFOS — comparación y galaxia (SPEC 5.11).
+"""CONJUNTOS + RELACIONES + GRAFOS — comparación y galaxia.
 
     F(a)  = P(a) ∪ {rastreadores de a}                     ficha de la app
     J(a,b)= |F(a) ∩ F(b)| / |F(a) ∪ F(b)|                  Jaccard

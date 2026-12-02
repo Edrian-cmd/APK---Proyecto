@@ -1,6 +1,6 @@
-"""ÁRBOLES — configuración insegura a partir del mismo recorrido del Manifest (SPEC 5.7).
+"""ÁRBOLES — configuración insegura a partir del mismo recorrido del Manifest.
 
-Revisado tras la auditoría (AUDITORIA.md, E5 y sospechas de texto plano y copias de seguridad):
+Criterios:
 - texto plano: si existe network_security_config, Android lo usa EN LUGAR de usesCleartextTraffic
   (developer.android.com/privacy-and-security/security-config), así que se interpreta ese XML;
 - componentes exportados: se separan las exportaciones que Android exige o que son públicas por
@@ -86,7 +86,7 @@ def classify_export(c: Component) -> str | None:
 
 def protection(perm: str | None, info: ManifestInfo) -> str | None:
     """'fuerte', 'debil' o None (sin permiso). Un permiso solo protege si otras apps NO pueden obtenerlo:
-    nivel 'signature' (o de sistema). Comparación con MobSF (COMPARACION.md): antes cualquier permiso bastaba."""
+    nivel 'signature' (o de sistema). Comparación con MobSF: antes cualquier permiso bastaba."""
     if not perm:
         return None
     if perm in info.defined_permissions:

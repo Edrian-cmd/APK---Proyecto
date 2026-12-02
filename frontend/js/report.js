@@ -1,4 +1,4 @@
-// Pestaña 1 · Informe (SPEC 9.3). Misma estructura y estilos que el prototipo.
+// Pestaña 1 · Informe.
 'use strict';
 
 // Qué datos lee el código de un rastreador dentro de la app (sdk_access). Todo el código del APK comparte sus permisos.
@@ -47,7 +47,7 @@ function renderReport() {
     <a href="#s3"><strong style="color:var(--org)">${R.secrets.length}</strong><span>Datos expuestos en el código</span></a>
     <a href="#s4"><strong style="color:var(--vi)">${R.leaks.length}</strong><span>Caminos de datos a internet</span></a>
     <a href="#s5"><strong style="color:var(--cy)">${R.config.filter(c => !c.info_only).length}</strong><span>Configuración insegura</span></a></div>
-  ${!R.synthetic && (R.facts_version || 1) < 5 ? '<div class="warn" style="margin-bottom:18px">Este resultado es de un análisis anterior a las últimas correcciones (auditoría y comparación con MobSF y Exodus), así que puede tener falsos positivos u omisiones. Vuelve a subir la APK para actualizarlo.</div>' : ''}
+  ${!R.synthetic && (R.facts_version || 1) < 5 ? '<div class="warn" style="margin-bottom:18px">Este resultado es de un análisis anterior a las últimas correcciones, así que puede tener falsos positivos u omisiones. Vuelve a subir la APK para actualizarlo.</div>' : ''}
   ${scoreBox(R)}
   ${expoBox(R)}
   ${sec('s1', 'var(--red)', 'Permisos excesivos', `Permisos que pide esta app y que la mayoría de apps de su categoría (${esc(R.category.name.toLowerCase())}) no piden.`,
@@ -83,7 +83,7 @@ function renderReport() {
   };
 }
 
-// Modo exposición (tecla M): las fórmulas que el usuario normal no ve (SPEC 9.3). Apagado por defecto.
+// Modo exposición (tecla M): las fórmulas que el usuario normal no ve. Apagado por defecto.
 function wireRemove() {
   const b = $('rmMine');
   if (b) b.onclick = async () => {
@@ -93,7 +93,7 @@ function wireRemove() {
   };
 }
 
-// Desglose del puntaje (Fase 3): de dónde sale cada punto, por dimensión.
+// Desglose del puntaje: de dónde sale cada punto, por dimensión.
 function scoreBox(R) {
   const S = R.score;
   if (!S.privacy) return '';

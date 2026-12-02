@@ -1,5 +1,5 @@
 {
-  "_comment": "Firmas de rastreadores: prefijos de paquete Java. Los 7 primeros vienen de SPEC 5.4 y del prototipo. El resto sigue el mismo criterio que las firmas públicas de Exodus Privacy (https://reports.exodus-privacy.eu.org/trackers/). Revisar su licencia y citarla si se importan más. 'exclude': subpaquetes que no prueban la presencia del rastreador.",
+  "_comment": "Firmas de rastreadores: prefijos de paquete Java. Los 7 primeros vienen de la documentación de cada SDK. El resto sigue el mismo criterio que las firmas públicas de Exodus Privacy (https://reports.exodus-privacy.eu.org/trackers/). Revisar su licencia y citarla si se importan más. 'exclude': subpaquetes que no prueban la presencia del rastreador.",
   "trackers": [
     {
       "name": "Google AdMob",
@@ -12,7 +12,7 @@
       "exclude": [
         "com.google.android.gms.ads.identifier"
       ],
-      "_exclude": "gms.ads.identifier es la librería del identificador publicitario: la usan AppsFlyer, Adjust, Firebase, etc. sin AdMob (verificado en TikTok, AUDITORIA.md)."
+      "_exclude": "gms.ads.identifier es la librería del identificador publicitario: la usan AppsFlyer, Adjust, Firebase, etc. sin AdMob (verificado en TikTok)."
     },
     {
       "name": "Meta Audience Network",

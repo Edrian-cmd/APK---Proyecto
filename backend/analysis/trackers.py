@@ -1,4 +1,4 @@
-"""TEORÍA DE CONJUNTOS — rastreadores (SPEC 5.4).
+"""TEORÍA DE CONJUNTOS — rastreadores.
 
     C       = nombres de clase presentes en el código
     Pref(C) = todos los prefijos de paquete de C
@@ -9,9 +9,9 @@
 
 Es la definición "∃ c ∈ C que empieza con un prefijo de r", escrita como intersección de conjuntos.
 Si la firma tiene `exclude`, se usa C − {clases de los subpaquetes excluidos}: p. ej.
-com.google.android.gms.ads.identifier no prueba AdMob (AUDITORIA.md).
+com.google.android.gms.ads.identifier no prueba AdMob.
 
-Implementación: con ~440 firmas (16 propias + las de Exodus Privacy, COMPARACION.md) y ~160 000 clases
+Implementación: con ~440 firmas (16 propias + las de Exodus Privacy) y ~160 000 clases
 no se puede recorrer firma por firma. Se indexan los prefijos en un diccionario y, para cada clase, se
 buscan SUS prefijos (a lo sumo su profundidad): O(|C|·profundidad). Si dos firmas comparten una clase,
 gana el prefijo más largo (el más específico).

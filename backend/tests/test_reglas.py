@@ -1,4 +1,4 @@
-"""Fase 2 de la auditoría (AUDITORIA.md, B1–B4): propiedades que debe cumplir TODA la base de reglas,
+"""Propiedades que debe cumplir TODA la base de reglas,
 no solo los casos de ejemplo. Si alguien agrega una regla que vuelve a saltar de un permiso a un riesgo,
 estas pruebas fallan."""
 from backend.analysis import knowledge as kb

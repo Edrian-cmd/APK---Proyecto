@@ -1,4 +1,4 @@
-"""Ensambla el AnalysisResult (SPEC 8.1) a partir de los hechos base y una categoría.
+"""Ensambla el AnalysisResult a partir de los hechos base y una categoría.
 
 Aquí se juntan los módulos: conjuntos (excesivos), lógica (inferencias),
 probabilidad (predicciones), similitud (vecinos y categoría sugerida) y puntaje.
@@ -61,7 +61,7 @@ def summary_counts(base: dict, stats_cat: dict, store_synthetic: bool = False) -
     return n
 
 
-# Modelo de cuatro niveles (AUDITORIA.md, Fase 2). La capa de cada nodo dice qué TIPO de afirmación es:
+# Modelo de cuatro niveles. La capa de cada nodo dice qué TIPO de afirmación es:
 LEVELS = {0: "hecho",       # el permiso está declarado en el APK (verificable)
           1: "capacidad",   # la app puede obtener el dato si el usuario concede el permiso
           2: "inferencia",  # se podría deducir procesando datos acumulados ('requires' dice qué falta)

@@ -1,4 +1,4 @@
-"""Mejoras que salieron de la comparación con MobSF y Exodus (COMPARACION.md). Cada prueba fija un caso real."""
+"""Mejoras que salieron de la comparación con MobSF y Exodus. Cada prueba fija un caso real."""
 import xml.etree.ElementTree as ET
 
 from backend.analysis import knowledge as kb
